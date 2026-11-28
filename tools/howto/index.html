@@ -49,7 +49,7 @@ const rim = new THREE.DirectionalLight(0xffe2c0, 1.0); rim.position.set(-150, 12
 const M = {
   housing: new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.55, metalness: 0.1, transparent: true }),
   gear:    new THREE.MeshStandardMaterial({ color: 0x4a4a52, roughness: 0.5, metalness: 0.1 }),
-  carrier: new THREE.MeshStandardMaterial({ color: 0xb0773a, roughness: 0.45, metalness: 0.2 }),
+  carrier: new THREE.MeshStandardMaterial({ color: 0x2f8f8a, roughness: 0.45, metalness: 0.15 }),   // teal: stands apart from the coffee
   needle:  new THREE.MeshStandardMaterial({ color: 0xe8e8ec, roughness: 0.2, metalness: 0.9 }),
   steel:   new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: 0.25, metalness: 0.85 }),
   grip:    new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.7 }),
@@ -155,10 +155,10 @@ const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const seg = (f, a, b) => ease((f - a) / (b - a));
 const STEPS = [
   [0,   "1 · Print it",           "One piece, no supports",            "It comes off the bed already spinning"],
-  [55,  "2 · Add needles",        "Push 14 needles up into the holes", "0.4 mm nozzle-cleaning needles, cut to length with the jig"],
+  [55,  "2 · Add needles",        "Push 14 needles up into the holes", "0.4 mm needles, cut with the jig · the dust floor closes the underside"],
   [105, "3 · Drop it on",         "Drop it on the dosed portafilter", "The spigot keys into the basket, like a dosing funnel"],
   [150, "4 · Turn the knob",      "Hold the rim, turn ~3 times",       "Needles trace overlapping spirographs"],
-  [300, "5 · Lift off and tamp",  "Evenly raked, level bed",           "95% stirred after 1 turn, 99.9% after 3"],
+  [300, "5 · Lift off and tamp",  "Evenly raked, level bed",           "94% stirred after 1 turn, 99.6% after 2"],
 ];
 export const FRAMES = 360;
 let tCarrier = 0;
@@ -171,7 +171,7 @@ function caption(f) {
 }
 function camAt(f) {
   // camera sweep + dolly between keyframes
-  const k = [[0, 0.9, 0.95, 230], [55, 1.1, 0.55, 245], [105, 1.25, 0.72, 320], [150, 1.35, 0.85, 270],
+  const k = [[0, 0.9, 0.95, 230], [55, 1.1, 0.55, 245], [68, 1.15, -0.42, 285], [92, 1.15, -0.42, 285], [105, 1.25, 0.72, 320], [150, 1.35, 0.85, 270],
              [300, 1.35, 0.85, 270], [360, 1.55, 1.05, 260]];
   let i = 0; while (i < k.length - 2 && f > k[i + 1][0]) i++;
   const [f0, y0, p0, d0] = k[i], [f1, y1, p1, d1] = k[i + 1];
