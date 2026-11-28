@@ -1,0 +1,562 @@
+{
+ "parts": {
+  "Housing": {
+   "watertight": true,
+   "volume_mm3": 13947.5,
+   "bbox_mm": [
+    [
+     -34.0,
+     -34.0,
+     -0.0
+    ],
+    [
+     34.0,
+     34.0,
+     19.0
+    ]
+   ],
+   "on_bed": true,
+   "overhang_area_mm2": {
+    "flat_ceilings_bridges": 0.0,
+    "steeper_than_60deg": 0.0,
+    "47_to_60deg": 0.0,
+    "about_45deg_ok": 2673.08
+   },
+   "volume_thinner_than_1_line_mm3": 2.192,
+   "volume_thinner_than_2_lines_mm3": 577.4,
+   "thin_spots_lt_1_line": [
+    {
+     "z": 9.3,
+     "area_mm2": 0.318,
+     "at_xy": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "z": 9.1,
+     "area_mm2": 0.297,
+     "at_xy": [
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "z": 8.7,
+     "area_mm2": 0.283,
+     "at_xy": [
+      -0.0,
+      -0.0
+     ]
+    },
+    {
+     "z": 8.9,
+     "area_mm2": 0.282,
+     "at_xy": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "z": 8.5,
+     "area_mm2": 0.272,
+     "at_xy": [
+      -0.0,
+      -0.0
+     ]
+    },
+    {
+     "z": 12.7,
+     "area_mm2": 0.27,
+     "at_xy": [
+      -0.0,
+      -0.0
+     ]
+    }
+   ]
+  },
+  "Carrier": {
+   "watertight": true,
+   "volume_mm3": 3619.7,
+   "bbox_mm": [
+    [
+     -21.6,
+     -22.25,
+     0.0
+    ],
+    [
+     23.36,
+     18.77,
+     25.5
+    ]
+   ],
+   "on_bed": true,
+   "overhang_area_mm2": {
+    "flat_ceilings_bridges": 703.74,
+    "steeper_than_60deg": 0.0,
+    "47_to_60deg": 0.0,
+    "about_45deg_ok": 226.31
+   },
+   "ceilings_at_z": [
+    13.5,
+    15.5
+   ],
+   "volume_thinner_than_1_line_mm3": 0.358,
+   "volume_thinner_than_2_lines_mm3": 8.55,
+   "thin_spots_lt_1_line": [
+    {
+     "z": 0.1,
+     "area_mm2": 1.507,
+     "at_xy": [
+      20.4,
+      -10.5
+     ]
+    }
+   ]
+  },
+  "Gear1_12T": {
+   "watertight": true,
+   "volume_mm3": 907.4,
+   "bbox_mm": [
+    [
+     8.07,
+     6.36,
+     -0.0
+    ],
+    [
+     21.87,
+     20.16,
+     14.5
+    ]
+   ],
+   "on_bed": true,
+   "overhang_area_mm2": {
+    "flat_ceilings_bridges": 0.0,
+    "steeper_than_60deg": 0.0,
+    "47_to_60deg": 0.44,
+    "about_45deg_ok": 104.91
+   },
+   "volume_thinner_than_1_line_mm3": 0.288,
+   "volume_thinner_than_2_lines_mm3": 3.86,
+   "thin_spots_lt_1_line": [
+    {
+     "z": 8.3,
+     "area_mm2": 0.249,
+     "at_xy": [
+      15.0,
+      13.3
+     ]
+    },
+    {
+     "z": 7.7,
+     "area_mm2": 0.245,
+     "at_xy": [
+      15.0,
+      13.3
+     ]
+    },
+    {
+     "z": 7.9,
+     "area_mm2": 0.245,
+     "at_xy": [
+      15.0,
+      13.3
+     ]
+    },
+    {
+     "z": 8.1,
+     "area_mm2": 0.243,
+     "at_xy": [
+      15.0,
+      13.3
+     ]
+    },
+    {
+     "z": 8.5,
+     "area_mm2": 0.188,
+     "at_xy": [
+      15.0,
+      13.3
+     ]
+    },
+    {
+     "z": 8.7,
+     "area_mm2": 0.129,
+     "at_xy": [
+      14.9,
+      13.3
+     ]
+    }
+   ]
+  },
+  "Gear2_12T": {
+   "watertight": true,
+   "volume_mm3": 907.5,
+   "bbox_mm": [
+    [
+     -25.6,
+     0.19,
+     -0.0
+    ],
+    [
+     -11.8,
+     13.99,
+     14.5
+    ]
+   ],
+   "on_bed": true,
+   "overhang_area_mm2": {
+    "flat_ceilings_bridges": 0.0,
+    "steeper_than_60deg": 0.0,
+    "47_to_60deg": 0.44,
+    "about_45deg_ok": 104.92
+   },
+   "volume_thinner_than_1_line_mm3": 0.272,
+   "volume_thinner_than_2_lines_mm3": 3.8,
+   "thin_spots_lt_1_line": [
+    {
+     "z": 7.7,
+     "area_mm2": 0.246,
+     "at_xy": [
+      -18.7,
+      7.1
+     ]
+    },
+    {
+     "z": 7.9,
+     "area_mm2": 0.245,
+     "at_xy": [
+      -18.7,
+      7.1
+     ]
+    },
+    {
+     "z": 8.1,
+     "area_mm2": 0.234,
+     "at_xy": [
+      -18.9,
+      7.1
+     ]
+    },
+    {
+     "z": 8.3,
+     "area_mm2": 0.228,
+     "at_xy": [
+      -19.2,
+      7.2
+     ]
+    },
+    {
+     "z": 8.5,
+     "area_mm2": 0.164,
+     "at_xy": [
+      -19.5,
+      7.2
+     ]
+    },
+    {
+     "z": 8.7,
+     "area_mm2": 0.112,
+     "at_xy": [
+      -19.6,
+      7.2
+     ]
+    }
+   ]
+  },
+  "Gear3_14T": {
+   "watertight": true,
+   "volume_mm3": 1354.2,
+   "bbox_mm": [
+    [
+     -16.73,
+     -24.72,
+     -0.0
+    ],
+    [
+     -0.93,
+     -8.92,
+     14.5
+    ]
+   ],
+   "on_bed": true,
+   "overhang_area_mm2": {
+    "flat_ceilings_bridges": 2.94,
+    "steeper_than_60deg": 0.0,
+    "47_to_60deg": 0.3,
+    "about_45deg_ok": 127.0
+   },
+   "ceilings_at_z": [
+    13.5
+   ],
+   "volume_thinner_than_1_line_mm3": 1.262,
+   "volume_thinner_than_2_lines_mm3": 20.76,
+   "thin_spots_lt_1_line": [
+    {
+     "z": 3.3,
+     "area_mm2": 0.875,
+     "at_xy": [
+      -8.9,
+      -16.8
+     ]
+    },
+    {
+     "z": 3.5,
+     "area_mm2": 0.539,
+     "at_xy": [
+      -8.9,
+      -16.8
+     ]
+    },
+    {
+     "z": 3.1,
+     "area_mm2": 0.348,
+     "at_xy": [
+      -8.9,
+      -16.8
+     ]
+    },
+    {
+     "z": 7.9,
+     "area_mm2": 0.287,
+     "at_xy": [
+      -8.8,
+      -16.8
+     ]
+    },
+    {
+     "z": 8.1,
+     "area_mm2": 0.284,
+     "at_xy": [
+      -8.8,
+      -16.8
+     ]
+    },
+    {
+     "z": 7.7,
+     "area_mm2": 0.281,
+     "at_xy": [
+      -8.8,
+      -16.8
+     ]
+    }
+   ]
+  },
+  "Gear4_20T": {
+   "watertight": true,
+   "volume_mm3": 3482.6,
+   "bbox_mm": [
+    [
+     -13.86,
+     -6.7,
+     -0.0
+    ],
+    [
+     7.94,
+     15.1,
+     14.5
+    ]
+   ],
+   "on_bed": true,
+   "overhang_area_mm2": {
+    "flat_ceilings_bridges": 1.96,
+    "steeper_than_60deg": 0.0,
+    "47_to_60deg": 0.05,
+    "about_45deg_ok": 145.81
+   },
+   "ceilings_at_z": [
+    13.5
+   ],
+   "volume_thinner_than_1_line_mm3": 0.529,
+   "volume_thinner_than_2_lines_mm3": 13.19,
+   "thin_spots_lt_1_line": [
+    {
+     "z": 0.3,
+     "area_mm2": 0.429,
+     "at_xy": [
+      -1.3,
+      4.2
+     ]
+    },
+    {
+     "z": 7.9,
+     "area_mm2": 0.406,
+     "at_xy": [
+      -3.0,
+      4.2
+     ]
+    },
+    {
+     "z": 7.7,
+     "area_mm2": 0.399,
+     "at_xy": [
+      -3.0,
+      4.2
+     ]
+    },
+    {
+     "z": 8.1,
+     "area_mm2": 0.335,
+     "at_xy": [
+      -2.7,
+      4.2
+     ]
+    },
+    {
+     "z": 0.1,
+     "area_mm2": 0.306,
+     "at_xy": [
+      -1.3,
+      4.2
+     ]
+    },
+    {
+     "z": 8.3,
+     "area_mm2": 0.242,
+     "at_xy": [
+      -2.4,
+      4.1
+     ]
+    }
+   ]
+  }
+ },
+ "degrees_of_freedom": {
+  "planar_gruebler_mobility": 3,
+  "intended": 1,
+  "explanation": "1 intended DOF (turn the carrier; every gear's spin follows from its mesh, none can free-wheel) + 2 carrier translations that no revolute joint fixes: the carrier is centred only by the three ring gears' tooth contact, so those 2 DOF are bounded by backlash, not removed. Out of plane, every part is bounded by the herringbone/cone-foot interlocks.",
+  "bounded_play_mm": {
+   "Gear1_12T drops out the bottom": 0.51,
+   "Gear1_12T lifts out the top": 0.76,
+   "Gear2_12T drops out the bottom": 0.51,
+   "Gear2_12T lifts out the top": 0.78,
+   "Gear3_14T drops out the bottom": 0.51,
+   "Gear3_14T lifts out the top": 0.78,
+   "Gear4_20T drops out the bottom": 0.78,
+   "Gear4_20T lifts out the top": 0.78,
+   "Carrier pulled up (knob lifted)": 0.86,
+   "Carrier pushed down (knob pressed)": 1.02,
+   "Carrier slides sideways (x)": 0.57,
+   "Carrier slides sideways (y)": 0.61,
+   "Whole moving assembly drops out the bottom": 0.51,
+   "Whole moving assembly lifts out the top": 0.76,
+   "Whole moving assembly slides sideways (x)": 0.43,
+   "Whole moving assembly slides sideways (y)": 0.41
+  },
+  "angular_backlash_deg_per_gear": {
+   "12T": 4.2,
+   "14T": 3.6,
+   "20T": 2.52
+  },
+  "free_wheeling_parts": [],
+  "unconstrained_parts": []
+ },
+ "needles": {
+  "count": 14,
+  "min_clear_to_spigot_mm": 0.55,
+  "min_clear_to_basket_wall_mm": 1.55,
+  "collision_free_by_construction": "each needle stays inside its own gear disc (carrier frame); discs never overlap; posts sit outside every tip circle",
+  "list": [
+   {
+    "on": "14T gear",
+    "r_mm": 21.95,
+    "clear_to_spigot_mm": 2.35,
+    "clear_to_basket_wall_mm": 3.35
+   },
+   {
+    "on": "14T gear",
+    "r_mm": 23.75,
+    "clear_to_spigot_mm": 0.55,
+    "clear_to_basket_wall_mm": 1.55
+   },
+   {
+    "on": "14T gear",
+    "r_mm": 14.27,
+    "clear_to_spigot_mm": 10.03,
+    "clear_to_basket_wall_mm": 11.03
+   },
+   {
+    "on": "14T gear",
+    "r_mm": 17.01,
+    "clear_to_spigot_mm": 7.29,
+    "clear_to_basket_wall_mm": 8.29
+   },
+   {
+    "on": "14T gear",
+    "r_mm": 21.54,
+    "clear_to_spigot_mm": 2.76,
+    "clear_to_basket_wall_mm": 3.76
+   },
+   {
+    "on": "14T gear",
+    "r_mm": 17.27,
+    "clear_to_spigot_mm": 7.03,
+    "clear_to_basket_wall_mm": 8.03
+   },
+   {
+    "on": "20T gear",
+    "r_mm": 10.64,
+    "clear_to_spigot_mm": 13.66,
+    "clear_to_basket_wall_mm": 14.66
+   },
+   {
+    "on": "20T gear",
+    "r_mm": 4.31,
+    "clear_to_spigot_mm": 19.99,
+    "clear_to_basket_wall_mm": 20.99
+   },
+   {
+    "on": "20T gear",
+    "r_mm": 5.97,
+    "clear_to_spigot_mm": 18.33,
+    "clear_to_basket_wall_mm": 19.33
+   },
+   {
+    "on": "20T gear",
+    "r_mm": 10.07,
+    "clear_to_spigot_mm": 14.23,
+    "clear_to_basket_wall_mm": 15.23
+   },
+   {
+    "on": "post",
+    "r_mm": 23.0,
+    "clear_to_spigot_mm": 1.3,
+    "clear_to_basket_wall_mm": 2.3
+   },
+   {
+    "on": "post",
+    "r_mm": 21.46,
+    "clear_to_spigot_mm": 2.84,
+    "clear_to_basket_wall_mm": 3.84
+   },
+   {
+    "on": "post",
+    "r_mm": 19.95,
+    "clear_to_spigot_mm": 4.35,
+    "clear_to_basket_wall_mm": 5.35
+   },
+   {
+    "on": "post",
+    "r_mm": 18.13,
+    "clear_to_spigot_mm": 6.17,
+    "clear_to_basket_wall_mm": 7.17
+   }
+  ]
+ },
+ "bridges": {
+  "web_bar_spans_mm": [
+   5.1,
+   10.3,
+   11.0,
+   14.8,
+   16.0,
+   18.3,
+   20.1,
+   24.4,
+   25.9,
+   27.2
+  ],
+  "longest_mm": 27.2,
+  "gap_under_bridges_mm": 1.0
+ }
+}
