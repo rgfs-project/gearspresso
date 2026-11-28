@@ -6,6 +6,7 @@
 \author{Claude (Anthropic)\\ \small for the Gearspresso project}
 \date{November 2026}
 \begin{document}
+\sloppy
 \maketitle
 \begin{abstract}
 Spirographic Weiss Distribution Technique (WDT) tools
@@ -124,6 +125,61 @@ teeth throughout the mesh.
 \caption{The SolidCraft model: top, underside and bottom.}
 \end{figure}
 
+\section{Durability: captivity, strength and wear}
+\textbf{Captivity.} \texttt{tools/captivity\_check.py} pushes every moving part, and the whole moving
+assembly, in each escape direction in SolidCraft and bisects the travel to the first exact
+interference (escape limit 5\,mm). Every part is captive: each moves only
+its clearance before it is stopped. To come apart, a gear would have to shift about 2\,mm sideways out of a
+chevron, or a countersink would have to stretch over a cone foot. Either means breaking plastic.
+
+\begin{table}[H]\centering\small
+\caption{Captivity test: free play before each part is stopped.}
+\begin{tabular}{p{6.3cm}cp{5.6cm}}\toprule
+Part pushed & Free play (mm) & Stopped by\\\midrule
+Gear1\_12T drops out the bottom & 0.51 & Housing \\
+Gear1\_12T lifts out the top & 0.76 & Housing \\
+Gear2\_12T drops out the bottom & 0.51 & Housing \\
+Gear2\_12T lifts out the top & 0.78 & Gear4\_20T, Housing \\
+Gear3\_14T drops out the bottom & 0.51 & Housing \\
+Gear3\_14T lifts out the top & 0.78 & Housing \\
+Gear4\_20T drops out the bottom & 0.78 & Gear2\_12T \\
+Gear4\_20T lifts out the top & 0.78 & Gear2\_12T \\
+Carrier pulled up (knob lifted) & 0.86 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T \\
+Carrier pushed down (knob pressed) & 1.02 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T, Housing \\
+Carrier slides sideways (x) & 0.57 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T, Housing \\
+Carrier slides sideways (y) & 0.61 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T \\
+Whole moving assembly drops out the bottom & 0.51 & Housing \\
+Whole moving assembly lifts out the top & 0.76 & Housing \\
+Whole moving assembly slides sideways (x) & 0.43 & Housing \\
+Whole moving assembly slides sideways (y) & 0.41 & Housing \\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Strength.} \texttt{tools/strength\_check.py} follows each load path through the real
+dimensions with conservative FDM values: PLA 20\,MPa across layers and 50\,MPa along them, fatigue
+12\,MPa; PETG 28 and 45\,MPa. Drops use a half-sine impact of 1\,ms on hardwood and 0.4\,ms on stone.
+These are hand estimates that rank failure points, not FEA. SF is the safety factor.
+
+\begin{table}[H]\centering\small
+\caption{Load cases (SF = safety factor).}
+\begin{tabular}{p{4.6cm}ccp{6.2cm}}\toprule
+Case & PLA & PETG & Governing element (PLA)\\\midrule
+Tug on the knob (break force) & 20\,kgf & 22\,kgf & axle shaft in tension (2.5 mm pin, across layers) \\
+Drop 1\,m, hardwood (709\,g) & SF 2.6 & SF 2.3 & ring-gear teeth hold the moving parts \\
+Drop 1\,m, stone/tile (1773\,g) & SF 1.1 & SF 0.9 & teeth may crack (PETG bends instead) \\
+Needle-down drop & \multicolumn{2}{c}{needles buckle at 2.3\,N} & bent needles, not the tool \\
+1000 turns, fatigue & SF 39 & SF 39 & 4333 cycles/tooth at 0.31\,MPa \\
+1000 turns, axle wear & \multicolumn{2}{c}{0.02\,\textmu m} & negligible \\
+Forcing a jam (0.25\,N\,m) & SF 41 & SF 37 & teeth \\
+Side knock on a needle & SF 2.3 & SF 3.2 & needle bends at 0.35\,N; post neck \\
+\bottomrule\end{tabular}\end{table}
+
+The weak points, in order: (1) the ring-gear teeth in a counter-height drop onto stone, where the
+safety factor is about 1. Teeth 3\,mm taller (10\,mm face) would give about 1.5, and PETG fails by bending
+rather than shattering. (2) The 2\,mm post necks inside the spigot zone, at SF about 2.3. Offsetting them
+inward allows a 3\,mm section and SF about 6. (3) When the knob is pressed, the carrier rests on the gear
+tops, which adds friction but not strength risk. Thrust collars at the axles would fix it. Normal use is
+far from any limit.
+
 \section{Limitations}
 The results are simulated, not yet printed and measured. The stir-width model is geometric. The benchmark is a
 58\,mm tool and its figures come from its own images. The printer-error model is generic.
@@ -134,5 +190,7 @@ The needles are 0.4\,mm nozzle-cleaning needles, cut to length with a printed ji
 
 \section*{Reproduce}
 \texttt{tools/optimize.py}, \texttt{tools/refine.py}: search. \texttt{tools/report.py}: metrics and figures.
-\texttt{tools/build\_cad.py}: SolidCraft build and export. \texttt{tools/howto/}: animation.
+\texttt{tools/build\_cad.py}: SolidCraft build and export. \texttt{tools/tolerance\_check.py}: layer-by-layer
+printer-error check. \texttt{tools/captivity\_check.py}: captivity test. \texttt{tools/strength\_check.py}: load cases.
+\texttt{tools/howto/}: animation.
 \end{document}

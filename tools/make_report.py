@@ -31,6 +31,25 @@ for i, (g, r) in enumerate(zip(d["gears"], m["ratios"])):
     gear_rows.append(f"{i + 1} & {g['np']} & {kind} & ${r:+.3f}$ & {len(g['pins'])} \\\\")
 gear_rows = "\n".join(gear_rows)
 
+cap = json.load(open(os.path.join(ROOT, "results", "captivity.json")))
+stren = json.load(open(os.path.join(ROOT, "results", "strength.json")))
+tex_esc = lambda t: t.replace("_", "\\_")
+cap_rows = "\n".join(
+    f"{tex_esc(t['test'])} & {t['free_play_mm']:.2f} & {tex_esc(', '.join(t['held_by']))} \\\\"
+    for t in cap["tests"])
+pla, petg = stren["PLA"], stren["PETG"]
+dr = lambda k, m: m["drop"]["cases"][k]
+str_rows = "\n".join([
+    f"Tug on the knob (break force) & {pla['knob_tug']['pull_to_break_kgf']:.0f}\\,kgf & {petg['knob_tug']['pull_to_break_kgf']:.0f}\\,kgf & {tex_esc(pla['knob_tug']['first_to_fail'])} \\\\",
+    f"Drop 1\\,m, hardwood ({dr('hardwood_1.0m', pla)['peak_g']}\\,g) & SF {dr('hardwood_1.0m', pla)['SF_ring_chevrons']:.1f} & SF {dr('hardwood_1.0m', petg)['SF_ring_chevrons']:.1f} & ring-gear teeth hold the moving parts \\\\",
+    f"Drop 1\\,m, stone/tile ({dr('stone/tile_1.0m', pla)['peak_g']}\\,g) & SF {dr('stone/tile_1.0m', pla)['SF_ring_chevrons']:.1f} & SF {dr('stone/tile_1.0m', petg)['SF_ring_chevrons']:.1f} & teeth may crack (PETG bends instead) \\\\",
+    f"Needle-down drop & \\multicolumn{{2}}{{c}}{{needles buckle at {pla['drop']['needle_buckling_N']:.1f}\\,N}} & bent needles, not the tool \\\\",
+    f"1000 turns, fatigue & SF {pla['use_1000_turns']['SF_fatigue']:.0f} & SF {petg['use_1000_turns']['SF_fatigue']:.0f} & {pla['use_1000_turns']['load_cycles_per_tooth']} cycles/tooth at {pla['use_1000_turns']['tooth_bending_MPa']}\\,MPa \\\\",
+    f"1000 turns, axle wear & \\multicolumn{{2}}{{c}}{{{pla['use_1000_turns']['axle_bore_wear_um']:.2f}\\,\\textmu m}} & negligible \\\\",
+    f"Forcing a jam (0.25\\,N\\,m) & SF {pla['jam_forced']['SF']:.0f} & SF {petg['jam_forced']['SF']:.0f} & teeth \\\\",
+    f"Side knock on a needle & SF {pla['needle_side_knock']['SF_post_neck']:.1f} & SF {petg['needle_side_knock']['SF_post_neck']:.1f} & needle bends at {pla['needle_side_knock']['needle_yields_at_N']}\\,N; post neck \\\\",
+])
+
 tex = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{graphicx,booktabs,amsmath,amssymb,hyperref,xcolor,caption,float}
@@ -39,6 +58,7 @@ tex = r"""\documentclass[11pt,a4paper]{article}
 \author{Claude (Anthropic)\\ \small for the Gearspresso project}
 \date{November 2026}
 \begin{document}
+\sloppy
 \maketitle
 \begin{abstract}
 Spirographic Weiss Distribution Technique (WDT) tools
@@ -152,6 +172,39 @@ teeth throughout the mesh.
 \caption{The SolidCraft model: top, underside and bottom.}
 \end{figure}
 
+\section{Durability: captivity, strength and wear}
+\textbf{Captivity.} \texttt{tools/captivity\_check.py} pushes every moving part, and the whole moving
+assembly, in each escape direction in SolidCraft and bisects the travel to the first exact
+interference (escape limit """ + f"{cap['limit_mm']:.0f}" + r"""\,mm). """ + ("Every part is captive" if cap["all_captive"] else "SOME PART ESCAPES") + r""": each moves only
+its clearance before it is stopped. To come apart, a gear would have to shift about 2\,mm sideways out of a
+chevron, or a countersink would have to stretch over a cone foot. Either means breaking plastic.
+
+\begin{table}[H]\centering\small
+\caption{Captivity test: free play before each part is stopped.}
+\begin{tabular}{p{6.3cm}cp{5.6cm}}\toprule
+Part pushed & Free play (mm) & Stopped by\\\midrule
+""" + cap_rows + r"""
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Strength.} \texttt{tools/strength\_check.py} follows each load path through the real
+dimensions with conservative FDM values: PLA 20\,MPa across layers and 50\,MPa along them, fatigue
+12\,MPa; PETG 28 and 45\,MPa. Drops use a half-sine impact of 1\,ms on hardwood and 0.4\,ms on stone.
+These are hand estimates that rank failure points, not FEA. SF is the safety factor.
+
+\begin{table}[H]\centering\small
+\caption{Load cases (SF = safety factor).}
+\begin{tabular}{p{4.6cm}ccp{6.2cm}}\toprule
+Case & PLA & PETG & Governing element (PLA)\\\midrule
+""" + str_rows + r"""
+\bottomrule\end{tabular}\end{table}
+
+The weak points, in order: (1) the ring-gear teeth in a counter-height drop onto stone, where the
+safety factor is about 1. Teeth 3\,mm taller (10\,mm face) would give about 1.5, and PETG fails by bending
+rather than shattering. (2) The 2\,mm post necks inside the spigot zone, at SF about 2.3. Offsetting them
+inward allows a 3\,mm section and SF about 6. (3) When the knob is pressed, the carrier rests on the gear
+tops, which adds friction but not strength risk. Thrust collars at the axles would fix it. Normal use is
+far from any limit.
+
 \section{Limitations}
 The results are simulated, not yet printed and measured. The stir-width model is geometric. The benchmark is a
 58\,mm tool and its figures come from its own images. The printer-error model is generic.
@@ -162,7 +215,9 @@ The needles are 0.4\,mm nozzle-cleaning needles, cut to length with a printed ji
 
 \section*{Reproduce}
 \texttt{tools/optimize.py}, \texttt{tools/refine.py}: search. \texttt{tools/report.py}: metrics and figures.
-\texttt{tools/build\_cad.py}: SolidCraft build and export. \texttt{tools/howto/}: animation.
+\texttt{tools/build\_cad.py}: SolidCraft build and export. \texttt{tools/tolerance\_check.py}: layer-by-layer
+printer-error check. \texttt{tools/captivity\_check.py}: captivity test. \texttt{tools/strength\_check.py}: load cases.
+\texttt{tools/howto/}: animation.
 \end{document}
 """
 open(os.path.join(R, "gearspresso.tex"), "w").write(tex)
