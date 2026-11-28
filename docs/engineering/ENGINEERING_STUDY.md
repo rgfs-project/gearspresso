@@ -24,10 +24,10 @@ re-run. Figures are in this folder. Sections D1–D4 were first run on the origi
 | 7 | The carrier has 2 unconstrained in-plane DOF, bounded only by gear tooth contact (≤ 0.61 mm) | Low | Accepted. Needles stay collision-free, and pattern error is ≤ 0.6 mm |
 | 8 | Pointed tooth tips lose about 0.2 mm when printed. Gear 2 → Gear 4 transverse contact ratio is 0.98 | Low | The herringbone overlap brings the total to 1.53 |
 | 10 | Housing wall 0.8 mm up to z = 6 mm, about 0.57 mm across the slanted shoulder (found by human review, missed by every automated check) | High | Fixed in revision 3 in all layouts: bore straight through the shoulder, 1 mm fillet. Thinnest wall above the lip now 1.06 mm, 2.3 mm by z = 4.5. Wall thickness is now measured (`tools/wall_profile.py`) |
-| 11 | Open underside: about 80 % of the bed-level area is open, so coffee fines reach every moving part | Medium | **Fixed in revision 4**: carrier dust floor, 15 % open |
+| 11 | Open underside: about 80 % of the bed-level area is open, so coffee fines reach every moving part | Medium | **Fixed in revision 4**: carrier dust floor, 16 % open |
 | 12 | Needle retention is an unmeasured press fit | Low | Open. Pull-out test on the coupon; CA glue fallback |
-| 13 | The robust layout is less even (CV 0.138 vs 0.109) | Low | **Partly fixed in revision 4**: same gears, re-optimized needles, CV 0.122 (99 % worst interior ring). A CV of 0.104 was reached first, but only with 14T needles in holes that broke out of the gear (finding 15) |
-| 15 | The 14T gear's six needle holes were open grooves over their lowest 3–4.5 mm in every design up to revision 3 (the spigot zone trims the gear body to 5.0 mm, the holes reached 5.15 mm). Found by the new needle-hole closure check | High | **Fixed in revision 4**: the layout search checks hole walls against the trimmed body; 14T needles at 4.15–4.2 mm, post needles may sit 0.2 mm outward in their posts; coverage re-optimized. The coupon's needle hole had the same fault and now uses the 14T gear |
+| 13 | The robust layout is less even (CV 0.138 vs 0.109) | Low | **Partly fixed in revision 4**: same gears, re-optimized needles, CV 0.119 (99 % worst interior ring). A CV of 0.104 was reached first, but only with 14T needles in holes that broke out of the gear (finding 15) |
+| 15 | The 14T gear's six needle holes were open grooves over their lowest 3–4.5 mm in every design up to revision 3 (the spigot zone trims the gear body to 5.0 mm, the holes reached 5.15 mm). Found by the new needle-hole closure check | High | **Fixed in revision 4**: the layout search checks hole walls against the trimmed body; 14T needles at 4.15–4.3 mm, post needles may sit 0.3 mm outward in their posts, 0.4 mm clearance to the spigot bore; coverage re-optimized (100 % at 3 turns). The coupon's needle hole had the same fault and now uses the 14T gear |
 | 14 | The drop model used the original's part masses for every design and checked only the ring meshes | High (analysis) | Fixed: masses come from each design's own bodies, and the child gear's mesh is a second load path. B's 1 m SFs corrected to 1.14 / 0.46 (were 1.44 / 0.58) |
 
 ---
@@ -147,16 +147,17 @@ coefficient**: the as-printed 0.2 mm value for the current design, the 0.3 mm fi
   study said 3 layers; that was wrong.
 * **Hole compensation and press fit.** Needle holes are modelled at 0.8 mm, print at about
   0.5–0.6 mm, and make a push fit on 0.4 mm wire.
-* **Tolerance variants of B** (`tools/variants_check.py` → `results/variants.json`, files in `cad/variants/`).
+* **Tolerance variants of revision 4** (`tools/variants_check.py` → `results/variants.json`, files in `cad/variants/`).
   Each is checked against the printer it targets, with elephant-foot compensation on and off:
 
-  | Variant | For | Backlash / axle / body gap | Own printer, EF comp on | EF comp off | On a budget printer |
-  |---|---|---|---|---|---|
-  | Tight | ±0.10 mm XY, well tuned | 0.15 / 0.45 / 0.4 | pass (0.06 mm air) | pass | **fail**, so use Standard |
-  | **Standard (B)** | ±0.15 mm, Ender 3 V3 SE class | 0.22 / 0.60 / 0.5 | pass (0.09) | pass | pass |
-  | Loose | ±0.20 mm, sloppy or over-extruding | 0.27 / 0.75 / 0.6 | pass (0.08) | 0.05 mm short at the first layer | pass |
+  | Variant | For | Backlash per flank / axle / body gap / spigot gap (mm) | Own printer, EF comp on | EF comp off | On a budget printer | Slicer |
+  |---|---|---|---|---|---|---|
+  | Tight | ±0.10 mm XY, well tuned | 0.15 / 0.45 / 0.4 / 0.4 | pass (0.065 mm air) | pass (0.065 mm air) | **fail** (-0.035) | 1h 57m 23s, 27.53 g |
+  | **Standard (main file)** | ±0.15 mm, Ender 3 V3 SE class | 0.22 / 0.60 / 0.5 / 0.4 | pass (0.091 mm air) | pass (0.091 mm air) | pass (0.091 mm air) | 1h 56m 35s, 27.09 g |
+  | Loose | ±0.20 mm, sloppy or over-extruding | 0.27 / 0.75 / 0.6 / 0.5 | pass (0.081 mm air) | **fail** (-0.102) | pass (0.098 mm air) | 1h 53m 23s, 26.64 g |
 
-  The loose variant needs the elephant-foot compensation the print settings already call for.
+  Tight is for accurate printers only (it fails on a budget printer by design). Loose needs the
+  elephant-foot compensation the print settings already call for.
 
 ## D5 Optimization study (`tools/compare_designs.py` → `results/design_comparison.json`)
 
@@ -169,9 +170,9 @@ strength.
 
 | | Original | A: Robust layout | B: Hardened | C: Lean (3 gears) | **Rev 4 (current)** |
 |---|---|---|---|---|---|
-| Coverage at 1 / 2 / 3 turns | 95.4 / 99.3 / 99.94 % | 94.8 / 99.4 / 99.95 % | 94.8 / 99.4 / 99.95 % | 81.0 / 95.5 / 98.88 % | **94.1 / 99.6 / 99.78 %** |
+| Coverage at 1 / 2 / 3 turns | 95.4 / 99.3 / 99.94 % | 94.8 / 99.4 / 99.95 % | 94.8 / 99.4 / 99.95 % | 81.0 / 95.5 / 98.88 % | **94.7 / 99.9 / 100.00 %** |
 | Worst interior ring at a 0.8 mm stir | 0 % | 97 % | 97 % | 0 % | **99 %** |
-| Evenness (CV) | 0.109 | 0.138 | 0.138 | 0.200 | **0.122** |
+| Evenness (CV) | 0.109 | 0.138 | 0.138 | 0.200 | **0.119** |
 | Gears / needles / printed parts | 4 / 14 / 6 | 4 / 14 / 6 | 4 / 14 / 6 | 3 / 14 / 5 | **4 / 14 / 6** |
 | Torque at 0.1 N drag per needle | 31.5 N·mm | 31.4 N·mm | 31.4 N·mm | 24.4 N·mm | **30.2 N·mm** |
 | Knob radius | 5.1 mm | 5.7 mm | 20.0 mm | 12.5 mm | **20.0 mm** |
@@ -179,8 +180,8 @@ strength.
 | Knob tug to break | 7.8 kgf | 7.8 kgf | 13.0 kgf | 7.8 kgf | **18.9 kgf** |
 | Drop 1 m, hardwood / stone (SF, weaker path) | 0.85 / 0.34 | 0.85 / 0.34 | 1.14 / 0.46 | 0.74 / 0.3 | **1.66 / 0.66** |
 | Post neck (safety factor) | 2.3 | 2.3 | 7.9 | 2.3 | **7.9** |
-| Thinnest housing wall above the lip | 1.06 mm | 1.06 mm | 1.06 mm | 1.06 mm | **1.06 mm** |
-| Print time / PLA | 1 h 29 / 22.4 g | 1 h 29 / 22.4 g | 1 h 52 / 25.7 g | 1 h 28 / 22.3 g | **1 h 56 / 27.0 g** |
+| Thinnest housing wall above the 0.8 mm lip | 1.06 mm | 1.06 mm | 1.06 mm | 1.06 mm | **1.06 mm** |
+| Print time / PLA | 1 h 29 / 22.4 g | 1 h 29 / 22.4 g | 1 h 52 / 25.7 g | 1 h 28 / 22.3 g | **1 h 56 / 27.1 g** |
 | Height | 25.5 mm | 25.5 mm | 27.0 mm | 25.5 mm | **27.0 mm** |
 | Interferences / layer check | 0 / pass | 0 / pass | 0 / pass | 0 / pass | **0 / pass** |
 
@@ -223,18 +224,19 @@ so the teeth load first whatever stop is added. A PLA bumper can't store the dro
 | Check | Result |
 |---|---|
 | Interferences (SolidCraft exact check) | 0 across 6 bodies |
-| Captivity (16 escape tests) | all captive: True, free play 0.41–0.86 mm |
+| Captivity (16 escape tests) | all captive, free play 0.41–0.86 mm |
 | Layer check, 0.2 mm layers, budget printer, no EF compensation | pass (0.091 mm air) |
 | Layer check, with EF compensation | pass (0.091 mm) |
 | Layer check, 0.16 mm layers | pass (0.091 mm) |
 | Printer error it takes before parts touch | 0.17 mm per side (fuses at 0.18) |
-| Needle holes closed at every height (new check) | yes, every gear |
-| Thinnest housing wall above the lip | 1.06 mm |
+| Needle holes closed at every height | yes, every gear |
+| Thinnest housing wall above the 0.8 mm lip | 1.06 mm |
 | Overhangs past 47° / past 60° | 0.26 / 0.0 mm² (tessellation slivers on helical tooth tips) |
-| Longest bridge | 31.6 mm |
-| Underside open at bed level | 15.4 % (B: 81 %) |
-| Slicer (PrusaSlicer, Ender 3 V3 SE profile) | 1h 56m 9s, 27.02 g |
+| Longest bridge | 30.3 mm (the coupon tests 31.6 mm) |
+| Underside open at bed level | 15.5 % (B: 81 %) |
+| Slicer (PrusaSlicer, Ender 3 V3 SE profile) | 1h 56m 35s, 27.09 g |
 | Contact ratio, 12T–ring / 12T–20T incl. overlap | 1.29 / 2.0 |
+| Kinematics vs the original layout | last spot stirred at turn 3.9 → 3.6; closest needles on different parts 7.06 → 6.57 mm (lower, still over 4× the 1.5 mm stir dot); median passes in 3 turns 4.5 → 4.3 |
 | Drop 1 m, hardwood / stone (weaker load path) | 1.66 / 0.66 |
 | Knob tug to break / fatigue SF / jam SF / post neck SF | 18.9 kgf / 21.9 / 23.0 / 7.9 |
 
@@ -293,7 +295,7 @@ level with 0.5 mm rings around each gear is feasible: about 147 mm² open instea
 | CV weight 1.0 (one gear becomes 13T) | 93.8 / 99.3 / 99.95 % | 97 % | 0.110 | 30.6 |
 | **CV weight 2.0 (same gears)** | 93.5 / 99.2 / 99.95 % | 97 % | 0.104 | 30.6 |
 
-The review was right that evenness can come back, but these two layouts put the 14T needles at 4.75 mm, in holes that break out of the gear's trimmed body (finding 15). Under the corrected rule, the layout built as revision 4 (`results/rev4_layout.json`) reaches CV 0.122 with 94.1 / 99.6 / 99.78 % coverage.
+The review was right that evenness can come back, but these two layouts put the 14T needles at 4.75 mm, in holes that break out of the gear's trimmed body (finding 15). Under the corrected rule and with a 0.4 mm spigot clearance, the layout built as revision 4 (`results/rev4_layout.json`) reaches CV 0.119 with 94.7 / 99.86 / 100.0 % coverage.
 
 ## What software can and can't establish
 

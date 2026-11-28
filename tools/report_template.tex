@@ -81,7 +81,7 @@ That is the 0.40\,mm mesh clearance within each layer, which is what the slicer 
 0.5\,mm between the bodies and the housing (0.4\,mm to the spigot bore below $z=@@NECK_H@@$\,mm in revision 4, so the rim needles reach the bed edge), and 1.0\,mm under the bridged web, plus 45° first-layer relief chamfers.
 \texttt{tools/tolerance\_check.py} slices every part at every layer and grows each wall by 0.15\,mm per side, plus 0.25\,mm of elephant's foot on
 the first layer. It requires air to remain in every layer: $0.40-2\times0.15=0.10$\,mm in the meshes. It also reports the smallest vertical air gap: 2 layers
-(0.5--0.6\,mm), both between parallel 45° faces of a gear and the housing and, in B, between the thrust collars and the bridged web. The second is the
+(0.5--0.6\,mm), both between parallel 45° faces of a gear and the housing and, in B and revision 4, between the thrust collars and the bridged web. The second is the
 bridge-sag risk in Section~\ref{sec:risk}.
 
 \begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{annotated_section.png}
@@ -110,7 +110,7 @@ $z=3.25$\,mm, inside the shoulder fillet, and it is the same for every layout be
 
 \section{Durability: captivity, tooth FEA and strength}
 \textbf{Captivity.} \texttt{tools/captivity\_check.py} pushes every moving part, and the whole assembly, in each escape direction in SolidCraft
-until the first exact interference. Every part is captive. Gears can drop 0.51\,mm, matching the 0.5\,mm body clearance.
+until the first exact interference. Every part is captive. Gears can drop 0.41\,mm, matching the 0.4\,mm clearance to the spigot bore.
 \begin{table}[H]\centering\small\caption{Captivity test (revision 4): free play before each part is stopped.}
 \begin{tabular}{p{6.3cm}cp{5.6cm}}\toprule Part pushed & Free play (mm) & Stopped by\\\midrule
 @@CAPROWS@@
@@ -173,13 +173,13 @@ transverse, or @@CR_TOT@@ including the herringbone overlap.
 
 \textbf{Tolerance variants of revision 4} (in \texttt{cad/variants}), each checked against the printer it targets. The tight variant fails on a budget printer, which is why the variants exist. The loose variant needs the elephant-foot compensation that the print settings already require:
 \begin{table}[H]\centering\scriptsize\caption{Tolerance variants: layer check against each variant's target printer, with elephant-foot compensation on and off (minimum air in mm, CR = contact ratio).}
-\begin{tabular}{lp{4.4cm}cccccc}\toprule Variant & For & Backlash per flank & Axle & Body gap & EF comp on & EF comp off & CR\\\midrule
+\begin{tabular}{lp{3.6cm}ccccccc}\toprule Variant & For & Backlash per flank & Axle & Body gap & Spigot gap & EF comp on & EF comp off & CR\\\midrule
 @@VARROWS@@
 \bottomrule\end{tabular}\end{table}
 
 \subsection{Design alternatives and revision 4}\label{sec:alt}
 A is the robust layout: the same parts, with no dead ring. B is A plus 0.3\,mm root fillets, 10\,mm teeth, 3\,mm offset post necks, 0.5\,mm thrust collars,
-and the knob moved to $r=20$\,mm. C is a lean version without the child gear. Revision 4 is B with the evenness-optimised needle layout, a 40° helix and the dust floor.
+and the knob moved to $r=20$\,mm. C is a lean version without the child gear. Revision 4 is B with a re-optimised needle layout (every needle in a closed hole), a 40° helix, the dust floor and a 0.4\,mm spigot clearance.
 All five carry the revision 3 housing wall and were measured the same way.
 \begin{table}[H]\centering\tiny\caption{Comparison (SF = safety factor; drop SF is the weaker of the two load paths). Only revision 4 has closed 14T needle holes; the others' coverage assumes needles in open grooves.}\label{tab:cmp}
 \begin{tabular}{@@CMPCOLS@@}\toprule & @@CMPHEAD@@\\\midrule
@@ -214,7 +214,7 @@ loose variant there). These figures are judgement, informed by the margins above
 
 \textbf{Test coupon} (\texttt{cad/coupon}, \texttt{tools/build\_coupon.py}). A 120° sector of the real 52T ring with a 14T gear like the needle gear (root fillet,
 collar, relief, needle hole, 40° helix) on a cone-headed axle, a carrier that rocks about a central cone-headed axle, two posts, and a @@CP_BRIDGE@@\,mm bridge
-straight over the gear: the longest bridge in the tool. It has @@CP_INTERF@@ interferences, passes the layer check (minimum air @@CP_AIR@@\,mm after
+straight over the gear, longer than the tool's longest (@@BRIDGE@@\,mm). It has @@CP_INTERF@@ interferences, passes the layer check (minimum air @@CP_AIR@@\,mm after
 budget-printer error), and slices to @@CP_TIME@@ and @@CP_G@@\,g. Calibrate flow, print the coupon, then choose the standard, tight or loose
 variant from how the gear rolls.
 
@@ -235,14 +235,14 @@ drag instead of @@NEEDLEDRAG@@\,N. WDT guides put the ideal at 0.25--0.35\,mm an
 \section{Open issues}\label{sec:next}
 \begin{enumerate}
 \item \textbf{Drop onto stone (improved, still open).} Revision 4 reaches a safety factor of @@R4_STONE@@ on stone and @@R4_WOOD@@ on hardwood at 1\,m, against
-B's corrected @@B_STONE@@ and @@B_WOOD@@; the weaker path is @@R4_FIRST@@. Hard stops were studied and rejected: the child gear is held through two clearances in series
+B's corrected @@B_STONE@@ and @@B_WOOD@@; the weaker path is the @@R4_FIRST@@. Hard stops were studied and rejected: the child gear is held through two clearances in series
 (about 0.5\,mm each), which together exceed the chevrons' own axial play, so the teeth would still load first. A PLA bumper cannot store the drop energy elastically.
 What remains is a TPU bumper, or simply not dropping it on tile.
 \item \textbf{Open underside (fixed in revision 4).} Dust floor, above.
 \item \textbf{Thin wall (fixed in revision 3).} See the housing-wall table in Section~\ref{sec:pip}.
 \item \textbf{Needle retention (to test).} A press fit, loaded sideways rather than along the needle, so walking out is unlikely but unmeasured. The coupon has
 a gear hole and a post hole for a pull-out test; CA glue at the hole mouth is the fallback.
-\item \textbf{Evenness (fixed in revision 4).} @@EVEN_TEXT@@
+\item \textbf{Evenness (partly fixed in revision 4).} @@EVEN_TEXT@@
 \end{enumerate}
 
 \section{Corrections in this revision}

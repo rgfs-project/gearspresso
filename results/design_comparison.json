@@ -32,7 +32,7 @@
    "print_time": "1h 29m 50s",
    "filament_g": 22.36,
    "interferences": 0,
-   "interferences_note": "from its revision 3 build (build log not kept after the move to cad/alternatives/original)"
+   "interferences_note": "from its revision 3 build"
   },
   {
    "design": "A: Robust layout",
@@ -124,12 +124,12 @@
    "needles": 14,
    "printed_parts": 6,
    "meshes": 4,
-   "cov_1": 0.9412,
-   "cov_2": 0.996,
-   "cov_3": 0.9978,
-   "cov_6t_0.8mm": 0.9695,
+   "cov_1": 0.9469,
+   "cov_2": 0.9986,
+   "cov_3": 1.0,
+   "cov_6t_0.8mm": 0.9785,
    "worst_ring_0.8mm": 0.99,
-   "evenness_cv": 0.122,
+   "evenness_cv": 0.119,
    "knob_radius_mm": 20.0,
    "finger_force_N_0.1N_drag": 1.5,
    "torque_Nmm_0.1N_drag": 30.2,
@@ -143,8 +143,8 @@
    "min_housing_wall_mm": 1.06,
    "layer_check_pass": true,
    "min_air_after_print_error_mm": 0.091,
-   "print_time": "1h 56m 9s",
-   "filament_g": 27.02
+   "print_time": "1h 56m 35s",
+   "filament_g": 27.09
   }
  ]
 }

@@ -19,19 +19,18 @@ under print-in-place constraints.
 
 | Carrier turns | **Gearspresso** | Commercial benchmark (its published sim) |
 |---|---|---|
-| 1 | **94.1 %** | 90.3 % |
-| 2 | **99.6 %** | 98.9 % |
-| 3 | **99.8 %** | 99.9 % |
-| 4 | **99.8 %** | 100 % |
+| 1 | **94.7 %** | 90.3 % |
+| 2 | **99.9 %** | 98.9 % |
+| 3 | **100.0 %** | 99.9 % |
+| 4 | **100.0 %** | 100 % |
 
 These numbers use the same *relative* stir width as the benchmark's sim (3.1 % of the bed diameter),
 which is the strict comparison. With the benchmark's physical 1.8 mm stir width, Gearspresso stirs
-98.0 % in one turn. From three turns on it falls just short of the benchmark (99.8 % against
-99.9 %): every needle now sits in a properly closed hole, and none can reach the outermost 0.05 mm
-of the bed. (Earlier revisions "won" there with 14T needles in holes that broke out of the gear; see
-the [report](docs/report/gearspresso.pdf).) The stirring density is fairly even: coefficient of
-variation 0.122, rim 1.01× the mean (no rim starvation), centre 1.38×. No interior ring depends
-on the stir width: 99 % of the worst one is stirred even with a 0.8 mm stir band.
+98.1 % in one turn. Every needle sits in a properly closed hole. (Revision 4's first release lost
+the outermost ~0.02 mm ring and topped out at 99.8 %; a 0.4 mm clearance to the spigot bore lets the
+rim needles reach the edge again.) The stirring density is fairly even: coefficient of variation 0.119,
+rim 0.99× the mean (no rim starvation), centre 1.39×. No interior ring depends on the stir width:
+99 % of the worst one is stirred even with a 0.8 mm stir band.
 
 ![Coverage vs the commercial benchmark](renders/gearspresso_coverage.png)
 
@@ -114,8 +113,8 @@ fillets, 10 mm teeth, offset post necks, thrust collars, knob at r = 20 mm) plus
 reviews:
 
 * a **re-optimized needle layout** with every needle in a closed hole (B's 14T needle holes broke out
-  of the gear near the bottom), more even than B (CV 0.122 against 0.138), same gears;
-* a **dust floor** on the carrier: 15 % of the underside open instead of 81 %;
+  of the gear near the bottom), more even than B (CV 0.119 against 0.138), same gears;
+* a **dust floor** on the carrier: 16 % of the underside open instead of 81 %;
 * a **40° herringbone** (was 30°), which holds 1.45× more vertical load with the same teeth.
 
 Every check was re-run on the exported revision 4 geometry: 0 interferences, every part captive,

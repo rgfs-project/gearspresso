@@ -140,7 +140,7 @@ V["CMPROWS"] = "\n".join([
     "Interferences / layer check & " + " & ".join(f"{r.get('interferences', '--')} / {'pass' if r.get('layer_check_pass') else 'FAIL'}" for r in cmp_) + r" \\",
 ])
 V["VARROWS"] = "\n".join(
-    f"{k} & {esc(v['for'])} & {v['backlash']:.2f} & {v['axle_clear']:.2f} & {v['body_gap']:.2f} & "
+    f"{k} & {esc(v['for'])} & {v['backlash']:.2f} & {v['axle_clear']:.2f} & {v['body_gap']:.2f} & {v['params'].get('spigot_gap', 0.4):.2f} & "
     f"{'pass' if v['layer_check_own_printer']['pass'] else 'FAIL'} ({v['layer_check_own_printer']['min_air_mm']:.2f}) & "
     f"{'pass' if v['layer_check_own_printer_no_ef_comp']['pass'] else 'FAIL'} ({v['layer_check_own_printer_no_ef_comp']['min_air_mm']:.2f}) & "
     f"{v['contact_ratio_12T_ring_printed']} \\\\" for k, v in var.items())
@@ -176,7 +176,7 @@ V["WALLROWS"] = "\n".join(f"{esc(lbl)} & " + " & ".join(f"{wp['wall_mm'][k][z]:.
 ft = RES("fuse_threshold_rev4.json")
 V["FUSE_OK"], V["FUSE_FAIL"] = f"{ft['last_growth_with_air_everywhere_mm']:.2f}", f"{ft['first_growth_that_fuses_mm']:.2f}"
 cp = RES("coupon.json")
-V["CP_BRIDGE"], V["CP_INTERF"], V["CP_AIR"] = f"{cp['bridge_span_mm']:.0f}", str(cp["interferences"]), f"{cp['min_air_after_print_error_mm']:.2f}"
+V["CP_BRIDGE"], V["CP_INTERF"], V["CP_AIR"] = f"{cp['bridge_span_mm']:.1f}", str(cp["interferences"]), f"{cp['min_air_after_print_error_mm']:.2f}"
 V["CP_TIME"], V["CP_G"] = esc(cp["slicer"]["estimated_time"]), cp["slicer"]["filament_g"]
 uo = RES("underside_open_B.json"); uo4 = RES("underside_open_rev4.json")
 V["B_OPEN_PCT"], V["R4_OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}", f"{uo4['slices'][0]['open_pct']:.0f}"
@@ -192,7 +192,7 @@ V["R4_EXTRA"] = f"about {dt4}\\,min and {dg4:.1f}\\,g"
 V["OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}"
 V["OPEN_MM2"], V["FLOOR_MM2"], V["FLOOR_G"] = str(uo["slices"][0]["open_mm2"]), str(uo["dust_floor_estimate"]["open_mm2"]), f"{uo['dust_floor_estimate']['mass_g_1mm_PLA']:.1f}"
 V["EVEN_TEXT"] = open(os.path.join(ROOT, "results", "evenness_study.tex")).read().strip()
-V["COV3"], V["COV_MAX"] = pc(rel["coverage"]["3"]), pc(rel["coverage"]["4"])
+V["COV3"], V["COV_MAX"] = (f"{100 * rel['coverage'][k]:.1f}".replace("100.0", "100") for k in ("3", "4"))
 
 # ---- reach, tug factors, kinematics vs original ----
 def _reach(path):

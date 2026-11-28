@@ -161,7 +161,7 @@ until then, don't drop it on tile.
 **Some grounds will still get in.** Up to revision 3 the underside was open: about 80 % of the
 area inside the spigot was air between the gears and the carrier. Revision 4's **dust floor**, a
 0.8 mm plate on the carrier at bed level, closes it down to 0.75 mm rings around the gears and the
-spigot: 15 % open. Espresso grounds are mostly
+spigot: 16 % open. Espresso grounds are mostly
 0.2–0.5 mm with a tail of fines under 0.1 mm. The mesh gaps are 0.35–0.40 mm, the axle gaps
 0.6 mm, the body gaps 0.5 mm and the gap under the web 1.0 mm. So the fines pass through
 everything, and many of the larger grains fit the gaps too.
