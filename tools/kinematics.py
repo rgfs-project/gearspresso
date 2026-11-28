@@ -146,9 +146,14 @@ def figures(gears, N, bed, first, turns, cov_rel, cov_phys, period, passes):
     ax.legend(loc="lower right"); fig.tight_layout(); fig.savefig(f"{OUT}/kin_coverage_vs_turns.png", dpi=110); plt.close(fig)
     # time to first stir
     fig, axs = plt.subplots(1, 2, figsize=(11, 5))
-    im = axs[0].imshow(np.where(bed.mask, np.clip(first, 0, 3), np.nan), origin="lower", extent=ext, cmap="viridis_r", vmin=0, vmax=3)
+    vmax = math.ceil(float(first[bed.mask & np.isfinite(first)].max()))
+    im = axs[0].imshow(np.where(bed.mask & np.isfinite(first), first, np.nan), origin="lower", extent=ext,
+                       cmap="viridis", vmin=0, vmax=vmax)
+    never = bed.mask & ~np.isfinite(first)
+    if never.any():
+        axs[0].imshow(np.where(never, 1.0, np.nan), origin="lower", extent=ext, cmap="autumn", vmin=0, vmax=1)
     axs[0].plot(bed.R * np.cos(th), bed.R * np.sin(th), "k", lw=1.5); axs[0].set_axis_off()
-    axs[0].set_title("Turns until each spot is first stirred\n(dead zones would show as yellow)")
+    axs[0].set_title(f"Turns until each spot is first stirred\n(dark = early, yellow = late; never stirred would be red)")
     fig.colorbar(im, ax=axs[0], fraction=0.046, label="turns")
     im = axs[1].imshow(np.where(bed.mask, passes, np.nan), origin="lower", extent=ext, cmap="magma", vmin=0)
     axs[1].plot(bed.R * np.cos(th), bed.R * np.sin(th), "k", lw=1.5); axs[1].set_axis_off()

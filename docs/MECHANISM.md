@@ -79,7 +79,8 @@ every part is sliced at every layer the way a slicer does. On each layer the gap
 part is measured, then each wall is grown by the printer's error: 0.15 mm per side everywhere,
 plus 0.25 mm of elephant's foot on the first layer. At 0.2 mm and 0.16 mm layers, with or
 without elephant-foot compensation, **no layer fuses**. At least 0.09 mm of air is left
-everywhere, and parts are always at least 3 empty layers apart vertically. The teeth were also
+everywhere. Vertically, the closest parts are 2 layers (0.5–0.6 mm) apart: parallel 45° faces of a
+gear and the housing, and in revision B the thrust collars under the bridged web. The teeth were also
 checked turning through the mesh with both gears grown 0.15 mm per side: 0.1 mm of air stays
 between them. SolidCraft's exact-face check gives a minimum of 0.35 mm, on the slanted
 herringbone flanks.
@@ -129,21 +130,62 @@ countersink over a cone foot, which means breaking plastic, not slipping.
 
 **Strength estimates** (`tools/strength_check.py`, `results/strength.json`). These are hand
 calculations along each load path using conservative printed-PLA values (20 MPa across layers,
-50 MPa along them). They rank weak points; they aren't FEA.
+50 MPa along them), with tooth root stresses taken from a 2D FEA of the real tooth profile
+(`tools/fea_tooth.py`). They rank weak points; they don't predict exact failure loads.
 
-| Scenario | Result (PLA) |
-|---|---|
-| Tug on the knob | First failure: an axle pin snapping across layers at about **20 kgf**, about 4× a firm finger pull |
-| Drop 1 m onto hardwood | About 700 g peak. Retention holds with a safety factor of about 2.6 |
-| Drop 1 m onto stone or tile | About 1,800 g peak. Safety factor about 1: the ring gears' teeth could crack |
-| Needle-down drop | Needles buckle at about 2.3 N each and absorb it. Bent needles are the usual damage, and 16 spares come in the pack |
-| 1000 turns | About 4,300 load cycles per tooth at 0.3 MPa, against a fatigue limit of about 12 MPa. Axle wear is about 0.02 µm. Wear isn't a concern |
-| Forcing a jammed mechanism | Teeth at 1.2 MPa. Safety factor about 40 |
-| Knocking a needle sideways | The needle bends at 0.35 N first. The post neck sees 8.8 MPa, safety factor about 2.3 |
+| Scenario | Original layout | **Revision B** (recommended) |
+|---|---|---|
+| Tug on the knob | Ring-gear chevrons give way at about 7.8 kgf | About 13 kgf (wider, filleted teeth) |
+| Drop 1 m onto hardwood (about 700 g peak) | SF 0.86: a ring tooth may crack | **SF 1.44** |
+| Drop 1 m onto stone or tile (about 1,800 g peak) | SF 0.35 | **SF 0.58: still the weak point** (see below) |
+| Needle-down drop | Needles buckle at about 2.3 N each and absorb it | same |
+| 1000 turns | Fatigue SF 13, axle wear about 0.02 µm | Fatigue SF 22 |
+| Forcing a jammed mechanism | SF about 14 | SF about 23 |
+| Knocking a needle sideways | Needle bends at 0.35 N; post neck SF 2.3 | Post neck SF 7.9 |
 
-Care: tap it out and brush off coffee fines now and then. Rinse in lukewarm water only:
-PLA softens around 55 °C, so no dishwasher. If it's likely to be dropped on stone, print it
-in **PETG**, which bends instead of shattering.
+**Drops onto stone are the open problem.** The moving parts (about 13 g) are held axially by
+the ring's chevron teeth, and a hard floor stops the tool in well under a millisecond. The
+safety factor scales with how long the impact lasts: B survives the 1 ms hardwood pulse but not
+the 0.4 ms stone pulse. PETG doesn't fix this on strength (its layer bond is weaker, SF 0.5 for
+B), though it cracks less readily than PLA. The fixes that would work are a soft bumper that
+makes tile feel like wood, or a hard stop that catches the carrier before the teeth take the
+load. Both are on the list for the next revision; until then, don't drop it on tile.
+
+## Coffee grounds and cleaning
+
+**Grounds will get in.** The underside is open: at bed level about 80 % of the area inside the
+spigot is air between the gears and the carrier (measured on B). Espresso grounds are mostly
+0.2–0.5 mm with a tail of fines under 0.1 mm. The mesh gaps are 0.35–0.40 mm, the axle gaps
+0.6 mm, the body gaps 0.5 mm and the gap under the web 1.0 mm. So the fines pass through
+everything, and many of the larger grains fit the gaps too.
+
+**What happens when they do:**
+
+* **A grain caught in a mesh** gets crushed or pushed out. Roasted coffee is brittle, and the
+  teeth have a safety factor of about 14 (original) to 23 (B) against a forced jam, so you
+  feel a gritty click, not a broken tooth.
+* **Loose grounds fall back out.** The open bottom is also the drain. A sealed underside would
+  trap whatever got past the seal.
+* **Over weeks, oil and fines build up** in the meshes and axle bores, and the tool gets
+  stiffer. That's the real long-term issue, and it's a cleaning job, not a failure.
+
+**Cleaning a part you can't take apart.** It's print-in-place, so clean it whole:
+
+1. After each session, tap it upside down on the knock box and give it a few turns in the air.
+2. When it feels gritty, brush the teeth from below with a dry toothbrush while turning, or
+   blow it out.
+3. Now and then, rinse it under lukewarm running water while turning the knob, shake it out
+   and let it dry fully before use. No soap residue, no dishwasher, no water over about 45 °C
+   (PLA softens around 55 °C).
+
+Needles don't need cleaning beyond that; if one bends, replace it.
+
+**Possible improvement (not built yet): a dust floor.** A full bottom cover is impossible for
+print-in-place, because every gear must start on the bed. But a thin plate on the carrier at
+bed level, with a hole around each gear, would turn the open underside into narrow 0.5 mm rings
+around each gear and the spigot. That cuts the open area from about 1,500 mm² to about
+150 mm² (an estimate from B's geometry), at the cost of about 1.7 g of moving mass, which
+lowers the drop safety factors by about a tenth.
 
 ## Needles
 

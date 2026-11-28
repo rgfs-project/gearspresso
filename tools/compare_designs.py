@@ -57,6 +57,7 @@ def main():
         T = 0.1 * L / (2 * np.pi)
         rk = knob_radius(g, P)
         row["knob_radius_mm"] = round(rk, 1); row["finger_force_N_0.1N_drag"] = round(T / rk, 1)
+        row["torque_Nmm_0.1N_drag"] = round(T, 1)
         env = dict(os.environ, GEAR_P=json.dumps(P), TOOTH_MODEL=tooth)
         st = json.loads(subprocess.run([sys.executable, R("tools", "strength_check.py")], capture_output=True, text=True, env=env).stdout)["PLA"]
         row["knob_tug_break_kgf"] = st["knob_tug"]["pull_to_break_kgf"]
@@ -74,6 +75,8 @@ def main():
             ms = [trimesh.load(os.path.join(bodies, f)) for f in sorted(os.listdir(bodies)) if f.endswith(".stl")]
             hi = max(m.bounds[1][2] for m in ms)
             row["height_mm"] = round(float(hi), 1)
+            from wall_profile import min_wall
+            row["min_housing_wall_mm"] = min_wall(trimesh.load(os.path.join(bodies, "Housing.stl")))
             tc = subprocess.run([sys.executable, R("tools", "tolerance_check.py"), bodies, "0.2", "0.15", "0.25"],
                                 capture_output=True, text=True, env=env)
             tj = json.loads(tc.stdout[tc.stdout.find("{"):])

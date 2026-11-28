@@ -115,12 +115,15 @@ V["CMPROWS"] = "\n".join([
     fmt_row("Worst ring, 0.8\\,mm stir (\\%)", "worst_ring_0.8mm", lambda v: f"{100 * v:.0f}"),
     fmt_row("Evenness CV", "evenness_cv"),
     "Gears / needles & " + " & ".join(f"{r['gears']} / {r['needles']}" for r in cmp_) + r" \\",
-    fmt_row("Finger force (N, 0.1\\,N drag)", "finger_force_N_0.1N_drag"),
+    fmt_row("Torque (N\\,mm, 0.1\\,N drag/needle)", "torque_Nmm_0.1N_drag"),
+    fmt_row("Knob radius (mm)", "knob_radius_mm"),
+    fmt_row("Finger force (N) = torque / knob radius", "finger_force_N_0.1N_drag"),
     fmt_row("Knob tug to break (kgf)", "knob_tug_break_kgf"),
     "Drop 1\\,m hardwood / stone (SF) & " + " & ".join(f"{r['drop_1m_hardwood_SF']} / {r['drop_1m_stone_SF']}" for r in cmp_) + r" \\",
     fmt_row("Post neck SF", "post_neck_SF"),
     "Print time / PLA & " + " & ".join(f"{esc(r.get('print_time', '--'))} / {r.get('filament_g', '--')}\\,g" for r in cmp_) + r" \\",
     fmt_row("Height (mm)", "height_mm"),
+    fmt_row("Thinnest housing wall above the lip (mm)", "min_housing_wall_mm"),
     "Interferences / layer check & " + " & ".join(f"{r.get('interferences', '--')} / {'pass' if r.get('layer_check_pass') else 'FAIL'}" for r in cmp_) + r" \\",
 ])
 V["VARROWS"] = "\n".join(
@@ -131,6 +134,41 @@ V["VARROWS"] = "\n".join(
 V["CAPB"] = (f"B's captivity test passes: every part is captive (free play {min(t['free_play_mm'] for t in capB['tests']):.2f}--"
              f"{max(t['free_play_mm'] for t in capB['tests']):.2f}\\,mm).") if capB and capB.get("all_captive") else \
     "B's captivity test is pending."
+
+# ---- revision 3 additions ----
+byname = {r["design"].split(":")[0]: r for r in cmp_}
+V["FF_ORIG"], V["FF_B"], V["FF_C"] = (f"{byname[k]['finger_force_N_0.1N_drag']:.1f}" for k in ("Original", "B", "C"))
+V["KR_C"] = f"{byname['C']['knob_radius_mm']:.1f}"
+V["TORQUES"] = ", ".join(f"{esc(k)} {r['torque_Nmm_0.1N_drag']:.0f}" for k, r in byname.items())
+V["B_STONE"], V["B_WOOD"] = f"{byname['B']['drop_1m_stone_SF']:.2f}", f"{byname['B']['drop_1m_hardwood_SF']:.2f}"
+
+
+def _mins(t):
+    h, mm = (re.findall(r"(\d+)h", t) or ["0"])[0], (re.findall(r"(\d+)m", t) or ["0"])[0]
+    return int(h) * 60 + int(mm)
+
+
+dt = _mins(byname["B"]["print_time"]) - _mins(byname["Original"]["print_time"])
+dg = float(byname["B"]["filament_g"]) - float(byname["Original"]["filament_g"])
+V["B_EXTRA"] = f"about {dt}\\,min and {dg:.0f}\\,g"
+sys.path.insert(0, os.path.dirname(__file__))
+from build_cad import P as _P
+V["NECK_H"], V["SH_FILLET"] = f"{_P['neck_h']:.1f}", f"{_P['shoulder_fillet']:.1f}"
+wp = RES("wall_profile.json")
+zs = ["3.0", "3.5", "4.0", "4.5", "5.0", "6.0", "7.0"]
+V["WALLCOLS"] = "c" * len(zs)
+V["WALLHEAD"] = " & ".join(zs)
+V["WALLROWS"] = "\n".join(f"{esc(lbl)} & " + " & ".join(f"{wp['wall_mm'][k][z]:.1f}" for z in zs) + r" \\"
+                          for lbl, k in wp["labels"].items())
+ft = RES("fuse_threshold_B.json")
+V["FUSE_OK"], V["FUSE_FAIL"] = f"{ft['last_growth_with_air_everywhere_mm']:.2f}", f"{ft['first_growth_that_fuses_mm']:.2f}"
+cp = RES("coupon.json")
+V["CP_BRIDGE"], V["CP_INTERF"], V["CP_AIR"] = f"{cp['bridge_span_mm']:.0f}", str(cp["interferences"]), f"{cp['min_air_after_print_error_mm']:.2f}"
+V["CP_TIME"], V["CP_G"] = esc(cp["slicer"]["estimated_time"]), cp["slicer"]["filament_g"]
+uo = RES("underside_open_B.json")
+V["OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}"
+V["OPEN_MM2"], V["FLOOR_MM2"], V["FLOOR_G"] = str(uo["slices"][0]["open_mm2"]), str(uo["dust_floor_estimate"]["open_mm2"]), f"{uo['dust_floor_estimate']['mass_g_1mm_PLA']:.1f}"
+V["EVEN_TEXT"] = open(os.path.join(ROOT, "results", "evenness_study.tex")).read().strip()
 
 TEX = open(os.path.join(os.path.dirname(__file__), "report_template.tex")).read()
 tex = TEX

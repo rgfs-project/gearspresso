@@ -40,9 +40,9 @@
   "fit": "snug push fit; CA glue optional"
  },
  "slicer_ender3v3se_pla_0p2": {
-  "estimated_time": "1h 28m 36s",
-  "filament_g": "21.12",
-  "filament_m": 7.08,
+  "estimated_time": "1h 29m 36s",
+  "filament_g": "22.37",
+  "filament_m": 7.5,
   "layers": 127,
   "warnings": [
    "print warning: Detected print stability issues:"

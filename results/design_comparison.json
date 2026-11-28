@@ -19,6 +19,7 @@
    "evenness_cv": 0.109,
    "knob_radius_mm": 5.1,
    "finger_force_N_0.1N_drag": 6.1,
+   "torque_Nmm_0.1N_drag": 31.5,
    "knob_tug_break_kgf": 7.8,
    "drop_1m_hardwood_SF": 0.86,
    "drop_1m_stone_SF": 0.35,
@@ -26,10 +27,11 @@
    "fatigue_SF": 13.1,
    "interferences": 0,
    "height_mm": 25.5,
+   "min_housing_wall_mm": 1.06,
    "layer_check_pass": true,
    "min_air_after_print_error_mm": 0.091,
-   "print_time": "1h 28m 36s",
-   "filament_g": 21.12
+   "print_time": "1h 29m 36s",
+   "filament_g": 22.37
   },
   {
    "design": "A: Robust layout",
@@ -45,6 +47,7 @@
    "evenness_cv": 0.138,
    "knob_radius_mm": 5.7,
    "finger_force_N_0.1N_drag": 5.5,
+   "torque_Nmm_0.1N_drag": 31.4,
    "knob_tug_break_kgf": 7.8,
    "drop_1m_hardwood_SF": 0.86,
    "drop_1m_stone_SF": 0.35,
@@ -52,10 +55,11 @@
    "fatigue_SF": 13.1,
    "interferences": 0,
    "height_mm": 25.5,
+   "min_housing_wall_mm": 1.06,
    "layer_check_pass": true,
    "min_air_after_print_error_mm": 0.091,
-   "print_time": "1h 28m 39s",
-   "filament_g": 21.12
+   "print_time": "1h 29m 22s",
+   "filament_g": 22.37
   },
   {
    "design": "B: Hardened",
@@ -71,6 +75,7 @@
    "evenness_cv": 0.138,
    "knob_radius_mm": 20.0,
    "finger_force_N_0.1N_drag": 1.6,
+   "torque_Nmm_0.1N_drag": 31.4,
    "knob_tug_break_kgf": 13.0,
    "drop_1m_hardwood_SF": 1.44,
    "drop_1m_stone_SF": 0.58,
@@ -78,10 +83,11 @@
    "fatigue_SF": 21.9,
    "interferences": 0,
    "height_mm": 27.0,
+   "min_housing_wall_mm": 1.06,
    "layer_check_pass": true,
    "min_air_after_print_error_mm": 0.091,
-   "print_time": "1h 51m 0s",
-   "filament_g": 24.47
+   "print_time": "1h 52m 16s",
+   "filament_g": 25.72
   },
   {
    "design": "C: Lean (3 gears)",
@@ -97,6 +103,7 @@
    "evenness_cv": 0.2,
    "knob_radius_mm": 12.5,
    "finger_force_N_0.1N_drag": 2.0,
+   "torque_Nmm_0.1N_drag": 24.4,
    "knob_tug_break_kgf": 7.8,
    "drop_1m_hardwood_SF": 0.86,
    "drop_1m_stone_SF": 0.35,
@@ -104,10 +111,11 @@
    "fatigue_SF": 13.1,
    "interferences": 0,
    "height_mm": 25.5,
+   "min_housing_wall_mm": 1.06,
    "layer_check_pass": true,
    "min_air_after_print_error_mm": 0.091,
-   "print_time": "1h 27m 17s",
-   "filament_g": 21.08
+   "print_time": "1h 28m 49s",
+   "filament_g": 22.32
   }
  ]
 }

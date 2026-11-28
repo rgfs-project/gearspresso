@@ -41,6 +41,8 @@ P = dict(
     spigot_in=24.5,       # spigot inner radius (0.8 mm wall = 2 perimeters); moving parts stay inside 24.0
     body_gap=0.5,         # gap between moving bodies and the spigot / housing flare
     spigot_h=3.0,         # spigot depth into the basket
+    neck_h=4.5,           # moving parts stay inside spigot_in - body_gap up to this height (>= spigot_h), so the
+                          # housing bore stays vertical through the 45 deg shoulder instead of flaring with it
     housing_top=19.0,
     flute_n=40, flute_r=1.0,
     axle_r=1.25, axle_head=2.5, axle_clear=0.6,   # 0.6 at the bed (elephant foot), 0.42 normal on the cone
@@ -57,6 +59,8 @@ P = dict(
     collar_r=2.6,
     post_offset_neck=False,   # full-width post stub shifted inward inside the spigot zone
     knob_at_r=None,       # put the finger knob over the column nearest this radius (None: nearest centre)
+    thick_shoulder=True,  # thick housing wall above the spigot lip (False = revision-1 thin cone)
+    shoulder_fillet=1.0,  # fillet where the 45 deg shoulder meets the spigot lip
 )
 P.update(json.loads(os.environ.get("GEAR_P", "{}")))
 
@@ -229,7 +233,7 @@ async def build(design, out_dir):
                 rb = g.rp - P["body_inset"]
                 rsp = min(rb, P["spigot_in"] - P["body_gap"] - abs(c))   # inside the spigot for z < spigot_h
                 # core below the teeth + 45 deg envelope, as one revolve intersected with the teeth
-                sh = P["spigot_h"]
+                sh = max(P["spigot_h"], P["neck_h"])
                 csk_bed = P["axle_head"] + P["axle_clear"] * math.sqrt(2)
                 cg = max(0.0, min(P["relief_gear"], rsp - csk_bed - 0.4))
                 # with root fillets the chamfer starts 0.1 mm lower so it never coincides with the
@@ -276,8 +280,30 @@ async def build(design, out_dir):
             si, so, sh = P["spigot_in"], P["basket_id"] / 2 - P["spigot_clear"], P["spigot_h"]
             zs = sh + (hr_ - so)                       # where the 45 deg shoulder meets the outer wall
             ch = P["relief_housing"]
-            house = [(si + ch, 0), (so, 0), (so, sh), (hr_, zs), (hr_, ht), (P["ring_band_r"] - 0.6, ht),
-                     (P["ring_band_r"] - 0.6, zt), (rb_, zt), (rb_, sh + (rb_ - si)), (si, sh), (si, ch)]
+            if P["thick_shoulder"]:
+                # Thick wall above the spigot lip: the inside goes vertical just outside the moving
+                # parts (instead of flaring parallel to the 45 deg shoulder, which left a 0.8 mm
+                # knife-edge cone), then a 45 deg transition up into the ring keeps >= 0.8 mm
+                # horizontal clearance to the gears' chamfered teeth. A fillet rounds the concave
+                # corner where the shoulder meets the lip.
+                r_move = max(abs(c) + g.rp - P["body_inset"] for g, (c, _) in zip(gears, res) if g.parent != -2)
+                for g, (c, _) in zip(gears, res):
+                    if g.parent == -2:
+                        r_move = max(r_move, g.pins[0][0] + P["post_r"])
+                ri = r_move + P["body_gap"]
+                zn = max(sh, P["neck_h"])          # bore stays at si up to here: no 45 deg neck at the shoulder
+                z_cone0 = zt - 0.4
+                z_cone1 = z_cone0 + (P["ring_band_r"] - 0.6 - ri)
+                rf_ = P["shoulder_fillet"]
+                # fillet between the vertical lip (r = so) and the 45 deg shoulder, centred outside the corner
+                fc = (so + rf_, sh - rf_ * math.tan(math.radians(22.5)))
+                arc = [(fc[0] - rf_ * math.cos(t), fc[1] + rf_ * math.sin(t))
+                       for t in np.linspace(0, math.radians(45), 6)]
+                house = [(si + ch, 0), (so, 0)] + arc + [(hr_, zs), (hr_, ht), (P["ring_band_r"] - 0.6, ht),
+                         (P["ring_band_r"] - 0.6, z_cone1), (ri, z_cone0), (ri, zn + (ri - si)), (si, zn), (si, ch)]
+            else:
+                house = [(si + ch, 0), (so, 0), (so, sh), (hr_, zs), (hr_, ht), (P["ring_band_r"] - 0.6, ht),
+                         (P["ring_band_r"] - 0.6, zt), (rb_, zt), (rb_, sh + (rb_ - si)), (si, sh), (si, ch)]
             await B.revolve_profile(0, 0, house, body_name="Housing")
             await B.ex("solid.combine", target="Housing", tools=["Ring"], operation="join")
             # fluted grip
@@ -295,7 +321,7 @@ async def build(design, out_dir):
                 if g.parent == -2:
                     d, b = g.pins[0]; q = d * np.exp(1j * b)
                     pn = min(P["post_r"], P["spigot_in"] - P["body_gap"] - d)      # necked inside the spigot zone
-                    sh = P["spigot_h"]
+                    sh = max(P["spigot_h"], P["neck_h"])
                     cp = P["relief_post"]
                     prof = [(0, 0), (pn - cp, 0), (pn, cp), (pn, sh), (P["post_r"], sh + P["post_r"] - pn),
                             (P["post_r"], zw0 + 0.6), (0, zw0 + 0.6)]

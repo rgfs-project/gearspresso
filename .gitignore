@@ -5,8 +5,6 @@ cad/*.bak
 cad/build_log.json
 cad/bodies/
 cad/**/*.stl
-cad/alternatives/A_robust/
-cad/alternatives/C_lean/
 cad/alternatives/*/bodies/
 cad/alternatives/*/*.sc
 cad/alternatives/*/*.step
@@ -18,3 +16,9 @@ cad/variants/*/build_log.json
 results/compare_rows.txt
 results/build_*.log
 results/captivity*.log
+cad/coupon/*.sc
+cad/coupon/bodies/
+results/variants_check.log
+results/fuse_*.log
+results/underside.log
+results/refine_even.log

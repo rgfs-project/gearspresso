@@ -1,0 +1,26 @@
+{
+ "interferences": 0,
+ "bridge_span_mm": 27.0,
+ "layer_check_pass": true,
+ "min_air_after_print_error_mm": 0.091,
+ "min_vertical_air_layers": 2,
+ "slicer": {
+  "estimated_time": "37m 26s",
+  "filament_g": "9.60",
+  "filament_m": 3.22,
+  "layers": 88,
+  "warnings": [
+   "print warning: Detected print stability issues:"
+  ]
+ },
+ "size_mm": [
+  59.2,
+  39.0,
+  17.5
+ ],
+ "watertight": {
+  "Carrier": true,
+  "Base": false,
+  "Gear_12T": true
+ }
+}
