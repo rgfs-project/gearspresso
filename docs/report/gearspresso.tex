@@ -4,7 +4,7 @@
 \hypersetup{colorlinks,linkcolor=black,urlcolor=[rgb]{0.55,0.35,0.17}}
 \title{\textbf{Gearspresso}\\[2pt]\large A print-in-place spirographic WDT tool for 51\,mm portafilters:\\ design, verification and engineering study}
 \author{Claude (Anthropic)\\ \small for the Gearspresso project}
-\date{November 2026 \,·\, revision 3}
+\date{November 2026 \,·\, revision 4}
 \begin{document}
 \sloppy
 \maketitle
@@ -12,15 +12,17 @@
 Spirographic WDT tools drive needles through the coffee bed with planetary gears, so each needle traces a
 hypotrochoid. We model the kinematics exactly, measure a leading commercial tool's coverage from its own
 published simulation, and optimise gear trains and needle layouts for a single, support-free, print-in-place
-FDM part. With 4 herringbone gears and 14 needles (4 on fixed carrier posts), Gearspresso stirs
-\textbf{95.4\,\%} of the bed in one turn (benchmark 90.3\,\%) and \textbf{99.3\,\%} in two (98.9\,\%), with an even
-density (CV 0.11). \textbf{The gain comes from more needles and better evenness, not more coverage per needle}: at the
-benchmark's 10 needles our best layout reaches only about 77\,\% in one turn. An engineering study (CAD audit,
-kinematics, tooth FEA, manufacturing, and three design alternatives) found and fixed three problems: a near-dead ring
-that appears if a real needle stirs a band narrower than about 1.2\,mm, sharp tooth roots, and optimistic Lewis-based
-strength estimates. Human review then found a thin housing wall at the shoulder, now thickened. The recommended revision B keeps the
-coverage, removes the dead ring, and is stronger. Two problems remain open: a 1\,m drop onto stone, and coffee fines entering the open underside.
-Nothing has been printed yet: all results are CAD, calculation and simulation. A small test coupon is provided to check a printer first.
+FDM part. With 4 herringbone gears and 14 needles (4 on fixed carrier posts), the revision 4 design stirs
+\textbf{94.1\,\%} of the bed in one turn (benchmark 90.3\,\%) and \textbf{99.6\,\%} in two (98.9\,\%), with an even
+density (CV 0.122) and no interior ring that depends on the stir width. It falls just short of the benchmark from three turns on
+(99.8 against 99.93\,\%): with every needle in a properly closed hole, nothing reaches the outermost 0.05\,mm of the bed. \textbf{The gain comes from more needles and better evenness, not more coverage per needle}: at the
+benchmark's 10 needles our best layout reaches only about 77\,\% in one turn. Three engineering reviews and an engineering study (CAD audit,
+kinematics, tooth FEA, manufacturing, design alternatives) found and fixed a stir-width-dependent dead ring, sharp tooth roots, optimistic strength
+estimates, a thin housing wall, an open underside that let coffee fines into the gears, an evenness penalty in the robust layout, and, while
+testing revision 4, needle holes in the 14T gear that broke out of its side in every earlier design. Revision 4 adds a
+carrier-mounted dust floor (15\,\% of the underside open instead of 81\,\%) and a 40° herringbone that holds 1.45$\times$ more axial
+load. A 1\,m drop onto stone remains the open problem (safety factor 0.66). Nothing has been printed yet: all results are CAD, calculation and
+simulation. A small test coupon is provided to check a printer first.
 \end{abstract}
 
 \section{Kinematics}
@@ -29,7 +31,7 @@ its axle at radius $c=m(N_r-N)/2$ (20\,mm for 12 teeth, 19\,mm for 14) and spins
 $\omega=1-N_r/N$ turns per carrier turn (12T: $-3.333$; 14T: $-2.714$). The 20-tooth gear is a \emph{child}: its
 \textbf{axle is on the carrier} and it meshes \emph{externally} with gear 2. Its spin relative to the carrier is
 $(52/12)(12/20)=2.6$, so in the world it turns at $1+N_r/N_4=+3.6$, forwards. Had its axle been on gear 2, it would
-simply turn with gear 2. The centre distance is $m(12+20)/2=16$\,mm. The child sits inward of gear 2, 5.14\,mm from the
+simply turn with gear 2. The centre distance is $m(12+20)/2=16$\,mm. In revision 4 the child sits inward of gear 2, 6.29\,mm from the
 tool axis, slightly off the line through gear 2; outward would put it at 36\,mm, outside the ring. A needle at distance $d$ and phase $\beta$ on a gear whose axle starts at
 $c_0$ follows $z(t)=c_0e^{it}+d\,e^{i(\omega t+\beta)}$; a post needle traces $|z|=d$. Appendix~A lists every axle position and needle.
 
@@ -39,20 +41,20 @@ published 1--4 spin images use a stir dot of about 3.1\,\% of the bed diameter (
 is 1.5\,mm. The benchmark's coverage, measured from its images, is 90.3, 98.9, 99.93 and 100\,\%.
 
 \begin{table}[H]\centering
-\caption{Stirred fraction of the bed (\%). Original layout.}
+\caption{Stirred fraction of the bed (\%). Revision 4 layout.}
 \begin{tabular}{cccc}\toprule
 Turns & Gearspresso (relative dot) & Benchmark (published) & Gearspresso (1.8\,mm dot)\\\midrule
-1 & \textbf{95.4} & 90.3 & 98.8 \\
-2 & \textbf{99.3} & 98.9 & 99.8 \\
-3 & \textbf{99.9} & 99.9 & 100.0 \\
-4 & \textbf{100.0} & 100.0 & 100.0 \\
+1 & \textbf{94.1} & 90.3 & 98.0 \\
+2 & \textbf{99.6} & 98.9 & 100.0 \\
+3 & \textbf{99.8} & 99.9 & 100.0 \\
+4 & \textbf{99.8} & 100.0 & 100.0 \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{figure}[H]\centering\includegraphics[width=\linewidth]{gearspresso_coverage.png}
 \caption{Coverage after 1--4 turns (grey = stirred).}\end{figure}
 
-The simulation reaches 99.9\,\% coverage at 2.9 turns (found by bisection). The density is even to within CV 0.11: the rim
-annulus gets 0.88$\times$ the mean and the centre 1.41$\times$, with a dip to about 0.65 in the outermost bin. ``Level'' is approximate.
+Coverage levels off at 99.8\,\%: the outermost 0.05\,mm of the 48\,mm bed lies beyond the reach of every needle that sits in a closed hole. The density is even to within CV 0.122: the rim
+annulus gets 1.01$\times$ the mean and the centre 1.38$\times$: the centre is stirred more than the rest, which the CV does not show. ``Level'' is approximate.
 
 \textbf{Sensitivity to the real stir width.} Nobody knows the stir width of a 0.4\,mm needle in espresso grounds. Gear 3's needles reach
 radii of 14.25--23.75\,mm and gear 4's reach 0.29--12.89\,mm, so the original layout relies on the stir bands meeting at $r\approx13.6$\,mm:
@@ -63,21 +65,23 @@ Stir width (mm) & 0.6 & 0.8 & 1.0 & 1.2 & 1.4 & 1.5 & 1.8 \\\midrule
 Whole bed (\%) & 91.9 & 96.2 & 98.2 & 99.2 & 100.0 & 100.0 & 100.0 \\
 Ring at $r\approx13.6$\,mm (\%) & 0 & 0 & 6 & 40 & 99 & 100 & 100 \\
 \bottomrule\end{tabular}\end{table}
-Below about 1.2\,mm, a ring stays unstirred. Re-optimising with a 0.8\,mm robustness term (layouts A and B) keeps the headline coverage and stirs
-96\,\% of the worst ring at 0.8\,mm (Section~\ref{sec:alt}).
+Below about 1.2\,mm, a ring stays unstirred. Re-optimising with a 0.8\,mm robustness term (layouts A and B) stirs 96\,\% of the worst ring at
+0.8\,mm, and revision 4 99\,\% (Section~\ref{sec:alt}).
 
 \section{Optimisation}
 Simulated annealing searched the gear count, tooth counts (12--40), axle angles (snapped to the ring's tooth grid), needle radii and phases,
 and carrier posts, under printability, collision, centring and spigot constraints. The objective was coverage after 1 and 2 turns, with
-a penalty of $0.25\times$CV for unevenness and a bonus for 4-turn coverage. Layouts A and B add a 0.8\,mm-stir robustness term. \textbf{Needle count:} at 10 needles the best layout
+a penalty of $0.25\times$CV for unevenness and a bonus for 4-turn coverage. Layouts A and B add a 0.8\,mm-stir robustness term. Revision 4 starts
+from B and raises the CV penalty to $2.0\times$CV: the gears stay the same and only the needles move. \textbf{Needle count:} at 10 needles the best layout
 reached about 77\,\% in one turn. Matching and beating the benchmark took 14.
 
 \section{Print-in-place mechanism and tolerances}\label{sec:pip}
-It is one print with no supports. Herringbone teeth (25° pressure angle, 30° helix, stub addendum $0.9m$) lock the gears to the ring and to each other
-axially. Cone-headed axles start on the bed inside countersunk bores, so the carrier cannot lift off. A 3\,mm spigot (50.6\,mm OD) drops
+It is one print with no supports. Herringbone teeth (25° pressure angle, 40° helix, stub addendum $0.9m$) lock the gears to the ring and to each other
+axially. Revisions 1--3 used a 30° helix. A herringbone resists an axial load $F$ with a tooth force $F/(2\tan\beta)$, so 40° holds
+$\tan40^\circ/\tan30^\circ=1.45\times$ more; 40° is also the steepest helix whose tooth tips (where the helix is steepest) still meet the 45° overhang rule. Cone-headed axles start on the bed inside countersunk bores, so the carrier cannot lift off. A 3\,mm spigot (50.6\,mm OD) drops
 into the basket, and a 45° shoulder rests on the rim. The clearances target a Creality Ender~3~V3~SE class printer. Each flank is
 thinned by 0.22\,mm, which is 0.44\,mm of circular thinning at the pitch circle, or $0.44\cos25^\circ=0.40$\,mm along the tooth normal.
-That is the 0.40\,mm mesh clearance within each layer. On the slanted herringbone faces it becomes $0.39\cos30^\circ\approx0.34$--$0.35$\,mm in 3D. The other gaps are 0.6\,mm on the axles,
+That is the 0.40\,mm mesh clearance within each layer, which is what the slicer sees; across the slanted 40° faces it is about $0.40\cos40^\circ\approx0.31$\,mm in 3D. The other gaps are 0.6\,mm on the axles,
 0.5\,mm between the bodies and the housing, and 1.0\,mm under the bridged web, plus 45° first-layer relief chamfers.
 \texttt{tools/tolerance\_check.py} slices every part at every layer and grows each wall by 0.15\,mm per side, plus 0.25\,mm of elephant's foot on
 the first layer. It requires air to remain in every layer: $0.40-2\times0.15=0.10$\,mm in the meshes. It also reports the smallest vertical air gap: 2 layers
@@ -87,6 +91,14 @@ bridge-sag risk in Section~\ref{sec:risk}.
 \begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{annotated_section.png}
 \caption{Cross-section through the tool axis and the 14T gear's axle (SolidCraft).}\end{figure}
 
+\textbf{Dust floor (revision 4).} A 0.8\,mm plate on the carrier, printed on the bed, fills the spigot bore except for a 0.75\,mm ring around
+each gear's bottom body and inside the spigot wall. It is tied to the four needle posts and turns with the carrier. A full bottom cover is impossible
+for print-in-place, because every gear must start on the bed and the needles leave through the bottom. At $z=0.3$\,mm, 15\,\% of the bore
+is open, against 81\,\% for B. The rings are 0.75\,mm: the 0.5\,mm body gap plus 0.25\,mm of first-layer relief. With 0.5\,mm the first builds failed the
+layer check without elephant's-foot compensation, next to gear 2 (whose own relief chamfer is limited to 0.25\,mm by its countersink) and at the spigot. (Insetting
+only the floor's first layer would have been neater, but SolidCraft's boolean kernel rejected both ways of building it.)
+\begin{figure}[H]\centering\includegraphics[width=0.55\linewidth]{rev4_bottom.png}\caption{Revision 4 from below: the dust floor (SolidCraft).}\end{figure}
+
 \textbf{Housing wall (revision 3).} The spigot is 50.6\,mm outside and its bore 49\,mm, so the lip that drops into the basket is 0.8\,mm thick (two
 perimeters) over its 3\,mm height. In revisions 1 and 2 the bore then flared outward parallel to the 45° shoulder, so the wall stayed 0.8\,mm
 thick, measured horizontally, up to $z=6$\,mm, which is about 0.57\,mm across the slanted wall: a knife edge exactly where the seating load and the
@@ -95,30 +107,29 @@ while the outside flares, and the concave corner between lip and shoulder has a 
 \begin{table}[H]\centering\small\caption{Housing wall thickness (mm, horizontal) against height. The lip ends at $z=3$\,mm.}
 \begin{tabular}{lccccccc}\toprule $z$ (mm) & 3.0 & 3.5 & 4.0 & 4.5 & 5.0 & 6.0 & 7.0\\\midrule
 Revision 2 (all layouts) & 0.8 & 0.8 & 0.8 & 0.8 & 0.8 & 0.8 & 1.6 \\
-Revision 3, original layout & 0.9 & 1.3 & 1.8 & 2.3 & 2.3 & 3.2 & 4.2 \\
-Revision 3, B & 0.9 & 1.3 & 1.8 & 2.3 & 2.3 & 3.2 & 4.2 \\
+Revision 3 and 4 (all layouts) & 0.9 & 1.3 & 1.8 & 2.3 & 2.3 & 3.2 & 4.2 \\
 \bottomrule\end{tabular}\end{table}
 The lip itself stays at 0.8\,mm: thickening it would take bed radius from the needles. No bed clearance was lost.
 
 \section{Durability: captivity, tooth FEA and strength}
 \textbf{Captivity.} \texttt{tools/captivity\_check.py} pushes every moving part, and the whole assembly, in each escape direction in SolidCraft
 until the first exact interference. Every part is captive. Gears can drop 0.51\,mm, matching the 0.5\,mm body clearance.
-\begin{table}[H]\centering\small\caption{Captivity test (original layout): free play before each part is stopped.}
+\begin{table}[H]\centering\small\caption{Captivity test (revision 4): free play before each part is stopped.}
 \begin{tabular}{p{6.3cm}cp{5.6cm}}\toprule Part pushed & Free play (mm) & Stopped by\\\midrule
 Gear1\_12T drops out the bottom & 0.51 & Housing \\
-Gear1\_12T lifts out the top & 0.76 & Housing \\
-Gear2\_12T drops out the bottom & 0.51 & Housing \\
-Gear2\_12T lifts out the top & 0.78 & Gear4\_20T, Housing \\
+Gear1\_12T lifts out the top & 0.51 & Carrier, Housing \\
+Gear2\_12T drops out the bottom & 0.51 & Gear4\_20T, Housing \\
+Gear2\_12T lifts out the top & 0.51 & Carrier, Gear4\_20T, Housing \\
 Gear3\_14T drops out the bottom & 0.51 & Housing \\
-Gear3\_14T lifts out the top & 0.78 & Housing \\
-Gear4\_20T drops out the bottom & 0.78 & Gear2\_12T \\
-Gear4\_20T lifts out the top & 0.78 & Gear2\_12T \\
+Gear3\_14T lifts out the top & 0.51 & Carrier, Housing \\
+Gear4\_20T drops out the bottom & 0.55 & Gear2\_12T \\
+Gear4\_20T lifts out the top & 0.51 & Carrier, Gear2\_12T \\
 Carrier pulled up (knob lifted) & 0.86 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T \\
-Carrier pushed down (knob pressed) & 1.02 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T, Housing \\
-Carrier slides sideways (x) & 0.57 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T, Housing \\
+Carrier pushed down (knob pressed) & 0.51 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T \\
+Carrier slides sideways (x) & 0.53 & Housing \\
 Carrier slides sideways (y) & 0.61 & Gear1\_12T, Gear2\_12T, Gear3\_14T, Gear4\_20T \\
 Whole moving assembly drops out the bottom & 0.51 & Housing \\
-Whole moving assembly lifts out the top & 0.76 & Housing \\
+Whole moving assembly lifts out the top & 0.53 & Housing \\
 Whole moving assembly slides sideways (x) & 0.43 & Housing \\
 Whole moving assembly slides sideways (y) & 0.41 & Housing \\
 \bottomrule\end{tabular}\end{table}
@@ -133,94 +144,97 @@ sharp root (CAD as built) & 16.33, 19.94, 26.87, 33.35 & 11.4 \\
 \bottomrule\end{tabular}\end{table}
 A sharp root is singular: its peak stress keeps rising as the mesh is refined. The Lewis formula used in revision 1 gives 2.92\,MPa per N/mm. The FEA peak is 3.3--3.8$\times$ that for realistic roots
 (a 0.3\,mm fillet or the 0.2\,mm radius a nozzle leaves) and 11$\times$ for a sharp root, where it does not converge.
-\textbf{Every strength number below uses the FEA coefficient}, taking a 0.2\,mm root radius for the as-built design.
+\textbf{Every strength number below uses the FEA coefficient}, with revision 4's 0.3\,mm designed root fillet.
 
 \begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{fea_tooth.png}\caption{Tooth FEA and mesh convergence.}\end{figure}
 
-\textbf{Load cases (original design, PLA at 20\,MPa across layers and 50\,MPa along them).}
+\textbf{Load cases (revision 4, PLA at 20\,MPa across layers and 50\,MPa along them).}
 
 \emph{Knob tug.} One 2.5\,mm axle pin (4.91\,mm$^2$) holds
-98\,N (10.0\,kgf) across layers. The three ring gears' chevrons hold 76\,N, so the ring teeth fail first, at
-\textbf{7.8\,kgf} (PETG: 7.0\,kgf). \emph{Correction:} revision 1 listed 20\,kgf. That figure assumed two axles share the pull and used Lewis
-stresses. The FEA-based value is lower.
+98\,N (10.0\,kgf) across layers. The three ring gears' chevrons hold 186\,N, so the ring teeth fail first, at
+\textbf{18.9\,kgf} (PETG: 17.0\,kgf). \emph{Correction:} revision 1 listed 20\,kgf. That figure assumed two axles share the pull and used Lewis
+stresses.
 
-\emph{Drops.} The moving parts weigh 12.7\,g and the whole tool 30.0\,g. The impact is modelled as a half-sine
-pulse lasting 1\,ms (hardwood) or 0.4\,ms (stone), which gives a peak deceleration $a=\pi v/(2t)$. The ring-gear chevrons carry the moving parts' inertial load:
-\begin{table}[H]\centering\small\caption{Drop cases (worst orientation).}
-\begin{tabular}{lcccc}\toprule Case & Peak g & Load (N) & SF (PLA) & SF (PETG)\\\midrule
-hardwood, 0.5m & 502 & 63 & 1.22 & 1.07 \\
-hardwood, 1.0m & 709 & 89 & 0.86 & 0.76 \\
-stone/tile, 0.5m & 1254 & 157 & 0.49 & 0.43 \\
-stone/tile, 1.0m & 1773 & 222 & 0.35 & 0.30 \\
+\emph{Drops.} The moving parts weigh 15.9\,g, the child gear 5.4\,g and the whole tool 38.9\,g (solid-model masses; a 15\,\% infill
+print is lighter, so these loads are conservative). The impact is a half-sine pulse lasting 1\,ms (hardwood) or 0.4\,ms (stone): peak deceleration
+$a=\pi v/(2t)$. Two load paths are checked: the three ring-gear meshes holding the whole moving assembly, and the child gear's single mesh with gear 2
+holding the child gear. Before revision 4 only the first was checked, with the original layout's masses for every design (see corrections).
+\begin{table}[H]\centering\small\caption{Drop cases, revision 4 (worst orientation). SF = safety factor.}
+\begin{tabular}{lccccc}\toprule Case & Peak g & Load (N) & SF ring meshes & SF child mesh & SF (PETG)\\\midrule
+hardwood, 0.5m & 502 & 78 & 2.38 & 2.35 & 2.06 \\
+hardwood, 1.0m & 709 & 110 & 1.68 & 1.66 & 1.46 \\
+stone/tile, 0.5m & 1254 & 195 & 0.95 & 0.94 & 0.82 \\
+stone/tile, 1.0m & 1773 & 276 & 0.67 & 0.66 & 0.58 \\
 \bottomrule\end{tabular}\end{table}
 \emph{Other cases.}
 \begin{itemize}
-\item 1000 turns: 4333 load cycles per tooth at 0.91\,MPa, a fatigue safety factor of 13, and 0.02\,\textmu m of axle wear.
-\item Forcing a jammed mechanism: safety factor 14.
-\item A needle knocked sideways by a point load at its tip yields at 0.35\,N, before the post neck holding it (safety factor 2.3).
-\item Hertz contact stress is 5.0\,MPa and the axle PV is 0.0018\,MPa\,m/s, both negligible.
-\item Coffee drag is spread along the needle rather than concentrated at the tip, so a needle stays elastic up to 0.57\,N of drag. By power balance, the operating torque is the drag per needle $\times$ 315\,mm.
+\item 1000 turns: 4333 load cycles per tooth at 0.55\,MPa, a fatigue safety factor of 22, and 0.02\,\textmu m of axle wear.
+\item Forcing a jammed mechanism: safety factor 23.
+\item A needle knocked sideways by a point load at its tip yields at 0.35\,N, before the post neck holding it (safety factor 7.9).
+\item Hertz contact stress is 4.2\,MPa and the axle PV is 0.0018\,MPa\,m/s, both negligible.
+\item Coffee drag is spread along the needle rather than concentrated at the tip, so a needle stays elastic up to 0.57\,N of drag. By power balance, the operating torque is the drag per needle $\times$ 302\,mm.
 \end{itemize}
 
 \section{Engineering study}
-\textbf{CAD audit.} Every part is watertight and sits on the bed. No overhang is steeper than 45°. The only flat ceilings are the web bridges (the longest is 27.2\,mm)
+\textbf{CAD audit (revision 4).} Every part is watertight and sits on the bed. Downward faces steeper than 47° total 0.3\,mm$^2$ (none steeper than 60°), against 3019\,mm$^2$ at the allowed 45°: these are tessellation slivers on the 40° helical tooth tips, below what a slicer resolves. The only flat ceilings are the web bridges (the longest is 31.6\,mm)
 and the needle-hole roofs. The planar Gr\"ubler mobility is 3: one intended degree of freedom (turning the carrier) plus two carrier translations, which tooth contact
 bounds ($\le$0.61\,mm) but does not remove. Angular backlash is 12T 4.2°, 14T 3.6°, 20T 2.52°. The needles cannot collide: in the carrier frame, each one stays inside its own gear's disc.
 
-\textbf{Kinematics.} The needle pattern repeats exactly only after 105 turns. Together the needles sweep 1.98\,m of coffee per turn, and needles on different moving parts never come closer than 7.1\,mm. (The four post needles are fixed together on the
-carrier, so their spacing never changes; the closest two are 5.15\,mm apart.)
-The last spot is first stirred at turn 3.9, and each spot gets a median of 4.5 needle passes in 3 turns.
+\textbf{Kinematics.} The needle pattern repeats exactly only after 105 turns. Together the needles sweep 1.90\,m of coffee per turn, and needles on different moving parts never come closer than 6.6\,mm. (The four post needles are fixed together on the
+carrier, so their spacing never changes; the closest two are 6.61\,mm apart.)
+The last spot is first stirred at turn 5.6, and each spot gets a median of 4.3 needle passes in 3 turns.
 \begin{figure}[H]\centering\includegraphics[width=0.9\linewidth]{kin_dead_zones.png}\caption{Turns until each spot is first stirred, and passes per spot.}\end{figure}
 
-\textbf{Manufacturing.} PrusaSlicer 2.7 with an Ender~3~V3~SE profile (PLA, 0.2\,mm layers, 2 walls, 15\,\% gyroid infill) gives 1h 29m 36s, 22.37\,g, 127 layers for the original. The
+\textbf{Manufacturing.} PrusaSlicer 2.7 with an Ender~3~V3~SE profile (PLA, 0.2\,mm layers, 2 walls, 15\,\% gyroid infill) gives 1h 56m 9s, 27.02\,g, 135 layers for revision 4. The
 slicer flags long bridges, small bed footprints and loose extrusions, which are the known print-in-place risk points. A 0.4\,mm nozzle cannot print the last
 0.23\,mm of each pointed tooth tip. As printed, the contact ratio is 1.29 for the ring meshes. For gear 2 to gear 4 it is 0.98
-transverse, or 1.53 including the herringbone overlap.
+transverse, or 2.0 including the herringbone overlap.
 
-\textbf{Tolerance variants of B} (in \texttt{cad/variants}), each checked against the printer it targets. The tight variant fails on a budget printer, which is why the variants exist. The loose variant needs the elephant-foot compensation that the print settings already require:
+\textbf{Tolerance variants of revision 4} (in \texttt{cad/variants}), each checked against the printer it targets. The tight variant fails on a budget printer, which is why the variants exist. The loose variant needs the elephant-foot compensation that the print settings already require:
 \begin{table}[H]\centering\scriptsize\caption{Tolerance variants: layer check against each variant's target printer, with elephant-foot compensation on and off (minimum air in mm, CR = contact ratio).}
 \begin{tabular}{lp{4.4cm}cccccc}\toprule Variant & For & Backlash per flank & Axle & Body gap & EF comp on & EF comp off & CR\\\midrule
-tight & well-tuned printer (+-0.10 mm XY, 0.15 mm raw elephant's foot) & 0.15 & 0.45 & 0.40 & pass (0.06) & pass (0.06) & 1.46 \\
+tight & well-tuned printer (+-0.10 mm XY, 0.15 mm raw elephant's foot) & 0.15 & 0.45 & 0.40 & pass (0.07) & pass (0.07) & 1.46 \\
 standard & budget printer, Ender 3 V3 SE class (+-0.15 mm XY, 0.25 mm raw elephant's foot) & 0.22 & 0.60 & 0.50 & pass (0.09) & pass (0.09) & 1.29 \\
 loose & sloppy or over-extruding printer (+-0.20 mm XY, 0.30 mm raw elephant's foot) & 0.27 & 0.75 & 0.60 & pass (0.08) & FAIL (-0.05) & 1.19 \\
 \bottomrule\end{tabular}\end{table}
 
-\subsection{Design alternatives}\label{sec:alt}
+\subsection{Design alternatives and revision 4}\label{sec:alt}
 A is the robust layout: the same parts, with no dead ring. B is A plus 0.3\,mm root fillets, 10\,mm teeth, 3\,mm offset post necks, 0.5\,mm thrust collars,
-and the knob moved to $r=20$\,mm. C is a lean version without the child gear.
-\begin{table}[H]\centering\scriptsize\caption{Comparison (SF = safety factor).}
-\begin{tabular}{lcccc}\toprule & Original & A: Robust layout & B: Hardened & C: Lean (3 gears)\\\midrule
-Coverage 1/2/3 turns (\%) & 95.4/99.3/99.9 & 94.8/99.4/100.0 & 94.8/99.4/100.0 & 81.0/95.5/98.9 \\
-Worst ring, 0.8\,mm stir (\%) & 0 & 96 & 96 & 0 \\
-Evenness CV & 0.109 & 0.138 & 0.138 & 0.2 \\
-Gears / needles & 4 / 14 & 4 / 14 & 4 / 14 & 3 / 14 \\
-Torque (N\,mm, 0.1\,N drag/needle) & 31.5 & 31.4 & 31.4 & 24.4 \\
-Knob radius (mm) & 5.1 & 5.7 & 20.0 & 12.5 \\
-Finger force (N) = torque / knob radius & 6.1 & 5.5 & 1.6 & 2.0 \\
-Knob tug to break (kgf) & 7.8 & 7.8 & 13.0 & 7.8 \\
-Drop 1\,m hardwood / stone (SF) & 0.86 / 0.35 & 0.86 / 0.35 & 1.44 / 0.58 & 0.86 / 0.35 \\
-Post neck SF & 2.3 & 2.3 & 7.9 & 2.3 \\
-Print time / PLA & 1h 29m 36s / 22.37\,g & 1h 29m 22s / 22.37\,g & 1h 52m 16s / 25.72\,g & 1h 28m 49s / 22.32\,g \\
-Height (mm) & 25.5 & 25.5 & 27.0 & 25.5 \\
-Thinnest housing wall above the lip (mm) & 1.06 & 1.06 & 1.06 & 1.06 \\
-Interferences / layer check & 0 / pass & 0 / pass & 0 / pass & 0 / pass \\
+and the knob moved to $r=20$\,mm. C is a lean version without the child gear. Revision 4 is B with the evenness-optimised needle layout, a 40° helix and the dust floor.
+All five carry the revision 3 housing wall and were measured the same way.
+\begin{table}[H]\centering\tiny\caption{Comparison (SF = safety factor; drop SF is the weaker of the two load paths). Only revision 4 has closed 14T needle holes; the others' coverage assumes needles in open grooves.}\label{tab:cmp}
+\begin{tabular}{lccccc}\toprule & Original & A: Robust layout & B: Hardened & C: Lean (3 gears) & Rev 4 (new design)\\\midrule
+Coverage 1/2/3 turns (\%) & 95.4/99.3/99.94 & 94.8/99.4/99.95 & 94.8/99.4/99.95 & 81.0/95.5/98.88 & 94.1/99.6/99.78 \\
+Worst ring, 0.8\,mm stir (\%) & 0 & 97 & 97 & 0 & 99 \\
+Evenness CV & 0.109 & 0.138 & 0.138 & 0.2 & 0.122 \\
+Gears / needles & 4 / 14 & 4 / 14 & 4 / 14 & 3 / 14 & 4 / 14 \\
+Torque (N\,mm, 0.1\,N drag/needle) & 31.5 & 31.4 & 31.4 & 24.4 & 30.2 \\
+Knob radius (mm) & 5.1 & 5.7 & 20.0 & 12.5 & 20.0 \\
+Finger force (N) = torque / knob radius & 6.1 & 5.5 & 1.6 & 2.0 & 1.5 \\
+Knob tug to break (kgf) & 7.8 & 7.8 & 13.0 & 7.8 & 18.9 \\
+Drop 1\,m hardwood / stone (SF) & 0.85 / 0.34 & 0.85 / 0.34 & 1.14 / 0.46 & 0.74 / 0.3 & 1.66 / 0.66 \\
+Post neck SF & 2.3 & 2.3 & 7.9 & 2.3 & 7.9 \\
+Print time / PLA & 1h 29m 50s / 22.36\,g & 1h 29m 22s / 22.37\,g & 1h 52m 16s / 25.72\,g & 1h 28m 49s / 22.32\,g & 1h 56m 9s / 27.02\,g \\
+Height (mm) & 25.5 & 25.5 & 27.0 & 25.5 & 27.0 \\
+Thinnest housing wall above the lip (mm) & 1.06 & 1.06 & 1.06 & 1.06 & 1.06 \\
+Interferences / layer check & 0 / pass & 0 / pass & 0 / pass & 0 / pass & 0 / pass \\
 \bottomrule\end{tabular}\end{table}
 \begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{alternatives_sheet.png}\caption{Alternatives A, B and C (top and underside).}\end{figure}
 Finger force is the torque divided by the knob radius, so it depends mostly on where the knob is: the torque row is the fair
-comparison of the gear trains (Original 32, A 31, B 31, C 24\,N\,mm). B's drop from 6.1 to 1.6\,N comes from moving the knob
+comparison of the gear trains (Original 32, A 31, B 31, C 24, Rev 4 (new design) 30\,N\,mm). B's drop from 6.1 to 1.6\,N comes from moving the knob
 from $r\approx5$\,mm to $r=20$\,mm, not from better gearing. C's 2.0\,N comes from its knob sitting on an axle at 12.5\,mm.
 
-\textbf{Recommendation: B.} It matches A's coverage with no dead ring. Its teeth are stronger, its post neck has a safety factor of 7.9, and its
-off-centre knob is easier to turn. The costs are 1.5\,mm of extra height and about 23\,min and 3\,g more to print. B's captivity test passes: every part is captive (free play 0.41--0.86\,mm). C shows that the child gear is essential:
-without it, the centre is stirred by the posts alone and the evenness CV is 0.20. A 1\,m drop onto stone stays below a safety factor of 1 for B, and for any
-PLA version of this retention scheme (chevrons carrying the moving parts) unless the impact is softened (Section~\ref{sec:next}).
+\textbf{Recommendation: revision 4}, now the main design. Against B it gives up 0.7 points of one-turn coverage (still above the benchmark) for
+a more even bed (CV 0.122 against B's 0.138), properly closed needle holes, keeps a 99\,\% worst ring, closes the underside, and raises the drop safety factors
+by about 1.4$\times$. It costs about 4\,min and 1.3\,g more to print than B. C shows that the child gear is essential: without it the evenness CV is 0.20.
 
 \section{Print risk and the test coupon}\label{sec:risk}
 \textbf{How much printer error it takes.} \texttt{tools/fuse\_threshold.py} repeats the layer check while growing every wall, with 0.10\,mm of
-(compensated) elephant's foot. Standard B keeps air between all parts up to 0.17\,mm of growth per side and first fuses at 0.18\,mm.
+(compensated) elephant's foot. Revision 4 keeps air between all parts up to 0.17\,mm of growth per side and first fuses at 0.18\,mm.
 A tuned printer is typically 0.05--0.10\,mm per side, an untuned one 0.15--0.25\,mm.
 
-\textbf{Likelihood of failure (engineering judgement, not a calculation).} For a first print of B on a tuned Ender~3~V3~SE class printer:
+\textbf{Likelihood of failure (engineering judgement, not a calculation).} For a first print on a tuned Ender~3~V3~SE class printer (estimated for B;
+revision 4 adds the floor, a flat first-layer plate that is easy to print, so the figures carry over):
 \begin{table}[H]\centering\small\caption{Failure modes on a first print, estimated.}
 \begin{tabular}{p{4.2cm}cp{8.2cm}}\toprule Mode & Chance & Notes\\\midrule
 Light first-layer tack & $>$50\,\% & Freed by the first firm twist. Expected, not a failure. \\
@@ -232,40 +246,40 @@ First-layer fuse & low & With elephant-foot compensation on. \\
 Overall: about 60--70\,\% that it works after a break-in twist, 20--30\,\% that it is unusable; on an uncalibrated printer about one in two (print the
 loose variant there). These figures are judgement, informed by the margins above; nothing has been printed yet.
 
-\textbf{Test coupon} (\texttt{cad/coupon}, \texttt{tools/build\_coupon.py}). A 120° sector of the real 52T ring with a 12T gear (root fillet,
-collar, relief, needle hole) on a cone-headed axle, a carrier that rocks about a central cone-headed axle, two posts, and a 27\,mm bridge
+\textbf{Test coupon} (\texttt{cad/coupon}, \texttt{tools/build\_coupon.py}). A 120° sector of the real 52T ring with a 14T gear like the needle gear (root fillet,
+collar, relief, needle hole, 40° helix) on a cone-headed axle, a carrier that rocks about a central cone-headed axle, two posts, and a 32\,mm bridge
 straight over the gear: the longest bridge in the tool. It has 0 interferences, passes the layer check (minimum air 0.09\,mm after
-budget-printer error), and slices to 37m 26s and 9.60\,g. Calibrate flow, print the coupon, then choose the standard, tight or loose
+budget-printer error), and slices to 40m 35s and 10.31\,g. Calibrate flow, print the coupon, then choose the standard, tight or loose
 variant from how the gear rolls.
 
 \section{Coffee grounds}
-The underside is open: at bed level 81\,\% of the area inside the spigot is air between the moving parts (measured on B). Espresso grounds are mostly
-0.2--0.5\,mm with fines below 0.1\,mm; the mesh gaps are 0.35--0.40\,mm, the axle gaps 0.6\,mm, the body gaps 0.5\,mm. Fines will reach every moving part.
-A grain caught in a mesh is crushed or expelled: roasted coffee is brittle, and the teeth have a safety factor of 14 (original) against a forced jam.
-Loose grounds fall back out of the open bottom, which also acts as the drain. The real long-term issue is a build-up of oil and fines that stiffens
-the mechanism. Because the tool cannot be taken apart, it is cleaned whole: tap it out after use, brush and turn it, and rinse it in lukewarm water
-while turning, then dry it. PLA softens near 55\,°C, so no dishwasher.
+Espresso grounds are mostly 0.2--0.5\,mm with fines below 0.1\,mm; the mesh gaps are 0.31--0.40\,mm, the axle gaps 0.6\,mm, the body gaps 0.5\,mm. Fines
+can reach every moving part. Revision 4's dust floor limits the way in to 0.75\,mm rings around the gears and the spigot (15\,\% of the
+underside instead of 81\,\%). A grain caught in a mesh is crushed or expelled: roasted coffee is brittle, and the teeth have a safety factor of
+23 against a forced jam. What gets in can still fall back out through the same rings. The long-term issue is a build-up of oil and fines that stiffens
+the mechanism. The tool cannot be taken apart, so it is cleaned whole: tap it out after use, brush and turn it, and rinse it in lukewarm water while
+turning, then dry it. PLA softens near 55\,°C, so no dishwasher.
 
-\section{Open issues and the next revision}\label{sec:next}
-A third review asked where the build can still improve. Checked against the data:
+\section{Needles}
+The holes are sized for 0.4\,mm wire: modelled at 0.8\,mm, they print at about 0.5--0.6\,mm on a budget printer and grip the wire over 13.5\,mm. Any 0.4\,mm
+nozzle-cleaning needle with at least 30\,mm of bare wire works (the common 80\,mm and 70\,mm packs have about 50 and 40\,mm). A 0.2\,mm needle is not
+recommended: bending stiffness scales with $d^4$ and yield moment with $d^3$, so it is 16$\times$ floppier and bends permanently at about 0.07\,N of
+drag instead of 0.57\,N. WDT guides put the ideal at 0.25--0.35\,mm and treat 0.4\,mm as the robust choice.
+
+\section{Open issues}\label{sec:next}
 \begin{enumerate}
-\item \textbf{Drop onto stone (open).} B's safety factor is 0.58. In this model the failure is the ring chevrons carrying the moving parts'
-inertia, not the wall, and the safety factor scales with impact duration: at the 1\,ms hardwood pulse B reaches 1.44. PETG does not help on
-strength (weaker layer bonds). Candidates: a slip-on TPU bumper that lengthens the pulse, or a hard axial stop that lets the housing catch the carrier
-before the teeth load. Both need a drop test of the coupon.
+\item \textbf{Drop onto stone (improved, still open).} Revision 4 reaches a safety factor of 0.66 on stone and 1.66 on hardwood at 1\,m, against
+B's corrected 0.46 and 1.14; the weaker path is child gear's mesh with gear 2. Hard stops were studied and rejected: the child gear is held through two clearances in series
+(about 0.5\,mm each), which together exceed the chevrons' own axial play, so the teeth would still load first. A PLA bumper cannot store the drop energy elastically.
+What remains is a TPU bumper, or simply not dropping it on tile.
+\item \textbf{Open underside (fixed in revision 4).} Dust floor, above.
 \item \textbf{Thin wall (fixed in revision 3).} See the housing-wall table in Section~\ref{sec:pip}.
-\item \textbf{Open underside (open).} A full bottom cover is impossible for print-in-place: every gear must start on the bed, and the needles leave
-through the bottom. A carrier-mounted ``dust floor'' at bed level, with a 0.5\,mm gap around each gear and the spigot, would cut the open area at bed level from
-1525 to about 147\,mm$^2$ for about 1.6\,g of moving mass (about a tenth off the drop safety factors).
-\item \textbf{Needle retention (to test).} The needles are a press fit: the 0.8\,mm holes print at about 0.5--0.6\,mm around a 0.4\,mm wire, over
-13.5\,mm of engagement. The tool turns slowly by hand, and coffee drag loads the needles sideways, not along their axis, so walking out is unlikely, but it
-is unmeasured. The coupon has one gear hole and one post hole for a pull-out test. CA glue at the hole mouth is the fallback.
-\item \textbf{Evenness (confirmed, and a fix found).} Removing the dead ring raised the CV from 0.109 to 0.138. Re-running the layout search from B with the CV penalty raised from 0.25 to 1.0 and 2.0 (\texttt{refine.py}, scored by
-\texttt{tools/evenness\_study.py}, knob fixed at $r=20$\,mm) confirms the review's point. With the penalty at 2.0 and the same four gears,
-only the needles move: CV 0.104 against B's 0.138 and the original's 0.109, worst ring at 0.8\,mm 97\,\%, coverage 93.5/99.2/99.95\,\% after 1/2/3 turns
-against B's 94.8/99.4/99.95, and the same torque (30.6 against 31.4\,N\,mm). Evenness costs about 1.3 points of one-turn coverage, still above the
-benchmark's 90.3. It needs no extra print time: B's extra 23\,min comes from its taller teeth, not its layout. This layout (\texttt{results/even\_2.0\_41.json})
-is a candidate for the next revision; it has not been built or checked in CAD yet.
+\item \textbf{Needle retention (to test).} A press fit, loaded sideways rather than along the needle, so walking out is unlikely but unmeasured. The coupon has
+a gear hole and a post hole for a pull-out test; CA glue at the hole mouth is the fallback.
+\item \textbf{Evenness (fixed in revision 4).} Raising the CV penalty from 0.25 to 2.0 (\texttt{refine.py}, scored by \texttt{tools/evenness\_study.py}) first gave a layout with CV 0.104, but its
+14T needles sat at 4.75\,mm, in holes that break out of the trimmed gear body (corrections). Re-optimised under the corrected hole rule, with the
+post needles allowed 0.2\,mm outward, the revision 4 layout reaches CV 0.122 (B: 0.138, original: 0.109) with the same four gears, a 99\,\%
+worst interior ring at 0.8\,mm stir, and the same torque as B. Evenness is partly recovered, not fully.
 \end{enumerate}
 
 \section{Corrections in this revision}
@@ -288,6 +302,19 @@ and a narrower stone-drop claim. All are addressed. Revision 2 also said the lay
 vertically; the check only reports that number, and it is 2 for both the original and B. This loop of AI generation and human review caught errors that neither side caught alone;
 trust in the remaining numbers should still wait for the coupon print.
 
+Revision 4 corrects the drop model. \texttt{strength\_check.py} used the original layout's part volumes for every design, which under-counted B's moving mass
+(12.7 instead of 14.6\,g), and it only checked the ring-gear meshes. Measured from each design's own exported bodies and with the child gear's mesh as a
+second load path, B's 1\,m safety factors are 1.14 (hardwood) and 0.46 (stone), not the 1.44 and 0.58 published in revision 3.
+
+\textbf{Needle holes (found while testing revision 4).} In revisions 1--3, the six needle holes of the 14T gear were not closed holes over their
+lowest 3\,mm (revisions 1--2) or 4.5\,mm (revision 3): inside the spigot zone the gear body is trimmed to 5.0\,mm radius, but the needles sat at
+4.75\,mm with 0.4\,mm holes, so each hole broke 0.15\,mm through the side of the gear. The layout search had checked the hole wall against the
+untrimmed body. It now checks it against the trimmed body (and a 0.4\,mm wall to the countersink at the bed), which confines the 14T needles to
+4.15--4.2\,mm and cost rim coverage; the post needles may now sit up to 0.2\,mm outward inside their posts to win it back. The coverage of revision 4
+was re-optimised under the corrected rule, and \texttt{verify\_design.py} now counts the closed holes in every gear slice. The earlier designs'
+coverage figures (original, A, B, C) assume needles in those grooves and are optimistic by about the difference shown in Table~\ref{tab:cmp}.
+The test coupon's needle hole had the same fault (it cut through a 12T gear's teeth) and the coupon now uses the 14T gear.
+
 \section{Limitations}
 These results come from simulation; nothing has been printed and measured. The stir-width model is purely geometric. The benchmark is a 58\,mm tool, and its figures
 come from its own images. The drop safety factors use a simple impact-pulse model: they rank failure points rather than predict them. The
@@ -308,7 +335,7 @@ post & -- & carrier & $+1$ & -- & (9.28, -19.35) \\
 post & -- & carrier & $+1$ & -- & (-12.08, 15.87) \\
 post & -- & carrier & $+1$ & -- & (10.92, -14.47) \\
 \bottomrule\end{tabular}\end{table}
-\begin{table}[H]\centering\scriptsize\caption{Recommended layout (A and B).}
+\begin{table}[H]\centering\scriptsize\caption{Robust layout (A and B).}
 \begin{tabular}{clp{3.2cm}cp{2.3cm}p{5.2cm}}\toprule Gear & $N$ & Meshes & Spin & Axle $(x,y)$ & Needles\\\midrule
 1 & 12 & ring & $-3.333$ & (17.71, 9.29) & -- \\
 2 & 12 & ring & $-3.333$ & (-18.70, 7.09) & -- \\
@@ -319,10 +346,21 @@ post & -- & carrier & $+1$ & -- & (13.08, -17.11) \\
 post & -- & carrier & $+1$ & -- & (-6.90, 18.86) \\
 post & -- & carrier & $+1$ & -- & (17.43, -4.41) \\
 \bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\scriptsize\caption{Revision 4 layout (main design).}
+\begin{tabular}{clp{3.2cm}cp{2.3cm}p{5.2cm}}\toprule Gear & $N$ & Meshes & Spin & Axle $(x,y)$ & Needles\\\midrule
+1 & 12 & ring & $-3.333$ & (14.97, 13.26) & -- \\
+2 & 12 & ring & $-3.333$ & (-18.70, 7.09) & -- \\
+3 & 14 & ring & $-2.714$ & (-14.22, -12.60) & 4.20\,@\,182.7°; 4.20\,@\,301.8°; 4.20\,@\,122.5°; 4.20\,@\,2.8°; 4.20\,@\,243.3°; 4.20\,@\,63.0° \\
+4 & 20 & gear 2 (axle on carrier) & $+3.600$ & (-2.77, 5.65) & 7.75\,@\,336.1°; 7.06\,@\,196.3°; 5.99\,@\,350.0°; 4.15\,@\,8.5° \\
+post & -- & carrier & $+1$ & -- & (22.89, -3.80) \\
+post & -- & carrier & $+1$ & -- & (17.33, -13.69) \\
+post & -- & carrier & $+1$ & -- & (-9.13, 18.47) \\
+post & -- & carrier & $+1$ & -- & (18.48, 1.13) \\
+\bottomrule\end{tabular}\end{table}
 
 \section*{Reproduce}
 \texttt{tools/wdtsim.py} (kinematics and coverage), \texttt{optimize.py} and \texttt{refine.py} (layout search), \texttt{build\_cad.py} (SolidCraft build),
 \texttt{tolerance\_check.py}, \texttt{captivity\_check.py}, \texttt{cad\_audit.py}, \texttt{kinematics.py}, \texttt{fea\_tooth.py}, \texttt{strength\_check.py},
 \texttt{mfg\_check.py}, \texttt{compare\_designs.py}, \texttt{variants\_check.py}, \texttt{fuse\_threshold.py}, \texttt{wall\_profile.py},
-\texttt{build\_coupon.py}.
+\texttt{build\_coupon.py}, \texttt{coupon\_check.py}, \texttt{underside\_open.py}, \texttt{evenness\_study.py}.
 \end{document}

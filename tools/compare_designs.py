@@ -10,11 +10,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = lambda *p: os.path.join(ROOT, *p)
 HARD = {"root_fillet": 0.3, "face": 10.0, "collar_h": 0.5, "post_offset_neck": True, "knob_at_r": 20.0,
         "knob_r": 5.5, "housing_top": 21.0}
+REV4 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "rev4_params.json")))
 DESIGNS = [
-    ("Original", "results/gearspresso_final.json", "cad", {}, "as_printed"),
+    ("Original", "results/gearspresso_final.json", "cad/alternatives/original", {}, "as_printed"),
     ("A: Robust layout", "results/alt_A_robust.json", "cad/alternatives/A_robust", {}, "as_printed"),
     ("B: Hardened", "results/alt_B_hardened.json", "cad/alternatives/B_hardened", HARD, "with_fillet"),
     ("C: Lean (3 gears)", "results/alt_C_lean.json", "cad/alternatives/C_lean", {}, "as_printed"),
+    ("Rev 4 (new design)", "results/rev4_layout.json", "cad", REV4, "with_fillet"),
 ]
 BENCH = {1: 0.9029, 2: 0.9890, 3: 0.9993}
 
@@ -25,7 +27,8 @@ def coverage(g):
     c, cov = bed.coverage(pin_paths(g, 6, 0.1), 0.4)
     bins = np.arange(0, 24.01, 0.25)
     out["cov_6t_0.8mm"] = round(c, 4)
-    out["worst_ring_0.8mm"] = round(float(min(cov[(rr >= a) & (rr < b) & bed.mask].mean() for a, b in zip(bins, bins[1:]))), 2)
+    # worst 0.25 mm ring inside r = 23.5 mm: with a 0.8 mm stir, nothing with a closed needle hole can reach the outermost band
+    out["worst_ring_0.8mm"] = round(float(min(cov[(rr >= a) & (rr < b) & bed.mask].mean() for a, b in zip(bins, bins[1:]) if b <= 23.5)), 2)
     out["evenness_cv"] = round(bed.uniformity(pin_paths(g, 3))[0], 3)
     return out
 
@@ -58,11 +61,11 @@ def main():
         rk = knob_radius(g, P)
         row["knob_radius_mm"] = round(rk, 1); row["finger_force_N_0.1N_drag"] = round(T / rk, 1)
         row["torque_Nmm_0.1N_drag"] = round(T, 1)
-        env = dict(os.environ, GEAR_P=json.dumps(P), TOOTH_MODEL=tooth)
+        env = dict(os.environ, GEAR_P=json.dumps(P), TOOTH_MODEL=tooth, BODIES=R(cdir, "bodies"))
         st = json.loads(subprocess.run([sys.executable, R("tools", "strength_check.py")], capture_output=True, text=True, env=env).stdout)["PLA"]
         row["knob_tug_break_kgf"] = st["knob_tug"]["pull_to_break_kgf"]
-        row["drop_1m_hardwood_SF"] = st["drop"]["cases"]["hardwood_1.0m"]["SF_ring_chevrons"]
-        row["drop_1m_stone_SF"] = st["drop"]["cases"]["stone/tile_1.0m"]["SF_ring_chevrons"]
+        row["drop_1m_hardwood_SF"] = st["drop"]["cases"]["hardwood_1.0m"]["SF_min"]
+        row["drop_1m_stone_SF"] = st["drop"]["cases"]["stone/tile_1.0m"]["SF_min"]
         row["post_neck_SF"] = st["needle_side_knock"]["SF_post_neck"]
         row["fatigue_SF"] = st["use_1000_turns"]["SF_fatigue"]
         # CAD-derived: interference, size, layer check, slicer

@@ -1,6 +1,4 @@
-Re-running the layout search from B with the CV penalty raised from 0.25 to 1.0 and 2.0 (\texttt{refine.py}, scored by
-\texttt{tools/evenness\_study.py}, knob fixed at $r=20$\,mm) confirms the review's point. With the penalty at 2.0 and the same four gears,
-only the needles move: CV 0.104 against B's 0.138 and the original's 0.109, worst ring at 0.8\,mm 97\,\%, coverage 93.5/99.2/99.95\,\% after 1/2/3 turns
-against B's 94.8/99.4/99.95, and the same torque (30.6 against 31.4\,N\,mm). Evenness costs about 1.3 points of one-turn coverage, still above the
-benchmark's 90.3. It needs no extra print time: B's extra 23\,min comes from its taller teeth, not its layout. This layout (\texttt{results/even\_2.0\_41.json})
-is a candidate for the next revision; it has not been built or checked in CAD yet.
+Raising the CV penalty from 0.25 to 2.0 (\texttt{refine.py}, scored by \texttt{tools/evenness\_study.py}) first gave a layout with CV 0.104, but its
+14T needles sat at 4.75\,mm, in holes that break out of the trimmed gear body (corrections). Re-optimised under the corrected hole rule, with the
+post needles allowed 0.2\,mm outward, the revision 4 layout reaches CV @@CV@@ (B: 0.138, original: 0.109) with the same four gears, a @@R4_WORST@@\,\%
+worst interior ring at 0.8\,mm stir, and the same torque as B. Evenness is partly recovered, not fully.

@@ -125,13 +125,16 @@ class Bed:
 # --- mechanical feasibility --------------------------------------------------
 AXLE_R = 1.25         # axle shaft radius (2.5 mm shaft)
 CSK_R = 3.35          # countersink radius at the bed: cone head r=2.5 + 0.6 normal (0.85 horizontal) clearance
-HOLE_WALL = 0.85      # needle hole radius (0.35) + 0.5 mm wall
+HOLE_WALL = 0.85      # needle hole radius (0.4) + 0.45 mm wall, to the full gear body
+HOLE_WALL_MIN = 0.8   # needle hole radius + 0.4 mm (one perimeter): to the countersink at the bed (it narrows
+                      # upward at 45 deg) and to a ring gear's body where the spigot zone trims it
 BODY_INSET = 1.4      # planet body below the teeth = Rp - 1.4 (clears basket lip)
 PIN_SPACING = 2.4     # min distance between two needles on one planet
 PLANET_GAP = 1.0      # min gap between tip circles of neighbouring planets
 
 
 POST_R = 1.5          # carrier post radius (holds one needle)
+POST_BODY_MAX_R = 25.0 - POST_R - 0.5   # farthest post centre: clears the ring tooth tips
 # Funnel-style spigot that drops into the basket (51 mm basket -> 50.6 mm spigot OD, 0.9 wall):
 # everything that turns must stay inside it below the teeth.
 SPIGOT_IN = 24.5
@@ -143,8 +146,15 @@ PIN_RMAX = 23.7       # needles must stay this far inside the basket wall
 
 def d_limits(p: Planet):
     if p.parent == -2:
-        return 4.0, 25.0 - POST_R - 0.5   # clear the ring tooth tips (25.1) by >= 0.6; necked inside the spigot
-    return CSK_R + HOLE_WALL, p.rp - BODY_INSET - HOLE_WALL
+        # the post body stays at <= POST_BODY_MAX_R (clears the ring tooth tips at 25.1 by >= 0.6); its needle
+        # may sit up to 0.2 mm further out inside it, keeping a 0.4 mm wall to the spigot-zone neck
+        return 4.0, min(POST_BODY_MAX_R + 0.2, BODY_MAX_R - HOLE_WALL_MIN)
+    hi = p.rp - BODY_INSET - HOLE_WALL
+    if p.parent == -1:
+        # inside the spigot zone a ring gear's body is trimmed to BODY_MAX_R - c; the needle hole needs
+        # its wall there too, or it opens into a groove on the side of the gear (revisions 1-4a did this)
+        hi = min(hi, BODY_MAX_R - M * (NR - p.np_) / 2 - HOLE_WALL_MIN)
+    return CSK_R + HOLE_WALL_MIN, hi
 
 
 RING_TIP = M * NR / 2 - M     # internal tip radius of the ring
@@ -172,7 +182,10 @@ def feasible(planets, verbose=False, carrier=True):
                 if abs(c) + d > NEEDLE_MAX_R + 1e-9:
                     if verbose: print("needle outside spigot")
                     return False
-    posts = [p.pins[0][0] * np.exp(1j * p.pins[0][1]) for p in planets if p.parent == -2 and p.pins]
+                if d + HOLE_WALL > p.rp - BODY_INSET + 1e-9 or d + HOLE_WALL_MIN > BODY_MAX_R - abs(c) + 1e-9:
+                    if verbose: print("needle hole breaks out of the trimmed gear body", p.np_, d)
+                    return False
+    posts = [min(p.pins[0][0], POST_BODY_MAX_R) * np.exp(1j * p.pins[0][1]) for p in planets if p.parent == -2 and p.pins]   # post bodies
     for q in posts:
         for g, (cg, _) in zip(planets, res):
             if g.parent != -2 and abs(q - cg) < g.rp + M + POST_R + 0.6:

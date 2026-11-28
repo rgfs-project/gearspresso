@@ -19,7 +19,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(__file__))
 from gearprofile import tooth_entities, entities_dxf
-from wdtsim import Planet, resolve, NR, M
+from wdtsim import Planet, resolve, NR, M, POST_BODY_MAX_R
 
 # ---------------- design parameters (mm) ----------------
 P = dict(
@@ -41,6 +41,11 @@ P = dict(
     spigot_in=24.5,       # spigot inner radius (0.8 mm wall = 2 perimeters); moving parts stay inside 24.0
     body_gap=0.5,         # gap between moving bodies and the spigot / housing flare
     spigot_h=3.0,         # spigot depth into the basket
+    dust_floor=False,     # carrier-mounted plate at bed level that closes the open underside
+    floor_t=0.8,          # its thickness (4 layers at 0.2 mm)
+    floor_gap=0.75,       # ring around each gear's bottom body and inside the spigot bore: body_gap plus
+                          # first-layer relief (the ring gears' own relief chamfer is limited to 0.25 mm
+                          # by their countersinks, and the floor itself has none)
     neck_h=4.5,           # moving parts stay inside spigot_in - body_gap up to this height (>= spigot_h), so the
                           # housing bore stays vertical through the 45 deg shoulder instead of flaring with it
     housing_top=19.0,
@@ -189,6 +194,24 @@ def web_edges(gears, pos):
     return sorted(edges)
 
 
+def dust_floor_outline(gears, res):
+    """Bed-level plate on the carrier: the spigot bore minus a ring of floor_gap around every
+    gear's bottom body. Slivers thinner than 0.8 mm are dropped; every piece must reach a post."""
+    from shapely.geometry import Point
+    g_ = P["floor_gap"]
+    outline = Point(0, 0).buffer(P["spigot_in"] - g_, 256)
+    posts = []
+    for g, (c, _) in zip(gears, res):
+        if g.parent == -2:
+            d, b = g.pins[0]; posts.append(Point(d * math.cos(b), d * math.sin(b)))
+            continue
+        rsp = min(g.rp - P["body_inset"], P["spigot_in"] - P["body_gap"] - abs(c))
+        outline = outline.difference(Point(c.real, c.imag).buffer(rsp + g_, 128))
+    outline = outline.buffer(-0.4, 32).buffer(0.4, 32)
+    parts = [q for q in getattr(outline, "geoms", [outline]) if any(q.distance(pt) < 0.01 for pt in posts)]
+    return unary_union(parts)
+
+
 def poly_dxf(poly):
     from gearprofile import dxf_polyline
     loops = [np.asarray(poly.exterior.coords)[:-1]]
@@ -289,7 +312,7 @@ async def build(design, out_dir):
                 r_move = max(abs(c) + g.rp - P["body_inset"] for g, (c, _) in zip(gears, res) if g.parent != -2)
                 for g, (c, _) in zip(gears, res):
                     if g.parent == -2:
-                        r_move = max(r_move, g.pins[0][0] + P["post_r"])
+                        r_move = max(r_move, min(g.pins[0][0], POST_BODY_MAX_R) + P["post_r"])
                 ri = r_move + P["body_gap"]
                 zn = max(sh, P["neck_h"])          # bore stays at si up to here: no 45 deg neck at the shoulder
                 z_cone0 = zt - 0.4
@@ -319,7 +342,8 @@ async def build(design, out_dir):
             centres = []
             for i, (g, (c, _)) in enumerate(zip(gears, res)):
                 if g.parent == -2:
-                    d, b = g.pins[0]; q = d * np.exp(1j * b)
+                    dn, b = g.pins[0]
+                    d = min(dn, POST_BODY_MAX_R); q = d * np.exp(1j * b)   # post body; its needle may sit up to 0.2 mm further out
                     pn = min(P["post_r"], P["spigot_in"] - P["body_gap"] - d)      # necked inside the spigot zone
                     sh = max(P["spigot_h"], P["neck_h"])
                     cp = P["relief_post"]
@@ -354,6 +378,15 @@ async def build(design, out_dir):
             await B.revolve_profile(kc[0], kc[1], knob, body_name="Knob")
             await B.ex("solid.combine", target="Carrier", tools=axle_names, operation="join")
             await B.ex("solid.combine", target="Carrier", tools=["Knob"], operation="join")
+            if P["dust_floor"]:
+                fl = dust_floor_outline(gears, res)
+                for k, part in enumerate(getattr(fl, "geoms", [fl])):
+                    sk = await B.sketch({"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
+                    await B.ex("sketch.insert_dxf", text=poly_dxf(part), tolerance=0.002)
+                    await B.finish()
+                    await B.ex("solid.extrude", sketch=sk, distance=P["floor_t"], body_name=f"Floor{k}")
+                    await B.ex("solid.combine", target="Carrier", tools=[f"Floor{k}"], operation="join")
+                B.log.append({"dust_floor_area_mm2": round(fl.area, 1)})
             # needle holes (all gears, one sketch)
             holes = []
             for g, (c, _) in zip(gears, res):

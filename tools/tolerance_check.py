@@ -24,8 +24,22 @@ def sections(mesh, zs):
         if s is None:
             out.append(None); continue
         p2, _ = s.to_2D(to_2D=np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, -z], [0, 0, 0, 1]]))
-        polys = [Polygon(p.exterior.coords, [h.coords for h in p.interiors]).buffer(0) for p in p2.polygons_full]
-        out.append(unary_union(polys) if polys else None)
+        # even-odd fill of every closed loop: robust when trimesh fails to nest a hole inside its outline
+        # (it happens when a slice lands exactly on a horizontal face)
+        loops = sorted((Polygon(q.exterior.coords).buffer(0) for q in p2.polygons_closed if q is not None),
+                       key=lambda q: -q.area)
+        # drop duplicate loops (a doubled surface left by a CAD boolean would cancel itself under even-odd)
+        uniq = []
+        for q in loops:
+            if not any(abs(q.area - u.area) < 0.01 * u.area and q.symmetric_difference(u).area < 0.01 * u.area for u in uniq):
+                uniq.append(q)
+        loops = uniq
+        acc = None
+        for q in loops:
+            if q.is_empty:
+                continue
+            acc = q if acc is None else acc.symmetric_difference(q)
+        out.append(acc if acc is not None and not acc.is_empty else None)
     return out
 
 

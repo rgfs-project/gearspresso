@@ -4,61 +4,75 @@
   "knob_tug": {
    "axle_capacity_N_each": 98.2,
    "knob_joint_capacity_N": 392.7,
-   "ring_gear_chevrons_capacity_N": 76.5,
+   "ring_gear_chevrons_capacity_N": 185.7,
    "first_to_fail": "herringbone teeth of the 3 ring gears",
-   "pull_to_break_N": 76,
-   "pull_to_break_kgf": 7.8,
-   "SF_firm_finger_pull_50N": 1.5
+   "pull_to_break_N": 186,
+   "pull_to_break_kgf": 18.9,
+   "SF_firm_finger_pull_50N": 3.7
   },
   "drop": {
-   "moving_mass_g": 12.7,
-   "total_mass_g": 30.0,
+   "moving_mass_g": 15.9,
+   "child_gear_mass_g": 5.4,
+   "total_mass_g": 38.9,
+   "mass_note": "solid-model masses (100 % fill); a 15 % infill print weighs less, so these loads are conservative",
    "cases": {
     "hardwood_0.5m": {
      "peak_g": 502,
-     "inertial_load_moving_parts_N": 63,
-     "SF_ring_chevrons": 1.22
+     "inertial_load_moving_parts_N": 78,
+     "SF_ring_chevrons": 2.38,
+     "SF_child_gear_mesh": 2.35,
+     "SF_min": 2.35,
+     "first_to_fail": "child gear's mesh with gear 2"
     },
     "hardwood_1.0m": {
      "peak_g": 709,
-     "inertial_load_moving_parts_N": 89,
-     "SF_ring_chevrons": 0.86
+     "inertial_load_moving_parts_N": 110,
+     "SF_ring_chevrons": 1.68,
+     "SF_child_gear_mesh": 1.66,
+     "SF_min": 1.66,
+     "first_to_fail": "child gear's mesh with gear 2"
     },
     "stone/tile_0.5m": {
      "peak_g": 1254,
-     "inertial_load_moving_parts_N": 157,
-     "SF_ring_chevrons": 0.49
+     "inertial_load_moving_parts_N": 195,
+     "SF_ring_chevrons": 0.95,
+     "SF_child_gear_mesh": 0.94,
+     "SF_min": 0.94,
+     "first_to_fail": "child gear's mesh with gear 2"
     },
     "stone/tile_1.0m": {
      "peak_g": 1773,
-     "inertial_load_moving_parts_N": 222,
-     "SF_ring_chevrons": 0.35
+     "inertial_load_moving_parts_N": 276,
+     "SF_ring_chevrons": 0.67,
+     "SF_child_gear_mesh": 0.66,
+     "SF_min": 0.66,
+     "first_to_fail": "child gear's mesh with gear 2"
     }
    },
    "needle_buckling_N": 2.34
   },
   "use_1000_turns": {
    "tooth_load_N": 0.81,
-   "tooth_bending_MPa": 0.91,
+   "tooth_bending_MPa": 0.55,
    "fatigue_limit_MPa": 12.0,
-   "SF_fatigue": 13.1,
+   "SF_fatigue": 21.9,
    "load_cycles_per_tooth": 4333,
    "axle_sliding_distance_m": 34.0,
    "axle_bore_wear_um": 0.024
   },
   "jam_forced": {
-   "tooth_bending_MPa": 3.6,
-   "SF": 13.8
+   "tooth_bending_MPa": 2.2,
+   "SF": 23.0
   },
   "needle_side_knock": {
    "needle_yields_at_N": 0.35,
-   "post_neck_diameter_mm": 2.0,
-   "post_neck_stress_MPa": 8.8,
-   "SF_post_neck": 2.3
+   "post_neck_diameter_mm": 3.0,
+   "post_neck_stress_MPa": 2.5,
+   "SF_post_neck": 7.9
   },
   "contact_hertz": {
    "normal_load_N": 0.89,
-   "peak_contact_MPa": 5.0,
+   "peak_contact_MPa": 4.2,
    "note": "PLA compressive strength ~60 MPa"
   },
   "needles_in_coffee": {
@@ -88,25 +102,25 @@
    "drag_before_permanent_bend_N": 0.57
   },
   "operating_torque": {
-   "sum_of_needle_levers_mm": 315.0,
+   "sum_of_needle_levers_mm": 302.0,
    "sweep": [
     {
      "drag_N_per_needle": 0.05,
-     "torque_Nmm": 15.8,
-     "finger_force_N_at_knob_r5": 3.1,
+     "torque_Nmm": 15.1,
+     "finger_force_N_at_knob_r5": 3.0,
      "finger_force_N_at_r20": 0.8
     },
     {
      "drag_N_per_needle": 0.1,
-     "torque_Nmm": 31.5,
-     "finger_force_N_at_knob_r5": 6.2,
-     "finger_force_N_at_r20": 1.6
+     "torque_Nmm": 30.2,
+     "finger_force_N_at_knob_r5": 5.9,
+     "finger_force_N_at_r20": 1.5
     },
     {
      "drag_N_per_needle": 0.2,
-     "torque_Nmm": 63.1,
-     "finger_force_N_at_knob_r5": 12.4,
-     "finger_force_N_at_r20": 3.2
+     "torque_Nmm": 60.4,
+     "finger_force_N_at_knob_r5": 11.8,
+     "finger_force_N_at_r20": 3.0
     }
    ]
   },
@@ -117,68 +131,82 @@
    "PV_MPa_m_s": 0.0018,
    "note": "PLA-on-PLA dry PV limit ~0.05-0.1 MPa*m/s"
   },
-  "tooth_model": "as_printed (FEA root coefficient 11.1 MPa per N/mm)"
+  "tooth_model": "with_fillet (FEA root coefficient 9.49 MPa per N/mm)"
  },
  "PETG": {
   "material": "PETG",
   "knob_tug": {
    "axle_capacity_N_each": 137.4,
    "knob_joint_capacity_N": 549.8,
-   "ring_gear_chevrons_capacity_N": 68.8,
+   "ring_gear_chevrons_capacity_N": 167.1,
    "first_to_fail": "herringbone teeth of the 3 ring gears",
-   "pull_to_break_N": 69,
-   "pull_to_break_kgf": 7.0,
-   "SF_firm_finger_pull_50N": 1.4
+   "pull_to_break_N": 167,
+   "pull_to_break_kgf": 17.0,
+   "SF_firm_finger_pull_50N": 3.3
   },
   "drop": {
-   "moving_mass_g": 13.0,
-   "total_mass_g": 30.7,
+   "moving_mass_g": 16.2,
+   "child_gear_mass_g": 5.5,
+   "total_mass_g": 39.8,
+   "mass_note": "solid-model masses (100 % fill); a 15 % infill print weighs less, so these loads are conservative",
    "cases": {
     "hardwood_0.5m": {
      "peak_g": 502,
-     "inertial_load_moving_parts_N": 64,
-     "SF_ring_chevrons": 1.07
+     "inertial_load_moving_parts_N": 80,
+     "SF_ring_chevrons": 2.09,
+     "SF_child_gear_mesh": 2.06,
+     "SF_min": 2.06,
+     "first_to_fail": "child gear's mesh with gear 2"
     },
     "hardwood_1.0m": {
      "peak_g": 709,
-     "inertial_load_moving_parts_N": 91,
-     "SF_ring_chevrons": 0.76
+     "inertial_load_moving_parts_N": 113,
+     "SF_ring_chevrons": 1.48,
+     "SF_child_gear_mesh": 1.46,
+     "SF_min": 1.46,
+     "first_to_fail": "child gear's mesh with gear 2"
     },
     "stone/tile_0.5m": {
      "peak_g": 1254,
-     "inertial_load_moving_parts_N": 160,
-     "SF_ring_chevrons": 0.43
+     "inertial_load_moving_parts_N": 200,
+     "SF_ring_chevrons": 0.84,
+     "SF_child_gear_mesh": 0.82,
+     "SF_min": 0.82,
+     "first_to_fail": "child gear's mesh with gear 2"
     },
     "stone/tile_1.0m": {
      "peak_g": 1773,
-     "inertial_load_moving_parts_N": 227,
-     "SF_ring_chevrons": 0.3
+     "inertial_load_moving_parts_N": 282,
+     "SF_ring_chevrons": 0.59,
+     "SF_child_gear_mesh": 0.58,
+     "SF_min": 0.58,
+     "first_to_fail": "child gear's mesh with gear 2"
     }
    },
    "needle_buckling_N": 2.34
   },
   "use_1000_turns": {
    "tooth_load_N": 0.81,
-   "tooth_bending_MPa": 0.91,
+   "tooth_bending_MPa": 0.55,
    "fatigue_limit_MPa": 12.0,
-   "SF_fatigue": 13.1,
+   "SF_fatigue": 21.9,
    "load_cycles_per_tooth": 4333,
    "axle_sliding_distance_m": 34.0,
    "axle_bore_wear_um": 0.024
   },
   "jam_forced": {
-   "tooth_bending_MPa": 3.6,
-   "SF": 12.4
+   "tooth_bending_MPa": 2.2,
+   "SF": 20.7
   },
   "needle_side_knock": {
    "needle_yields_at_N": 0.35,
-   "post_neck_diameter_mm": 2.0,
-   "post_neck_stress_MPa": 8.8,
-   "SF_post_neck": 3.2
+   "post_neck_diameter_mm": 3.0,
+   "post_neck_stress_MPa": 2.5,
+   "SF_post_neck": 11.0
   },
   "contact_hertz": {
    "normal_load_N": 0.89,
-   "peak_contact_MPa": 5.0,
+   "peak_contact_MPa": 4.2,
    "note": "PLA compressive strength ~60 MPa"
   },
   "needles_in_coffee": {
@@ -208,25 +236,25 @@
    "drag_before_permanent_bend_N": 0.57
   },
   "operating_torque": {
-   "sum_of_needle_levers_mm": 315.0,
+   "sum_of_needle_levers_mm": 302.0,
    "sweep": [
     {
      "drag_N_per_needle": 0.05,
-     "torque_Nmm": 15.8,
-     "finger_force_N_at_knob_r5": 3.1,
+     "torque_Nmm": 15.1,
+     "finger_force_N_at_knob_r5": 3.0,
      "finger_force_N_at_r20": 0.8
     },
     {
      "drag_N_per_needle": 0.1,
-     "torque_Nmm": 31.5,
-     "finger_force_N_at_knob_r5": 6.2,
-     "finger_force_N_at_r20": 1.6
+     "torque_Nmm": 30.2,
+     "finger_force_N_at_knob_r5": 5.9,
+     "finger_force_N_at_r20": 1.5
     },
     {
      "drag_N_per_needle": 0.2,
-     "torque_Nmm": 63.1,
-     "finger_force_N_at_knob_r5": 12.4,
-     "finger_force_N_at_r20": 3.2
+     "torque_Nmm": 60.4,
+     "finger_force_N_at_knob_r5": 11.8,
+     "finger_force_N_at_r20": 3.0
     }
    ]
   },
@@ -237,6 +265,6 @@
    "PV_MPa_m_s": 0.0018,
    "note": "PLA-on-PLA dry PV limit ~0.05-0.1 MPa*m/s"
   },
-  "tooth_model": "as_printed (FEA root coefficient 11.1 MPa per N/mm)"
+  "tooth_model": "with_fillet (FEA root coefficient 9.49 MPa per N/mm)"
  }
 }

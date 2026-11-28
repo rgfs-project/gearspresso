@@ -8,8 +8,8 @@ coupon, about 2 hours for the tool, and 15 minutes to fit the needles.
 | Item | Notes |
 |---|---|
 | FDM printer with a 0.4 mm nozzle | The clearances target a Creality Ender 3 V3 SE class machine. Anything that prints a calibrated 20 mm cube within ±0.1 mm will do. |
-| PLA (or PETG) | About 26 g for the tool, 10 g for the test coupon, 5 g for the needle jig. One spool goes a long way. |
-| 0.4 mm nozzle-cleaning needles | The common 30-pack of 80 mm needles with a 1.5 × 30 mm knurled handle. You need 14; the rest are spares. Don't use the 0.2 mm kind. |
+| PLA (or PETG) | About 27 g for the tool, 10 g for the test coupon, 5 g for the needle jig. One spool goes a long way. |
+| 0.4 mm nozzle-cleaning needles | A 30-pack of 3D-printer nozzle-cleaning needles in **0.4 mm**. The 80 mm kind (1.5 mm handle) and the 70 mm kind (1.1 mm handle) both work: only the bare wire is used, and you need 14. **Don't buy the 0.2 mm version**: it's 16× floppier and bends permanently at about 1/8 of the load. See [MECHANISM.md](MECHANISM.md#needles). |
 | Flush cutters | To snip the handles off and cut the wire to length. Side cutters for electronics work well. |
 | Small pliers | To push the needles home. |
 | A 51 mm portafilter basket | Measure its inside depth, rim to floor, to pick the needle length. |
@@ -21,11 +21,11 @@ No screws, bearings, springs or glue are needed for the mechanism. It prints as 
 
 | File | What it is |
 |---|---|
-| [`cad/coupon/test_coupon.3mf`](../cad/coupon/test_coupon.3mf) | **Print this first.** A 120° slice of the real ring, one gear, the carrier and the longest bridge. 37 min, 9.6 g. |
-| [`cad/alternatives/B_hardened/spirographic_wdt_51mm.3mf`](../cad/alternatives/B_hardened) | **The tool (recommended revision B).** About 1 h 53 min, 26 g. |
-| [`cad/variants/tight`](../cad/variants/tight) / [`loose`](../cad/variants/loose) | B with smaller or larger clearances, for very accurate or very rough printers. |
+| [`cad/coupon/test_coupon.3mf`](../cad/coupon/test_coupon.3mf) | **Print this first.** A 120° slice of the real ring, the 14T needle gear (with a needle hole for a pull-out test), the carrier and the longest bridge. 41 min, 10.3 g. |
+| [`cad/spirographic_wdt_51mm.3mf`](../cad/spirographic_wdt_51mm.3mf) | **The tool (revision 4, the current design).** About 1 h 56 min, 27 g. |
+| [`cad/variants/tight`](../cad/variants/tight) / [`loose`](../cad/variants/loose) | Revision 4 with smaller or larger clearances, for very accurate or very rough printers. |
 | [`cad/needle_jig.3mf`](../cad/needle_jig.3mf) | Cut-to-length jig for the needles. |
-| [`cad/spirographic_wdt_51mm.3mf`](../cad/spirographic_wdt_51mm.3mf) | The original layout, kept for comparison. Print B instead. |
+| [`cad/alternatives`](../cad/alternatives) | Earlier designs (original, A, B, C), kept for comparison. Print revision 4 instead. |
 
 ## Steps
 
@@ -45,15 +45,16 @@ rock the carrier with a finger. Read the result:
 
 | What you see | What it means | Next |
 |---|---|---|
-| Gear rolls along the ring after a firm first push | Your printer matches the design | Print **standard B** |
+| Gear rolls along the ring after a firm first push | Your printer matches the design | Print the **standard** tool |
 | Gear is welded to the ring or the base and won't free up | Your printer runs fat | Lower flow 2–3 % and reprint the coupon, or print the **loose** variant |
-| Gear rattles, visible gaps in the mesh | Your printer runs thin or very accurate | Standard B is fine; **tight** is an option |
+| Gear rattles, visible gaps in the mesh | Your printer runs thin or very accurate | The standard tool is fine; **tight** is an option |
 | The bridge over the gear sags onto the collar | Bridge settings | Slow bridges, fan at 100 %. If it still sags, rebuild with `web_gap` 1.3 (see [cad/README.md](../cad/README.md)) |
 | Carrier post broke off the web | Weak layer bonding or the nozzle knocked it | Raise the hotend 5–10 °C, check Z offset |
 
 ### 3. Print the tool
 
-Print B (or the variant the coupon pointed you to) flat on the bed, as is, with no supports.
+Print revision 4 (or the variant the coupon pointed you to) flat on the bed, as is, with no supports.
+The thin plate on the bottom is the dust floor: it's part of the carrier and turns with it.
 Let the bed cool before you take it off.
 
 ### 4. First spin
@@ -82,7 +83,8 @@ rests on the rim, and turn the knob three times. Lift it straight off, tap the b
 
 ### 7. Keep it clean
 
-The bottom is open, so fines get into the gears. That's expected. After each session, tap it
+The dust floor keeps most grounds out, but fines still get through the 0.5 mm rings around the
+gears. That's expected. After each session, tap it
 upside down on the knock box and give it a few turns in the air. Once a week (or when it starts
 to feel gritty) brush the teeth with a dry toothbrush, blow it out, or rinse it in lukewarm
 water while turning, then let it dry fully. PLA softens around 55 °C: no dishwasher, no hot

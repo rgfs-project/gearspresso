@@ -1,0 +1,68 @@
+{
+ "elephant_foot_mm": 0.1,
+ "sweep": [
+  {
+   "xy_growth_per_side_mm": 0.1,
+   "fused_layers": 0,
+   "min_air_mm": 0.191,
+   "first_fused": null
+  },
+  {
+   "xy_growth_per_side_mm": 0.13,
+   "fused_layers": 0,
+   "min_air_mm": 0.131,
+   "first_fused": null
+  },
+  {
+   "xy_growth_per_side_mm": 0.15,
+   "fused_layers": 0,
+   "min_air_mm": 0.091,
+   "first_fused": null
+  },
+  {
+   "xy_growth_per_side_mm": 0.17,
+   "fused_layers": 0,
+   "min_air_mm": 0.051,
+   "first_fused": null
+  },
+  {
+   "xy_growth_per_side_mm": 0.18,
+   "fused_layers": 44,
+   "min_air_mm": 0.031,
+   "first_fused": [
+    "Gear2_12T",
+    "Gear4_20T"
+   ]
+  },
+  {
+   "xy_growth_per_side_mm": 0.19,
+   "fused_layers": 44,
+   "min_air_mm": 0.011,
+   "first_fused": [
+    "Gear2_12T",
+    "Gear4_20T"
+   ]
+  },
+  {
+   "xy_growth_per_side_mm": 0.2,
+   "fused_layers": 44,
+   "min_air_mm": -0.009,
+   "first_fused": [
+    "Gear2_12T",
+    "Gear4_20T"
+   ]
+  },
+  {
+   "xy_growth_per_side_mm": 0.21,
+   "fused_layers": 44,
+   "min_air_mm": -0.029,
+   "first_fused": [
+    "Gear2_12T",
+    "Gear4_20T"
+   ]
+  }
+ ],
+ "last_growth_with_air_everywhere_mm": 0.17,
+ "first_growth_that_fuses_mm": 0.18,
+ "note": "fused = less than 0.05 mm of air left between two different parts on some layer"
+}

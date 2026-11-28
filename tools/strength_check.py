@@ -15,7 +15,11 @@ MAT = {   # FDM, 100 % walls in the loaded region; Z = across layers (weakest)
     "PETG": {"xy": 45.0, "z": 28.0, "fatigue": 12.0, "rho": 1.27},
 }
 VOL = {"Gear1_12T": 908, "Gear2_12T": 908, "Gear3_14T": 1352, "Gear4_20T": 3483,
-       "Carrier": 3619, "Housing": 13939}                       # mm^3, from SolidCraft measure
+       "Carrier": 3619, "Housing": 13939}                       # mm^3, original layout (revision 1)
+if os.environ.get("BODIES"):                                    # measure the design actually being checked
+    import glob, trimesh
+    VOL = {os.path.basename(f)[:-4]: trimesh.load(f).volume for f in glob.glob(os.path.join(os.environ["BODIES"], "*.stl"))}
+CHILD = [k for k in VOL if k.startswith("Gear4")]               # the child gear, held only by its mesh with gear 2
 STEEL_E, NEEDLE_D, NEEDLE_FREE, NEEDLE_YIELD = 193e3, 0.4, 16.0, 900.0   # MPa, mm, mm, MPa
 FACE_HALF = P["face"] / 2           # each helix half of the herringbone
 LEWIS_Y = {12: 0.27, 14: 0.29, 20: 0.33}   # 25 deg form factors (approx.)
@@ -75,7 +79,8 @@ def run(matname):
         "SF_firm_finger_pull_50N": round(first[1] / 50, 1),
     }
     # ---- 2. drop onto a hard floor: half-sine impact, peak a = pi*v/(2*t)
-    moving_g = sum(VOL[k] for k in ("Gear1_12T", "Gear2_12T", "Gear3_14T", "Gear4_20T", "Carrier")) * m["rho"] / 1000
+    moving_g = sum(v for k, v in VOL.items() if k != "Housing") * m["rho"] / 1000
+    child_g = sum(VOL[k] for k in CHILD) * m["rho"] / 1000
     total_g = sum(VOL.values()) * m["rho"] / 1000
     drops = {}
     for floor, t_ms in (("hardwood", 1.0), ("stone/tile", 0.4)):
@@ -83,10 +88,18 @@ def run(matname):
             v = math.sqrt(2 * 9.81 * h)
             a = math.pi * v / (2 * t_ms / 1000)
             F_moving = moving_g / 1000 * a
-            # retained by the 3 ring-gear chevrons (gear 4 and the carrier hang on them)
+            # path 1: the 3 ring-gear chevrons hold the whole moving assembly
+            # path 2: the child gear's own inertia goes through its single herringbone mesh with gear 2
+            sf_ring = ring_chevrons / F_moving
+            sf_child = chev[12] / (child_g / 1000 * a) if child_g else float("inf")
             drops[f"{floor}_{h}m"] = {"peak_g": round(a / 9.81), "inertial_load_moving_parts_N": round(F_moving),
-                                      "SF_ring_chevrons": round(ring_chevrons / F_moving, 2)}
-    out["drop"] = {"moving_mass_g": round(moving_g, 1), "total_mass_g": round(total_g, 1), "cases": drops,
+                                      "SF_ring_chevrons": round(sf_ring, 2),
+                                      "SF_child_gear_mesh": round(sf_child, 2) if child_g else None,
+                                      "SF_min": round(min(sf_ring, sf_child), 2),
+                                      "first_to_fail": "ring-gear chevrons" if sf_ring <= sf_child else "child gear's mesh with gear 2"}
+    out["drop"] = {"moving_mass_g": round(moving_g, 1), "child_gear_mass_g": round(child_g, 1), "total_mass_g": round(total_g, 1),
+                   "mass_note": "solid-model masses (100 % fill); a 15 % infill print weighs less, so these loads are conservative",
+                   "cases": drops,
                    "needle_buckling_N": round(math.pi ** 2 * STEEL_E * math.pi * NEEDLE_D ** 4 / 64 / (2 * NEEDLE_FREE) ** 2, 2)}
     # ---- 3. normal use: coffee drag, 1000 spins
     drag_per_needle = 0.3                                          # N, generous for 18 g of grounds

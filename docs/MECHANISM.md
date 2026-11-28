@@ -80,7 +80,7 @@ part is measured, then each wall is grown by the printer's error: 0.15 mm per si
 plus 0.25 mm of elephant's foot on the first layer. At 0.2 mm and 0.16 mm layers, with or
 without elephant-foot compensation, **no layer fuses**. At least 0.09 mm of air is left
 everywhere. Vertically, the closest parts are 2 layers (0.5–0.6 mm) apart: parallel 45° faces of a
-gear and the housing, and in revision B the thrust collars under the bridged web. The teeth were also
+gear and the housing, and the thrust collars under the bridged web (revisions B and 4). The teeth were also
 checked turning through the mesh with both gears grown 0.15 mm per side: 0.1 mm of air stays
 between them. SolidCraft's exact-face check gives a minimum of 0.35 mm, on the slanted
 herringbone flanks.
@@ -133,28 +133,35 @@ calculations along each load path using conservative printed-PLA values (20 MPa 
 50 MPa along them), with tooth root stresses taken from a 2D FEA of the real tooth profile
 (`tools/fea_tooth.py`). They rank weak points; they don't predict exact failure loads.
 
-| Scenario | Original layout | **Revision B** (recommended) |
-|---|---|---|
-| Tug on the knob | Ring-gear chevrons give way at about 7.8 kgf | About 13 kgf (wider, filleted teeth) |
-| Drop 1 m onto hardwood (about 700 g peak) | SF 0.86: a ring tooth may crack | **SF 1.44** |
-| Drop 1 m onto stone or tile (about 1,800 g peak) | SF 0.35 | **SF 0.58: still the weak point** (see below) |
-| Needle-down drop | Needles buckle at about 2.3 N each and absorb it | same |
-| 1000 turns | Fatigue SF 13, axle wear about 0.02 µm | Fatigue SF 22 |
-| Forcing a jammed mechanism | SF about 14 | SF about 23 |
-| Knocking a needle sideways | Needle bends at 0.35 N; post neck SF 2.3 | Post neck SF 7.9 |
+| Scenario | Original layout | Revision B | **Revision 4** (current) |
+|---|---|---|---|
+| Tug on the knob | Ring-gear chevrons give way at about 7.8 kgf | About 13 kgf | **About 19 kgf** (40° helix) |
+| Drop 1 m onto hardwood (about 700 g peak) | SF 0.85 | SF 1.14 | **SF 1.66** |
+| Drop 1 m onto stone or tile (about 1,800 g peak) | SF 0.34 | SF 0.46 | **SF 0.66: still the weak point** |
+| Needle-down drop | Needles buckle at about 2.3 N each and absorb it | same | same |
+| 1000 turns | Fatigue SF 13, axle wear about 0.02 µm | Fatigue SF 22 | Fatigue SF 22 |
+| Forcing a jammed mechanism | SF about 14 | SF about 23 | SF about 23 |
+| Knocking a needle sideways | Needle bends at 0.35 N; post neck SF 2.3 | Post neck SF 7.9 | Post neck SF 7.9 |
 
-**Drops onto stone are the open problem.** The moving parts (about 13 g) are held axially by
-the ring's chevron teeth, and a hard floor stops the tool in well under a millisecond. The
-safety factor scales with how long the impact lasts: B survives the 1 ms hardwood pulse but not
-the 0.4 ms stone pulse. PETG doesn't fix this on strength (its layer bond is weaker, SF 0.5 for
-B), though it cracks less readily than PLA. The fixes that would work are a soft bumper that
-makes tile feel like wood, or a hard stop that catches the carrier before the teeth take the
-load. Both are on the list for the next revision; until then, don't drop it on tile.
+Drop safety factors are the weaker of two load paths: the three ring-gear meshes holding all the
+moving parts, and the child gear's single mesh with gear 2 holding the child gear (the weaker
+one in every design). Revision 3 published 1.44 / 0.58 for B; that used the original's part masses
+and only the first path.
+
+**Drops onto stone are the open problem.** A hard floor stops the tool in well under a
+millisecond, and the safety factor scales with how long the impact lasts. Revision 4's 40° helix
+makes the same teeth hold 1.45× more axial load, which is enough for hardwood but not for tile.
+Hard stops don't help here: the child gear is held through two clearances in series, which add up
+to more than the chevrons' own play, so the teeth always load first. PETG doesn't help on strength
+(weaker layer bonds), though it cracks less readily than PLA. A TPU bumper is the remaining option;
+until then, don't drop it on tile.
 
 ## Coffee grounds and cleaning
 
-**Grounds will get in.** The underside is open: at bed level about 80 % of the area inside the
-spigot is air between the gears and the carrier (measured on B). Espresso grounds are mostly
+**Some grounds will still get in.** Up to revision 3 the underside was open: about 80 % of the
+area inside the spigot was air between the gears and the carrier. Revision 4's **dust floor**, a
+0.8 mm plate on the carrier at bed level, closes it down to 0.75 mm rings around the gears and the
+spigot: 15 % open. Espresso grounds are mostly
 0.2–0.5 mm with a tail of fines under 0.1 mm. The mesh gaps are 0.35–0.40 mm, the axle gaps
 0.6 mm, the body gaps 0.5 mm and the gap under the web 1.0 mm. So the fines pass through
 everything, and many of the larger grains fit the gaps too.
@@ -180,19 +187,31 @@ everything, and many of the larger grains fit the gaps too.
 
 Needles don't need cleaning beyond that; if one bends, replace it.
 
-**Possible improvement (not built yet): a dust floor.** A full bottom cover is impossible for
-print-in-place, because every gear must start on the bed. But a thin plate on the carrier at
-bed level, with a hole around each gear, would turn the open underside into narrow 0.5 mm rings
-around each gear and the spigot. That cuts the open area from about 1,500 mm² to about
-150 mm² (an estimate from B's geometry), at the cost of about 1.7 g of moving mass, which
-lowers the drop safety factors by about a tenth.
+**The dust floor (revision 4).** A full bottom cover is impossible for print-in-place: every gear
+must start on the bed, and the needles leave through the bottom. The floor is the next best thing:
+a plate that turns with the carrier, tied to the four needle posts, with a 0.75 mm ring around each
+gear (0.5 mm clearance plus first-layer relief). Fines still get through the rings, and fall back
+out through them.
 
 ## Needles
 
-Gearspresso is made for **0.4 mm 3D-printer nozzle-cleaning needles**: the common 30-pack of
-80 mm stainless needles, each 0.4 mm wire with a 30 mm × 1.5 mm knurled handle (about 50 mm
-of bare wire). One needle makes one Gearspresso needle, so a pack covers all 14 with 16 spares.
-Skip the 0.2 mm version: it's too floppy to rake and too thin for the holes to grip.
+**Use 0.4 mm needles.** Gearspresso is made for 0.4 mm 3D-printer nozzle-cleaning needles. Two
+common 30-packs both work, because only the bare wire is used:
+
+| Pack | Length | Handle | Bare wire | Works? |
+|---|---|---|---|---|
+| 80 mm needles (the original pick) | 80 mm | 1.5 × 30 mm knurled | about 50 mm | Yes |
+| 70 mm needles with a 1.1 mm handle, **0.4 mm option** | 70 mm | 1.1 × 30 mm knurled | about 40 mm | Yes: 40 mm covers 13.5 mm in the hole plus up to 26 mm of protrusion |
+| Either pack in **0.2 mm** | | | | **No** |
+
+Why not 0.2 mm, even though some hand WDT tools use it: a needle's bending stiffness goes with
+the fourth power of its diameter and its strength with the cube. A 0.2 mm wire is 16× floppier
+and bends permanently at about 1/8 of the drag of a 0.4 mm one: about 0.07 N instead of
+0.57 N (`results/strength.json`). Gearspresso drives 14 needles through the bed with gears
+rather than a light hand, so it needs the stiffer wire. The 0.8 mm holes are also sized to grip
+0.4 mm wire. WDT guides put the ideal at about 0.25–0.35 mm and treat 0.4 mm as the robust
+choice. A 0.3 mm acupuncture-style needle would be a reasonable experiment, but it would need
+smaller holes.
 
 Every needle hole is a **blind hole 13.5 mm deep from the bottom**: 6 in the 14-tooth gear,
 4 in the 20-tooth gear and 1 in each of the 4 carrier posts. A needle pushed up until it stops

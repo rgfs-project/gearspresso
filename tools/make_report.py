@@ -13,7 +13,7 @@ for src in ("renders/gearspresso_coverage.png", "renders/gearspresso_density.png
             "renders/iso_top.png", "renders/iso_bottom.png", "renders/bottom.png", "renders/howto_sheet.png",
             "renders/alternatives_sheet.png", "docs/engineering/annotated_section.png", "docs/engineering/fea_tooth.png",
             "docs/engineering/kin_dead_zones.png", "docs/engineering/kin_coverage_vs_turns.png",
-            "docs/engineering/layout_annotated.png"):
+            "docs/engineering/layout_annotated.png", "renders/rev4_bottom.png"):
     p = os.path.join(ROOT, src)
     if os.path.exists(p):
         shutil.copy(p, R)
@@ -42,7 +42,7 @@ V = {}
 V["COVROWS"] = "\n".join(f"{T} & \\textbf{{{pc(rel['coverage'][T])}}} & {pc(BENCH[T])} & {pc(phy['coverage'][T])} \\\\"
                          for T in ("1", "2", "3", "4"))
 V["C1"], V["C2"], V["T999"] = pc(rel["coverage"]["1"]), pc(rel["coverage"]["2"]), f"{rel['turns_to_99.9']:.1f}"
-V["CV"], V["RIM"], V["CENTRE"] = f"{uni['cv']:.2f}", f"{uni['rim_over_mean']:.2f}", f"{uni['centre_over_mean']:.2f}"
+V["CV"], V["RIM"], V["CENTRE"] = f"{uni['cv']:.3f}", f"{uni['rim_over_mean']:.2f}", f"{uni['centre_over_mean']:.2f}"
 
 
 def layout_rows(path):
@@ -60,7 +60,11 @@ def layout_rows(path):
 
 V["LAYOUT_ORIG"] = layout_rows("results/gearspresso_final.json")
 V["LAYOUT_REC"] = layout_rows("results/alt_B_hardened.json")
-g0 = load(os.path.join(ROOT, "results/gearspresso_final.json")); r0 = resolve(g0)
+V["LAYOUT_R4"] = layout_rows("results/rev4_layout.json")
+_g4 = load(os.path.join(ROOT, "results/rev4_layout.json"))
+_posts = [complex(d * math.cos(b), d * math.sin(b)) for x in _g4 if x.parent == -2 for d, b in x.pins]
+V["POSTMIN"] = f"{min(abs(a - b) for i, a in enumerate(_posts) for b in _posts[i + 1:]):.2f}"
+g0 = load(os.path.join(ROOT, "results/rev4_layout.json")); r0 = resolve(g0)
 child = [(x, c) for x, (c, s) in zip(g0, r0) if x.parent >= 0][0]
 V["CHILD_R"] = f"{abs(child[1]):.2f}"
 V["CAPROWS"] = "\n".join(f"{esc(t['test'])} & {t['free_play_mm']:.2f} & {esc(', '.join(t['held_by']))} \\\\" for t in cap["tests"])
@@ -77,22 +81,31 @@ V["TUG_KGF_PETG"] = f"{petg['knob_tug']['pull_to_break_kgf']:.1f}"
 V["MASS_MOVING"], V["MASS_TOTAL"] = f"{pla['drop']['moving_mass_g']:.1f}", f"{pla['drop']['total_mass_g']:.1f}"
 dc, dcp = pla["drop"]["cases"], petg["drop"]["cases"]
 V["DROPROWS"] = "\n".join(
-    f"{esc(k.replace('_', ', '))} & {v['peak_g']} & {v['inertial_load_moving_parts_N']} & {v['SF_ring_chevrons']:.2f} & {dcp[k]['SF_ring_chevrons']:.2f} \\\\"
+    f"{esc(k.replace('_', ', '))} & {v['peak_g']} & {v['inertial_load_moving_parts_N']} & {v['SF_ring_chevrons']:.2f} & {v['SF_child_gear_mesh']:.2f} & {dcp[k]['SF_min']:.2f} \\\\"
     for k, v in dc.items())
+V["MASS_CHILD"] = f"{pla['drop']['child_gear_mass_g']:.1f}"
+V["R4_FIRST"] = esc(dc["stone/tile_1.0m"]["first_to_fail"]).replace("'", "'")
 u = pla["use_1000_turns"]
 V["FATIGUE"], V["CYCLES"], V["TOOTHMPA"] = f"{u['SF_fatigue']:.0f}", str(u["load_cycles_per_tooth"]), str(u["tooth_bending_MPa"])
 V["WEAR"], V["JAMSF"] = f"{u['axle_bore_wear_um']:.2f}", f"{pla['jam_forced']['SF']:.0f}"
 V["NECKSF"], V["NEEDLEYIELD"] = f"{pla['needle_side_knock']['SF_post_neck']:.1f}", f"{pla['needle_side_knock']['needle_yields_at_N']}"
 V["HERTZ"], V["PV"] = f"{pla['contact_hertz']['peak_contact_MPa']}", f"{pla['axle_bearing']['PV_MPa_m_s']}"
 V["NEEDLEDRAG"] = f"{pla['needles_in_coffee']['drag_before_permanent_bend_N']}"
+V["NEEDLEDRAG02"] = f"{pla['needles_in_coffee']['drag_before_permanent_bend_N'] / 8:.2f}"
 V["LEVERSUM"] = f"{pla['operating_torque']['sum_of_needle_levers_mm']:.0f}"
 V["REPEAT"], V["PATH"] = str(kin["pattern_repeat_turns"]), f"{kin['total_needle_path_mm_per_turn'] / 1000:.2f}"
 V["NEEDLEMIN"] = f"{kin['needle_min_distance_mm']['value']:.1f}"
-V["PASSES"], V["LASTSPOT"] = f"{kin['passes_after_3_turns']['median']}", f"{kin['dead_zones']['last_spot_stirred_at_turn']}"
+V["PASSES"], V["LASTSPOT"] = f"{kin['passes_after_3_turns']['median']}", f"{kin['dead_zones']['last_spot_stirred_at_turn']:.1f}"
 dof = aud["degrees_of_freedom"]
 V["DOF"] = str(dof["planar_gruebler_mobility"])
 V["BACKLASH_DEG"] = ", ".join(f"{k} {v}°" for k, v in dof["angular_backlash_deg_per_gear"].items())
 V["BRIDGE"] = f"{aud['bridges']['longest_mm']}"
+_oh = {k: v["overhang_area_mm2"] for k, v in aud["parts"].items()}
+_steep = sum(v["steeper_than_60deg"] for v in _oh.values()); _mid = sum(v["47_to_60deg"] for v in _oh.values())
+V["OVERHANG"] = (f"Downward faces steeper than 47° total {_mid + _steep:.1f}\\,mm$^2$ (none steeper than 60°), against "
+                 f"{sum(v['about_45deg_ok'] for v in _oh.values()):.0f}\\,mm$^2$ at the allowed 45°: these are tessellation slivers on the "
+                 f"40° helical tooth tips, below what a slicer resolves.") if _steep == 0 else \
+                (f"\\textbf{{{_steep:.1f}\\,mm$^2$ of downward faces are steeper than 60°.}}")
 V["SWCOLS"] = "c" * len(sw)
 V["SWROWS"] = " & ".join(f"{r['stir_width_mm']:.1f}" for r in sw) + r" \\\midrule" + "\n" + \
     "Whole bed (\\%) & " + " & ".join(pc(r["coverage_6_turns"]) for r in sw) + r" \\" + "\n" + \
@@ -111,7 +124,7 @@ def fmt_row(label, key, f=str):
 V["CMPHEAD"] = " & ".join(esc(r["design"]) for r in cmp_)
 V["CMPCOLS"] = "l" + "c" * len(cmp_)
 V["CMPROWS"] = "\n".join([
-    "Coverage 1/2/3 turns (\\%) & " + " & ".join(f"{pc(r['cov_1'])}/{pc(r['cov_2'])}/{pc(r['cov_3'])}" for r in cmp_) + r" \\",
+    "Coverage 1/2/3 turns (\\%) & " + " & ".join(f"{pc(r['cov_1'])}/{pc(r['cov_2'])}/{100 * r['cov_3']:.2f}" for r in cmp_) + r" \\",
     fmt_row("Worst ring, 0.8\\,mm stir (\\%)", "worst_ring_0.8mm", lambda v: f"{100 * v:.0f}"),
     fmt_row("Evenness CV", "evenness_cv"),
     "Gears / needles & " + " & ".join(f"{r['gears']} / {r['needles']}" for r in cmp_) + r" \\",
@@ -160,20 +173,32 @@ V["WALLCOLS"] = "c" * len(zs)
 V["WALLHEAD"] = " & ".join(zs)
 V["WALLROWS"] = "\n".join(f"{esc(lbl)} & " + " & ".join(f"{wp['wall_mm'][k][z]:.1f}" for z in zs) + r" \\"
                           for lbl, k in wp["labels"].items())
-ft = RES("fuse_threshold_B.json")
+ft = RES("fuse_threshold_rev4.json")
 V["FUSE_OK"], V["FUSE_FAIL"] = f"{ft['last_growth_with_air_everywhere_mm']:.2f}", f"{ft['first_growth_that_fuses_mm']:.2f}"
 cp = RES("coupon.json")
 V["CP_BRIDGE"], V["CP_INTERF"], V["CP_AIR"] = f"{cp['bridge_span_mm']:.0f}", str(cp["interferences"]), f"{cp['min_air_after_print_error_mm']:.2f}"
 V["CP_TIME"], V["CP_G"] = esc(cp["slicer"]["estimated_time"]), cp["slicer"]["filament_g"]
-uo = RES("underside_open_B.json")
+uo = RES("underside_open_B.json"); uo4 = RES("underside_open_rev4.json")
+V["B_OPEN_PCT"], V["R4_OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}", f"{uo4['slices'][0]['open_pct']:.0f}"
+r4p = RES("rev4_params.json")
+V["HELIX"] = f"{r4p.get('helix', 30):.0f}"
+V["FLOOR_T"], V["FLOOR_GAP"] = (f"{r4p.get(k, _P[k]):.2f}".rstrip("0").rstrip(".") for k in ("floor_t", "floor_gap"))
+R4 = byname["Rev 4 (new design)"]
+V["R4_STONE"], V["R4_WOOD"] = f"{R4['drop_1m_stone_SF']:.2f}", f"{R4['drop_1m_hardwood_SF']:.2f}"
+V["R4_WORST"] = f"{100 * R4['worst_ring_0.8mm']:.0f}"
+V["R4_COV_LOSS"] = f"{100 * (byname['B']['cov_1'] - R4['cov_1']):.1f}"
+dt4 = _mins(R4["print_time"]) - _mins(byname["B"]["print_time"]); dg4 = float(R4["filament_g"]) - float(byname["B"]["filament_g"])
+V["R4_EXTRA"] = f"about {dt4}\\,min and {dg4:.1f}\\,g"
 V["OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}"
 V["OPEN_MM2"], V["FLOOR_MM2"], V["FLOOR_G"] = str(uo["slices"][0]["open_mm2"]), str(uo["dust_floor_estimate"]["open_mm2"]), f"{uo['dust_floor_estimate']['mass_g_1mm_PLA']:.1f}"
 V["EVEN_TEXT"] = open(os.path.join(ROOT, "results", "evenness_study.tex")).read().strip()
+V["COV3"], V["COV_MAX"] = pc(rel["coverage"]["3"]), pc(rel["coverage"]["4"])
 
 TEX = open(os.path.join(os.path.dirname(__file__), "report_template.tex")).read()
 tex = TEX
-for k, v in V.items():
-    tex = tex.replace("@@" + k + "@@", v)
+for _ in range(2):                       # twice: some inserted texts carry placeholders of their own
+    for k, v in V.items():
+        tex = tex.replace("@@" + k + "@@", v)
 left = re.findall(r"@@\w+@@", tex)
 assert not left, left
 open(os.path.join(R, "gearspresso.tex"), "w").write(tex)

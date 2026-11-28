@@ -2,10 +2,11 @@
 in a small, quick part. Print this first.
 
   * a 120 deg sector of the real 52T herringbone ring (same profile, clearances, chamfers)
-  * a 12T herringbone gear (root fillet, thrust collar, first-layer relief, one needle hole)
+  * a 14T herringbone gear like the tool's needle gear (root fillet, thrust collar, first-layer relief,
+    one needle hole at the tool's 4.2 mm radius)
     rolling on it, on a cone-headed carrier axle
   * a carrier that rocks about a central cone-headed axle in a fixed hub
-  * two needle posts and a 27 mm bridge passing directly over the gear and its collar
+  * two needle posts and a 31.6 mm bridge passing directly over the gear and its collar
     (the longest bridge in the full tool)
 Rock the carrier with a finger: the gear should roll along the ring.
 
@@ -23,7 +24,7 @@ from wdtsim import NR, M
 # because Builder.herringbone() reads it too.
 P["z_teeth"] = P.get("coupon_z_teeth", 3.5)
 SECTOR = (30.0, 150.0)                            # degrees
-POST_R, POST_ANG = 23.0, (54.0, 126.0)            # posts 27 mm apart: the bridge between them crosses the gear
+POST_R, POST_ANG = 23.0, (46.6, 133.4)            # posts 31.6 mm apart (the longest bridge in revision 4), crossing the gear
 
 
 async def build(out_dir):
@@ -71,11 +72,11 @@ async def build(out_dir):
             await B.revolve_profile(0, 0, [(0, 0), (5.0, 0), (5.0, ztop), (0, ztop)], body_name="Hub")
             await B.revolve_profile(0, 0, bore, operation="cut", targets=["Hub"])
             await B.ex("solid.combine", target="Base", tools=["Hub"], operation="join", touching="one_body")
-            # ---------------- gear: 12T on the carrier, tooth toward a ring space at 90 deg ----------------
-            g_n, rp = 12, 6.0; cx, cy = 0.0, M * (NR - 12) / 2
+            # ---------------- gear: 14T on the carrier, tooth toward a ring space at 90 deg ----------------
+            g_n, rp = 14, 7.0; cx, cy = 0.0, M * (NR - 14) / 2
             ents = [_shift(e, cx, cy) for e in tooth_entities(g_n, M, P["backlash"], P["addendum"], P["dedendum"],
                                                                  math.pi / 2, fillet=P["root_fillet"])]
-            await B.herringbone("Gear_12T", entities_dxf([ents]), cx, cy, rp, 1)
+            await B.herringbone("Gear_14T", entities_dxf([ents]), cx, cy, rp, 1)
             rb = rp - P["body_inset"]
             csk_bed = ha + k
             cg = max(0.0, min(P["relief_gear"], rb - csk_bed - 0.4))
@@ -83,16 +84,16 @@ async def build(out_dir):
             genv = [(0, -1), (rb - cg, -1), (rb - cg, 0), (rb, cg), (rb, zc), (rp + 1.6, zc + 1.6 + P["body_inset"]),
                     (rp + 1.6, ztop + 1), (0, ztop + 1)]
             await B.revolve_profile(cx, cy, genv, body_name="genv")
-            await B.ex("solid.combine", target="Gear_12T", tools=["genv"], operation="intersect")
+            await B.ex("solid.combine", target="Gear_14T", tools=["genv"], operation="intersect")
             await B.revolve_profile(cx, cy, [(0, 0), (rb - cg, 0), (rb, cg), (rb, zt), (0, zt)], body_name="gcore")
-            await B.ex("solid.combine", target="Gear_12T", tools=["gcore"], operation="join")
-            await B.revolve_profile(cx, cy, bore, operation="cut", targets=["Gear_12T"])
+            await B.ex("solid.combine", target="Gear_14T", tools=["gcore"], operation="join")
+            await B.revolve_profile(cx, cy, bore, operation="cut", targets=["Gear_14T"])
             if P["collar_h"] > 0:
                 await B.revolve_profile(cx, cy, [(hr + cl, ztop - 0.5), (P["collar_r"], ztop - 0.5),
                                                  (P["collar_r"], ztop + P["collar_h"]), (hr + cl, ztop + P["collar_h"])],
                                         body_name="collar")
-                await B.ex("solid.combine", target="Gear_12T", tools=["collar"], operation="join")
-            mv = await B.call("measure", {"body": "Gear_12T"})
+                await B.ex("solid.combine", target="Gear_14T", tools=["collar"], operation="join")
+            mv = await B.call("measure", {"body": "Gear_14T"})
             assert mv["bodies"][0]["volume_mm3"] > 0.7 * math.pi * (rp - P["dedendum"]) ** 2 * ztop, "gear teeth lost"
             # ---------------- carrier: centre axle, gear axle, two posts, web with the 27 mm bridge ----------------
             ca = P["relief_axle"]
@@ -114,16 +115,16 @@ async def build(out_dir):
             await B.ex("solid.combine", target="Carrier", tools=["axle0", "axle1", "post0", "post1"], operation="join")
             # needle holes: one in the gear, one in a post (blind, from below)
             sk = await B.sketch({"origin": [0, 0, -1], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
-            await B.ex("sketch.circle.center", center=[cx + 4.75, cy], radius=P["needle_hole_d"] / 2)
+            await B.ex("sketch.circle.center", center=[cx + 4.2, cy], radius=P["needle_hole_d"] / 2)
             await B.ex("sketch.circle.center", center=list(posts[0]), radius=P["needle_hole_d"] / 2)
             await B.finish()
             await B.ex("solid.extrude", sketch=sk, distance=min(P["needle_depth"], ztop - 1) + 1, operation="cut",
-                       targets=["Gear_12T", "Carrier"])
+                       targets=["Gear_14T", "Carrier"])
             # ---------------- checks + export ----------------
             interf = await B.ex("inspect.interference")
             m = await B.call("measure", {})
             os.makedirs(os.path.join(out_dir, "bodies"), exist_ok=True)
-            for b in ("Base", "Gear_12T", "Carrier"):
+            for b in ("Base", "Gear_14T", "Carrier"):
                 await B.ex("file.export_stl", path=os.path.join(out_dir, "bodies", f"{b}.stl"), bodies=[b], chord=0.01)
             await B.ex("file.export_3mf", path=os.path.join(out_dir, "test_coupon.3mf"), quality="fine")
             await B.ex("file.export_stl", path=os.path.join(out_dir, "test_coupon.stl"), quality="fine")

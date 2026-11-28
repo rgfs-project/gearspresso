@@ -3,6 +3,7 @@ overhangs/supports, bed contact, degrees of freedom and needle placement.
 
 usage: python cad_audit.py cad/bodies results/gearspresso_final.json [out.json]
 """
+import os
 import json, math, sys
 import numpy as np
 import trimesh
@@ -94,7 +95,7 @@ def main():
         if g.parent == -2: continue
         bl = 2 * P["backlash"]       # both flanks thinned -> circular backlash at pitch ~ 2*thinning
         ang_backlash[f"{g.np_}T"] = round(math.degrees(bl / (g.rp)), 2)
-    cap = json.load(open(design_path.replace("gearspresso_final.json", "captivity.json")))
+    cap = json.load(open(os.environ.get("CAPTIVITY") or os.path.join(os.path.dirname(design_path), "captivity.json")))
     out["degrees_of_freedom"] = {
         "planar_gruebler_mobility": mob,
         "intended": 1,

@@ -29,8 +29,8 @@
   "12T-ring as printed": 1.29,
   "14T-ring as printed": 1.3,
   "12T-20T as printed": 0.98,
-  "helical_overlap_per_half": 0.56,
-  "12T-20T total incl. helix overlap": 1.53,
+  "helical_overlap_per_half": 1.02,
+  "12T-20T total incl. helix overlap": 2.0,
   "note": "> 1.0 means a new tooth pair engages before the last one lets go; 1.2+ is comfortable"
  },
  "needle_hole": {
@@ -40,10 +40,10 @@
   "fit": "snug push fit; CA glue optional"
  },
  "slicer_ender3v3se_pla_0p2": {
-  "estimated_time": "1h 29m 36s",
-  "filament_g": "22.37",
-  "filament_m": 7.5,
-  "layers": 127,
+  "estimated_time": "1h 56m 9s",
+  "filament_g": "27.02",
+  "filament_m": 9.06,
+  "layers": 135,
   "warnings": [
    "print warning: Detected print stability issues:"
   ]

@@ -13,8 +13,9 @@
   {
    "test": "Gear1_12T lifts out the top",
    "captive": true,
-   "free_play_mm": 0.76,
+   "free_play_mm": 0.51,
    "held_by": [
+    "Carrier",
     "Housing"
    ]
   },
@@ -23,14 +24,16 @@
    "captive": true,
    "free_play_mm": 0.51,
    "held_by": [
+    "Gear4_20T",
     "Housing"
    ]
   },
   {
    "test": "Gear2_12T lifts out the top",
    "captive": true,
-   "free_play_mm": 0.78,
+   "free_play_mm": 0.51,
    "held_by": [
+    "Carrier",
     "Gear4_20T",
     "Housing"
    ]
@@ -46,15 +49,16 @@
   {
    "test": "Gear3_14T lifts out the top",
    "captive": true,
-   "free_play_mm": 0.78,
+   "free_play_mm": 0.51,
    "held_by": [
+    "Carrier",
     "Housing"
    ]
   },
   {
    "test": "Gear4_20T drops out the bottom",
    "captive": true,
-   "free_play_mm": 0.78,
+   "free_play_mm": 0.55,
    "held_by": [
     "Gear2_12T"
    ]
@@ -62,8 +66,9 @@
   {
    "test": "Gear4_20T lifts out the top",
    "captive": true,
-   "free_play_mm": 0.78,
+   "free_play_mm": 0.51,
    "held_by": [
+    "Carrier",
     "Gear2_12T"
    ]
   },
@@ -81,24 +86,19 @@
   {
    "test": "Carrier pushed down (knob pressed)",
    "captive": true,
-   "free_play_mm": 1.02,
+   "free_play_mm": 0.51,
    "held_by": [
     "Gear1_12T",
     "Gear2_12T",
     "Gear3_14T",
-    "Gear4_20T",
-    "Housing"
+    "Gear4_20T"
    ]
   },
   {
    "test": "Carrier slides sideways (x)",
    "captive": true,
-   "free_play_mm": 0.57,
+   "free_play_mm": 0.53,
    "held_by": [
-    "Gear1_12T",
-    "Gear2_12T",
-    "Gear3_14T",
-    "Gear4_20T",
     "Housing"
    ]
   },
@@ -124,7 +124,7 @@
   {
    "test": "Whole moving assembly lifts out the top",
    "captive": true,
-   "free_play_mm": 0.76,
+   "free_play_mm": 0.53,
    "held_by": [
     "Housing"
    ]

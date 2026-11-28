@@ -48,7 +48,7 @@ def callouts(src, dst, title, notes, size=(1240, 640), offset=(140, 20)):
 
 
 def layout(dst):
-    d = json.load(open(os.path.join(ROOT, "results", "gearspresso_final.json")))
+    d = json.load(open(os.path.join(ROOT, "results", "rev4_layout.json")))
     gears = [Planet(g["np"], g["alpha"], [tuple(p) for p in g["pins"]], g["parent"]) for g in d["gears"]]
     res = resolve(gears); ph = gear_phases(gears, res)
     fig, ax = plt.subplots(figsize=(9, 9))
@@ -83,7 +83,7 @@ def layout(dst):
     ax.text(0, -44, "carrier web (outline, above the gears) · orange posts carry 1 needle each · white dots = needles",
             ha="center", fontsize=9, color="#5b4c3e")
     ax.set_xlim(-46, 46); ax.set_ylim(-46, 46); ax.set_aspect("equal"); ax.set_axis_off()
-    ax.set_title("Gearspresso layout, seen from above (exact tooth profiles)", fontsize=12)
+    ax.set_title("Gearspresso revision 4 layout, seen from above (exact tooth profiles)", fontsize=12)
     fig.tight_layout(); fig.savefig(dst, dpi=110); plt.close(fig)
 
 
@@ -91,27 +91,28 @@ if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     R = os.path.join(ROOT, "renders")
-    callouts(section, f"{out}/annotated_section.png", "Cross-section through the tool axis and the 14T gear's axle (SolidCraft)", [
+    callouts(section, f"{out}/annotated_section.png", "Revision 4: cross-section through the tool axis and the 14T gear's axle (SolidCraft)", [
         ((150, 300), (14, 300), "45° shoulder rests on the\nbasket rim (no supports)"),
         ((207, 388), (14, 520), "Spigot drops into the\n51 mm basket (funnel-style)"),
         ((272, 282), (14, 200), "Herringbone teeth: chevrons lock\nthe gears to the ring (up and down)"),
-        ((330, 222), (14, 90), "Carrier web: straight bridges between\naxle columns, 1.0 mm above the gears"),
-        ((415, 160), (640, 46), "Finger knob: 45° cone out of the web,\nconcave dimple on top"),
+        ((330, 192), (14, 90), "Carrier web: straight bridges between\naxle columns, 1.0 mm above the gears"),
+        ((392, 135), (640, 46), "Finger knob: 45° cone out of the web,\nconcave dimple on top"),
         ((420, 345), (430, 585), "20T gear, cut off-centre (driven through\ngear 2, spins forwards 3.6×)"),
-        ((598, 402), (1226, 540), "Axle cone foot inside the gear's\ncountersink: carrier can't lift off"),
+        ((610, 402), (1226, 540), "Axle cone foot inside the gear's\ncountersink: carrier can't lift off"),
         ((612, 318), (1226, 330), "14T gear on its carrier axle\n(0.6 mm clearance)"),
         ((688, 240), (1226, 110), "Ring gear: part of the housing,\n0.40 mm mesh clearance"),
+        ((270, 393), (14, 410), "Dust floor: plate on the carrier,\ncloses the underside"),
     ])
-    callouts(f"{R}/iso_bottom.png", f"{out}/annotated_underside.png", "Underside (SolidCraft render)", [
+    callouts(f"{R}/iso_bottom.png", f"{out}/annotated_underside.png", "Revision 4 underside (SolidCraft render)", [
         ((470, 320), (14, 80), "Gear 4 · 20T · 4 needles\n(blind holes from below)"),
         ((372, 335), (14, 300), "12T idler gear (no needles):\ncentres the carrier"),
         ((518, 268), (1226, 80), "12T idler gear (no needles):\none of the two also drives the 20T gear"),
-        ((575, 345), (1226, 300), "Gear 3 · 14T · 6 needles"),
-        ((470, 405), (14, 520), "Carrier posts: 1 needle each,\nnecked inside the spigot zone"),
+        ((555, 380), (1226, 300), "Gear 3 · 14T · 6 needles"),
+        ((468, 395), (14, 520), "Dust floor on the carrier: 0.75 mm rings\naround the gears; the 4 post needles exit through it"),
         ((640, 290), (1226, 520), "Spigot + 45° shoulder"),
     ], offset=(140, 0))
-    callouts(f"{R}/iso_top.png", f"{out}/annotated_top.png", "Top (SolidCraft render)", [
-        ((452, 232), (14, 80), "Finger knob with concave dimple:\nhold the rim, circle your finger"),
+    callouts(f"{R}/iso_top.png", f"{out}/annotated_top.png", "Revision 4 top (SolidCraft render)", [
+        ((495, 168), (14, 80), "Finger knob with concave dimple:\nhold the rim, circle your finger"),
         ((570, 270), (1226, 80), "Spinner-wheel web: every bar is a\nbridge between two columns"),
         ((645, 320), (1226, 320), "Fluted housing: hold it still"),
         ((390, 285), (14, 330), "Internal herringbone ring (52T)"),

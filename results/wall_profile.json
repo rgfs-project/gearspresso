@@ -14,8 +14,7 @@
  ],
  "labels": {
   "Revision 2 (all layouts)": "Revision 2 (all layouts)",
-  "Revision 3, original layout": "Revision 3, original layout",
-  "Revision 3, B": "Revision 3, B"
+  "Revision 3 and 4 (all layouts)": "Revision 3 and 4 (all layouts)"
  },
  "wall_mm": {
   "Revision 2 (all layouts)": {
@@ -31,20 +30,7 @@
    "6.0": 0.8,
    "7.0": 1.65
   },
-  "Revision 3, original layout": {
-   "0.5": 0.8,
-   "1.5": 0.8,
-   "2.5": 0.8,
-   "3.0": 0.9,
-   "3.25": 1.06,
-   "3.5": 1.3,
-   "4.0": 1.8,
-   "4.5": 2.3,
-   "5.0": 2.3,
-   "6.0": 3.2,
-   "7.0": 4.2
-  },
-  "Revision 3, B": {
+  "Revision 3 and 4 (all layouts)": {
    "0.5": 0.8,
    "1.5": 0.8,
    "2.5": 0.8,
