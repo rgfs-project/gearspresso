@@ -110,6 +110,41 @@ first-layer tack. After that it should spin freely.
 `backlash` in `tools/build_cad.py` to 0.25 and rebuild. If it rattles, lower `backlash` to 0.18.
 The other clearances live in the same parameter block.
 
+## Will it hold together? (captivity, drops, wear)
+
+**Captivity** (`tools/captivity_check.py`, `results/captivity.json`). In SolidCraft, every
+moving part, and the whole moving assembly, was pushed in each escape direction until it hit
+something. Nothing can fall out. Each part moves 0.4–1.0 mm, which is just its clearance, and
+then it's stopped:
+
+| Part pushed | Free play | Stopped by |
+|---|---|---|
+| Any gear, down / up | 0.51 / 0.76–0.78 mm | the ring's chevron teeth (the 20T gear: gear 2's teeth) |
+| Carrier pulled up / pushed down | 0.86 / 1.02 mm | axle cone feet catching the gears / the web resting on the gears |
+| Carrier sideways | 0.57–0.61 mm | axles in the gear bores |
+| Whole moving assembly, down / up / sideways | 0.51 / 0.76 / 0.41–0.43 mm | the housing's ring teeth |
+
+To come apart, a gear would have to slide 2 mm sideways out of a chevron or stretch a
+countersink over a cone foot, which means breaking plastic, not slipping.
+
+**Strength estimates** (`tools/strength_check.py`, `results/strength.json`). These are hand
+calculations along each load path using conservative printed-PLA values (20 MPa across layers,
+50 MPa along them). They rank weak points; they aren't FEA.
+
+| Scenario | Result (PLA) |
+|---|---|
+| Tug on the knob | First failure: an axle pin snapping across layers at about **20 kgf**, about 4× a firm finger pull |
+| Drop 1 m onto hardwood | About 700 g peak. Retention holds with a safety factor of about 2.6 |
+| Drop 1 m onto stone or tile | About 1,800 g peak. Safety factor about 1: the ring gears' teeth could crack |
+| Needle-down drop | Needles buckle at about 2.3 N each and absorb it. Bent needles are the usual damage, and 16 spares come in the pack |
+| 1000 turns | About 4,300 load cycles per tooth at 0.3 MPa, against a fatigue limit of about 12 MPa. Axle wear is about 0.02 µm. Wear isn't a concern |
+| Forcing a jammed mechanism | Teeth at 1.2 MPa. Safety factor about 40 |
+| Knocking a needle sideways | The needle bends at 0.35 N first. The post neck sees 8.8 MPa, safety factor about 2.3 |
+
+Care: tap it out and brush off coffee fines now and then. Rinse in lukewarm water only:
+PLA softens around 55 °C, so no dishwasher. If it's likely to be dropped on stone, print it
+in **PETG**, which bends instead of shattering.
+
 ## Needles
 
 Gearspresso is made for **0.4 mm 3D-printer nozzle-cleaning needles**: the common 30-pack of
