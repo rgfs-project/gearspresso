@@ -49,8 +49,13 @@ stirred about 77 % in one turn, so beating it took 14.
 
 Built in [SolidCraft](https://solidcraft.io/) over its MCP server: involute profiles as
 spline/arc sketches, swept with twist and mirrored into herringbones. SolidCraft reports
-**0 interferences and at least 0.2 mm between every pair of parts** on exact faces.
-Overall size is 68 × 68 × 25.3 mm.
+**0 interferences**. Overall size is 68 × 68 × 25.3 mm, about 25 g of PLA.
+
+**Tuned for budget printers (Creality Ender 3 V3 SE class).** Every mesh has 0.40 mm of
+clearance and every other gap is 0.5 mm or more, with 45° first-layer relief against elephant's
+foot. A layer-by-layer check grows every wall by budget-printer error (0.15 mm per side, plus
+0.25 mm on the first layer): nothing fuses at 0.2 mm or 0.16 mm layers, with or without
+elephant-foot compensation. Slicer settings are in [docs/MECHANISM.md](docs/MECHANISM.md#print-settings-creality-ender-3-v3-se-creality-print-orcaslicer-or-cura).
 
 * [`cad/spirographic_wdt_51mm.3mf`](cad/spirographic_wdt_51mm.3mf): **print this.** One plate, as-is, no supports.
 * [`cad/spirographic_wdt_51mm.step`](cad/spirographic_wdt_51mm.step): for other CAD tools.
@@ -86,9 +91,10 @@ cd tools && python3 build_cad.py ../results/gearspresso_final.json ../cad
 * `tools/build_cad.py`: drives SolidCraft (`uvx solidcraft mcp`) to build, check and export.
 * `tools/howto/`: the three.js how-to animation, rendered from the CAD meshes.
 * `tools/make_report.py`: writes and compiles the LaTeX report from the metrics.
+* `tools/tolerance_check.py`: layer-by-layer print-in-place check against a budget-printer error model.
 
 ## Status
 
-Simulated and CAD-verified, not yet printed. The gear clearance (0.27 mm) is a typical
-print-in-place value. If your first print binds or rattles, change `backlash` in
-`tools/build_cad.py` and rebuild.
+Simulated and CAD-verified, not yet printed. The clearances target budget printers. If your
+first print binds or rattles, change `backlash` in `tools/build_cad.py` and rebuild. The
+first-spin and tuning notes are in [docs/MECHANISM.md](docs/MECHANISM.md).

@@ -3,3 +3,4 @@ __pycache__/
 cad/*.stl
 cad/*.bak
 cad/build_log.json
+cad/bodies/

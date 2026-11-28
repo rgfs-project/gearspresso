@@ -1,0 +1,74 @@
+{
+ "layer_mm": 0.16,
+ "xy_error_per_side": 0.15,
+ "elephant_foot_per_side": 0.05,
+ "layers_checked": 116,
+ "min_gap_any_layer": 0.39,
+ "min_gap_first_layer": 0.94,
+ "min_after_print_error": 0.09,
+ "tightest_layers": [
+  {
+   "z": 11.76,
+   "gap": 0.39,
+   "after_print_error": 0.09,
+   "pair": [
+    "Housing",
+    "Gear1_12T"
+   ]
+  },
+  {
+   "z": 10.16,
+   "gap": 0.391,
+   "after_print_error": 0.091,
+   "pair": [
+    "Housing",
+    "Gear3_14T"
+   ]
+  },
+  {
+   "z": 11.92,
+   "gap": 0.392,
+   "after_print_error": 0.092,
+   "pair": [
+    "Housing",
+    "Gear1_12T"
+   ]
+  },
+  {
+   "z": 9.36,
+   "gap": 0.393,
+   "after_print_error": 0.093,
+   "pair": [
+    "Housing",
+    "Gear1_12T"
+   ]
+  },
+  {
+   "z": 9.52,
+   "gap": 0.393,
+   "after_print_error": 0.093,
+   "pair": [
+    "Housing",
+    "Gear1_12T"
+   ]
+  },
+  {
+   "z": 10.0,
+   "gap": 0.393,
+   "after_print_error": 0.093,
+   "pair": [
+    "Housing",
+    "Gear3_14T"
+   ]
+  }
+ ],
+ "min_vertical_air_layers": 3,
+ "min_vertical_where": [
+  "Housing",
+  "Gear1_12T",
+  2.96,
+  3.6
+ ],
+ "fused_layers": [],
+ "pass": true
+}

@@ -124,26 +124,26 @@ class Bed:
 
 # --- mechanical feasibility --------------------------------------------------
 AXLE_R = 1.25         # axle shaft radius (2.5 mm shaft)
-CSK_R = 2.95          # countersink radius at the bed: 45 deg cone head r=2.5 + 0.45 clearance
+CSK_R = 3.35          # countersink radius at the bed: cone head r=2.5 + 0.6 normal (0.85 horizontal) clearance
 HOLE_WALL = 0.85      # needle hole radius (0.35) + 0.5 mm wall
 BODY_INSET = 1.4      # planet body below the teeth = Rp - 1.4 (clears basket lip)
 PIN_SPACING = 2.4     # min distance between two needles on one planet
 PLANET_GAP = 1.0      # min gap between tip circles of neighbouring planets
 
 
-POST_R = 1.6          # carrier post radius (holds one needle)
+POST_R = 1.5          # carrier post radius (holds one needle)
 # Funnel-style spigot that drops into the basket (51 mm basket -> 50.6 mm spigot OD, 0.9 wall):
 # everything that turns must stay inside it below the teeth.
-SPIGOT_IN = 24.4
-BODY_MAX_R = SPIGOT_IN - 0.4  # farthest any moving body may reach for z < 3 mm (spigot zone);
+SPIGOT_IN = 24.5
+BODY_MAX_R = SPIGOT_IN - 0.5  # farthest any moving body may reach for z < 3 mm (spigot zone);
                               # above it bodies flare back out at 45 deg (see build_cad.py)
-NEEDLE_MAX_R = SPIGOT_IN - 0.5  # the needle itself (0.4 mm) must clear the spigot wall
+NEEDLE_MAX_R = SPIGOT_IN - 0.6  # the needle itself (0.4 mm) must clear the spigot wall by 0.4
 PIN_RMAX = 23.7       # needles must stay this far inside the basket wall
 
 
 def d_limits(p: Planet):
     if p.parent == -2:
-        return 4.0, 25.0 - POST_R - 0.4   # clear the ring tooth tips; post bottoms necked inside the spigot
+        return 4.0, 25.0 - POST_R - 0.5   # clear the ring tooth tips (25.1) by >= 0.6; necked inside the spigot
     return CSK_R + HOLE_WALL, p.rp - BODY_INSET - HOLE_WALL
 
 

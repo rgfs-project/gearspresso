@@ -17,7 +17,8 @@ In the same relative stir-width metric it stirs \textbf{95.4\,\%} of the bed in 
 (commercial benchmark: 90.3\,\%) and \textbf{99.3\,\%} in two (98.9\,\%), reaching
 99.9\,\% in 2.9 turns, with an even stirring density
 (coefficient of variation 0.11). The CAD was built and verified in SolidCraft over MCP:
-zero interferences and at least 0.2\,mm between every pair of parts.
+zero interferences. The clearances are tuned for budget printers (Ender~3~V3~SE class) and checked
+layer by layer against a printer-error model.
 \end{abstract}
 
 \section{Kinematics}
@@ -92,8 +93,9 @@ posts & -- & carrier & $+1$ & 4 \\
 \section{Print-in-place mechanism}
 Everything is one print in the orientation of use, with no supports.
 \begin{itemize}
-\item \textbf{Herringbone teeth} (25$^\circ$ pressure angle, 30$^\circ$ helix, 0.15\,mm flank thinning, so
-about 0.27\,mm normal clearance) lock the gears to the ring and to each other in both axial directions.
+\item \textbf{Herringbone teeth} (25$^\circ$ pressure angle, 30$^\circ$ helix, stub addendum 0.9\,m,
+0.22\,mm flank thinning, so 0.40\,mm clearance in every layer) lock the gears to the ring and to each other
+in both axial directions.
 \item \textbf{Cone-headed axles} start on the bed inside each gear's countersunk bore, so the carrier cannot
 lift off. The web above the gears rests on them if pushed down.
 \item \textbf{Housing}: a 3\,mm spigot (50.6\,mm OD) drops into the 51\,mm basket like a dosing funnel. A
@@ -102,8 +104,18 @@ lift off. The web above the gears rests on them if pushed down.
 cantilever), with a 45$^\circ$ finger knob and a concave dimple.
 \end{itemize}
 SolidCraft (v0.51.1, driven over MCP) built the involute profiles as spline/arc sketches, swept them
-with twist and mirrored them into herringbones. It reports \textbf{0 interferences} and no two bodies
-closer than \textbf{0.2\,mm} on exact faces.
+with twist and mirrored them into herringbones. It reports \textbf{0 interferences}, and no two bodies
+closer than 0.35\,mm on exact faces (the slanted herringbone flanks; 0.39\,mm within each layer).
+
+\section{Tolerances for budget printers}
+The clearances target a Creality Ender~3~V3~SE class printer: 0.40\,mm in every mesh with 0.5\,mm
+tip--root clearance, 0.6\,mm on the axles, 0.5\,mm between bodies and housing, 1.0\,mm under the
+bridged web, and 45$^\circ$ first-layer relief chamfers. \texttt{tools/tolerance\_check.py} slices every
+part at every layer, grows each wall by 0.15\,mm per side, plus 0.25\,mm of elephant's foot on the first
+layer, and requires air to remain between different parts. At 0.20 and 0.16\,mm layers, with or without
+elephant-foot compensation, no layer fuses: at least 0.09\,mm of air remains, and parts stay at least three
+empty layers apart vertically. With both gears grown 0.15\,mm per side, 0.1\,mm of air remains between the
+teeth throughout the mesh.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.32\linewidth]{iso_top.png}\hfill
@@ -114,8 +126,9 @@ closer than \textbf{0.2\,mm} on exact faces.
 
 \section{Limitations}
 The results are simulated, not yet printed and measured. The stir-width model is geometric. The benchmark is a
-58\,mm tool and its figures come from its own images. The 0.27\,mm gear clearance is a typical
-print-in-place value and may need tuning per printer, which is one parameter in \texttt{tools/build\_cad.py}.
+58\,mm tool and its figures come from its own images. The printer-error model is generic.
+A printer that runs fatter than $\pm$0.15\,mm needs a flow calibration or a larger \texttt{backlash} in
+\texttt{tools/build\_cad.py}.
 Needles (0.3--0.4\,mm) are pushed in after printing.
 
 \section*{Reproduce}

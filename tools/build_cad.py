@@ -23,7 +23,11 @@ from wdtsim import Planet, resolve, NR, M
 
 # ---------------- design parameters (mm) ----------------
 P = dict(
-    backlash=0.15,        # flank thinning per side -> ~0.27 mm normal gap in mesh
+    # ---- clearances: budget-printer profile (Creality Ender 3 V3 SE class: 0.4 nozzle,
+    #      +-0.15 mm XY, undersize holes, first-layer squish, some bridge sag) ----
+    backlash=0.22,        # flank thinning per side -> 0.40 mm normal gap in every mesh
+    addendum=0.9,         # stub teeth: keeps tips as wide as before despite the thinning
+    dedendum=1.4,         # 0.5 mm tip-to-root clearance
     helix=30.0,           # herringbone helix angle, deg
     z_teeth=7.5,          # gears: plain body below, teeth above (ring sits above the 45 deg shoulder)
     face=7.0,             # tooth face width
@@ -34,15 +38,18 @@ P = dict(
     seat_mouth=32.0,      # (unused since the locating lip replaced the 45 deg seat)
     basket_id=51.0,       # basket inner diameter at the top (51 mm baskets)
     spigot_clear=0.2,     # radial clearance of the spigot in the basket -> 50.6 mm spigot
-    spigot_in=24.4,       # spigot inner radius (0.9 mm wall); moving parts stay inside 24.0
+    spigot_in=24.5,       # spigot inner radius (0.8 mm wall = 2 perimeters); moving parts stay inside 24.0
+    body_gap=0.5,         # gap between moving bodies and the spigot / housing flare
     spigot_h=3.0,         # spigot depth into the basket
     housing_top=19.0,
     flute_n=40, flute_r=1.0,
-    axle_r=1.25, axle_head=2.5, axle_clear=0.45,
-    web_gap=0.8, web_t=3.0, bar_w=4.6,
-    needle_hole_d=0.7,
-    post_r=1.6,
+    axle_r=1.25, axle_head=2.5, axle_clear=0.6,   # 0.6 at the bed (elephant foot), 0.42 normal on the cone
+    web_gap=1.0, web_t=3.0, bar_w=4.6,          # 1 mm under the bridges for sag
+    needle_hole_d=0.8,    # prints ~0.5-0.6 on budget printers: press fit for 0.4 mm needles
+    post_r=1.5,
     knob_r=7.0, knob_h=2.5, knob_dimple=1.6,
+    # first-layer relief (45 deg, prints unsupported): widens bed-level gaps against elephant's foot
+    relief_gear=0.5, relief_housing=0.35, relief_axle=0.5, relief_post=0.3,
 )
 
 
@@ -206,20 +213,22 @@ async def build(design, out_dir):
                 cx, cy = c.real, c.imag
                 name = f"Gear{i+1}_{g.np_}T"
                 gear_names.append(name)
-                ents = tooth_entities(g.np_, M, P["backlash"], 1.0, 1.3, phases[i])
+                ents = tooth_entities(g.np_, M, P["backlash"], P["addendum"], P["dedendum"], phases[i])
                 ents = [_shift(e, cx, cy) for e in ents]
                 sign = 1 if g.parent < 0 else -_sign_of(gears, g.parent)
                 g.hand = sign
                 await B.herringbone(name, entities_dxf([ents]), cx, cy, g.rp, sign)
                 rb = g.rp - P["body_inset"]
-                rsp = min(rb, P["spigot_in"] - 0.4 - abs(c))   # inside the spigot for z < spigot_h
+                rsp = min(rb, P["spigot_in"] - P["body_gap"] - abs(c))   # inside the spigot for z < spigot_h
                 # core below the teeth + 45 deg envelope, as one revolve intersected with the teeth
                 sh = P["spigot_h"]
-                env = [(0, -1), (rsp, -1), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt),
+                csk_bed = P["axle_head"] + P["axle_clear"] * math.sqrt(2)
+                cg = max(0.0, min(P["relief_gear"], rsp - csk_bed - 0.4))
+                env = [(0, -1), (rsp - cg, -1), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt),
                        (g.rp + 1.6, zt + 1.6 + P["body_inset"]), (g.rp + 1.6, ztop + 1), (0, ztop + 1)]
                 await B.revolve_profile(cx, cy, env, body_name=f"env{i}")
                 await B.ex("solid.combine", target=name, tools=[f"env{i}"], operation="intersect")
-                core = [(0, 0), (rsp, 0), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt + 1.0), (0, zt + 1.0)]
+                core = [(0, 0), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt + 1.0), (0, zt + 1.0)]
                 await B.revolve_profile(cx, cy, core, body_name=f"core{i}")
                 await B.ex("solid.combine", target=name, tools=[f"core{i}"], operation="join")
                 # bore: 45 deg countersink for the axle head, then clearance bore
@@ -230,7 +239,7 @@ async def build(design, out_dir):
                 await B.revolve_profile(cx, cy, bore, operation="cut", targets=[name])
                 B.log.append({"gear": name, "elapsed": round(time.time() - t0, 1)})
             # ---------- housing + ring ----------
-            ring_ents = tooth_entities(NR, M, -P["backlash"], 1.3, 1.0, 0.0)
+            ring_ents = tooth_entities(NR, M, -P["backlash"], P["dedendum"], P["addendum"], 0.0)
             await B.herringbone("Ring", entities_dxf([ring_ents], [P["ring_band_r"]]), 0, 0, M * NR / 2, 1)
             rb_ = P["ring_bore"]
             env = [(rb_, zt - 1), (P["ring_band_r"] + 1, zt - 1), (P["ring_band_r"] + 1, ztop + 1),
@@ -241,8 +250,9 @@ async def build(design, out_dir):
             # funnel-style spigot that drops into the basket, 45 deg shoulder resting on the rim
             si, so, sh = P["spigot_in"], P["basket_id"] / 2 - P["spigot_clear"], P["spigot_h"]
             zs = sh + (hr_ - so)                       # where the 45 deg shoulder meets the outer wall
-            house = [(si, 0), (so, 0), (so, sh), (hr_, zs), (hr_, ht), (P["ring_band_r"] - 0.6, ht),
-                     (P["ring_band_r"] - 0.6, zt), (rb_, zt), (rb_, sh + (rb_ - si)), (si, sh)]
+            ch = P["relief_housing"]
+            house = [(si + ch, 0), (so, 0), (so, sh), (hr_, zs), (hr_, ht), (P["ring_band_r"] - 0.6, ht),
+                     (P["ring_band_r"] - 0.6, zt), (rb_, zt), (rb_, sh + (rb_ - si)), (si, sh), (si, ch)]
             await B.revolve_profile(0, 0, house, body_name="Housing")
             await B.ex("solid.combine", target="Housing", tools=["Ring"], operation="join")
             # fluted grip
@@ -259,14 +269,16 @@ async def build(design, out_dir):
             for i, (g, (c, _)) in enumerate(zip(gears, res)):
                 if g.parent == -2:
                     d, b = g.pins[0]; q = d * np.exp(1j * b)
-                    pn = min(P["post_r"], P["spigot_in"] - 0.4 - d)      # necked inside the spigot zone
+                    pn = min(P["post_r"], P["spigot_in"] - P["body_gap"] - d)      # necked inside the spigot zone
                     sh = P["spigot_h"]
-                    prof = [(0, 0), (pn, 0), (pn, sh), (P["post_r"], sh + P["post_r"] - pn),
+                    cp = P["relief_post"]
+                    prof = [(0, 0), (pn - cp, 0), (pn, cp), (pn, sh), (P["post_r"], sh + P["post_r"] - pn),
                             (P["post_r"], zw0 + 0.6), (0, zw0 + 0.6)]
                     await B.revolve_profile(q.real, q.imag, prof, body_name=f"post{i}")
                     axle_names.append(f"post{i}"); centres.append((q.real, q.imag))
                     continue
-                prof = [(0, 0), (ha, 0), (hr, ha - hr), (hr, zw0 + 0.6), (0, zw0 + 0.6)]
+                ca = P["relief_axle"]
+                prof = [(0, 0), (ha - ca, 0), (ha - ca / 2, ca / 2), (hr, ha - hr), (hr, zw0 + 0.6), (0, zw0 + 0.6)]
                 await B.revolve_profile(c.real, c.imag, prof, body_name=f"axle{i}")
                 axle_names.append(f"axle{i}"); centres.append((c.real, c.imag))
             web = web_outline(centres, web_edges(gears, [complex(x, y) for x, y in centres]))
@@ -308,6 +320,9 @@ async def build(design, out_dir):
                 if fmt == "3mf": kw["quality"] = "fine"
                 if fmt == "stl": kw["quality"] = "fine"
                 out[fmt] = await B.ex(cmd, **kw)
+            os.makedirs(os.path.join(out_dir, "bodies"), exist_ok=True)
+            for b in [n for n in gear_names] + ["Housing", "Carrier"]:
+                await B.ex("file.export_stl", path=os.path.join(out_dir, "bodies", f"{b}.stl"), bodies=[b], chord=0.01)
             await B.ex("file.save_as", path=os.path.join(out_dir, "spirographic_wdt_51mm.sc"))
             return B.log, bodies, interf, out
 
