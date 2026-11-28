@@ -1,0 +1,118 @@
+{
+ "PLA": {
+  "material": "PLA",
+  "knob_tug": {
+   "axle_capacity_N_each": 98.2,
+   "knob_joint_capacity_N": 392.7,
+   "ring_gear_chevrons_capacity_N": 234.8,
+   "first_to_fail": "axle shaft in tension (2.5 mm pin, across layers)",
+   "pull_to_break_N": 196,
+   "pull_to_break_kgf": 20.0,
+   "SF_firm_finger_pull_50N": 3.9
+  },
+  "drop": {
+   "moving_mass_g": 12.7,
+   "total_mass_g": 30.0,
+   "cases": {
+    "hardwood_0.5m": {
+     "peak_g": 502,
+     "inertial_load_moving_parts_N": 63,
+     "SF_ring_chevrons": 3.75
+    },
+    "hardwood_1.0m": {
+     "peak_g": 709,
+     "inertial_load_moving_parts_N": 89,
+     "SF_ring_chevrons": 2.65
+    },
+    "stone/tile_0.5m": {
+     "peak_g": 1254,
+     "inertial_load_moving_parts_N": 157,
+     "SF_ring_chevrons": 1.5
+    },
+    "stone/tile_1.0m": {
+     "peak_g": 1773,
+     "inertial_load_moving_parts_N": 222,
+     "SF_ring_chevrons": 1.06
+    }
+   },
+   "needle_buckling_N": 2.34
+  },
+  "use_1000_turns": {
+   "tooth_load_N": 0.81,
+   "tooth_bending_MPa": 0.31,
+   "fatigue_limit_MPa": 12.0,
+   "SF_fatigue": 39.3,
+   "load_cycles_per_tooth": 4333,
+   "axle_sliding_distance_m": 34.0,
+   "axle_bore_wear_um": 0.024
+  },
+  "jam_forced": {
+   "tooth_bending_MPa": 1.2,
+   "SF": 41.3
+  },
+  "needle_side_knock": {
+   "needle_yields_at_N": 0.35,
+   "post_neck_diameter_mm": 2.0,
+   "post_neck_stress_MPa": 8.8,
+   "SF_post_neck": 2.3
+  }
+ },
+ "PETG": {
+  "material": "PETG",
+  "knob_tug": {
+   "axle_capacity_N_each": 137.4,
+   "knob_joint_capacity_N": 549.8,
+   "ring_gear_chevrons_capacity_N": 211.3,
+   "first_to_fail": "herringbone teeth of the 3 ring gears",
+   "pull_to_break_N": 211,
+   "pull_to_break_kgf": 21.5,
+   "SF_firm_finger_pull_50N": 4.2
+  },
+  "drop": {
+   "moving_mass_g": 13.0,
+   "total_mass_g": 30.7,
+   "cases": {
+    "hardwood_0.5m": {
+     "peak_g": 502,
+     "inertial_load_moving_parts_N": 64,
+     "SF_ring_chevrons": 3.29
+    },
+    "hardwood_1.0m": {
+     "peak_g": 709,
+     "inertial_load_moving_parts_N": 91,
+     "SF_ring_chevrons": 2.33
+    },
+    "stone/tile_0.5m": {
+     "peak_g": 1254,
+     "inertial_load_moving_parts_N": 160,
+     "SF_ring_chevrons": 1.32
+    },
+    "stone/tile_1.0m": {
+     "peak_g": 1773,
+     "inertial_load_moving_parts_N": 227,
+     "SF_ring_chevrons": 0.93
+    }
+   },
+   "needle_buckling_N": 2.34
+  },
+  "use_1000_turns": {
+   "tooth_load_N": 0.81,
+   "tooth_bending_MPa": 0.31,
+   "fatigue_limit_MPa": 12.0,
+   "SF_fatigue": 39.3,
+   "load_cycles_per_tooth": 4333,
+   "axle_sliding_distance_m": 34.0,
+   "axle_bore_wear_um": 0.024
+  },
+  "jam_forced": {
+   "tooth_bending_MPa": 1.2,
+   "SF": 37.1
+  },
+  "needle_side_knock": {
+   "needle_yields_at_N": 0.35,
+   "post_neck_diameter_mm": 2.0,
+   "post_neck_stress_MPa": 8.8,
+   "SF_post_neck": 3.2
+  }
+ }
+}
