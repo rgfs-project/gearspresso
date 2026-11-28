@@ -94,7 +94,7 @@ V["NEEDLEDRAG"] = f"{pla['needles_in_coffee']['drag_before_permanent_bend_N']}"
 V["NEEDLEDRAG02"] = f"{pla['needles_in_coffee']['drag_before_permanent_bend_N'] / 8:.2f}"
 V["LEVERSUM"] = f"{pla['operating_torque']['sum_of_needle_levers_mm']:.0f}"
 V["REPEAT"], V["PATH"] = str(kin["pattern_repeat_turns"]), f"{kin['total_needle_path_mm_per_turn'] / 1000:.2f}"
-V["NEEDLEMIN"] = f"{kin['needle_min_distance_mm']['value']:.1f}"
+V["NEEDLEMIN"] = f"{kin['needle_min_distance_mm']['value']:.2f}"
 V["PASSES"], V["LASTSPOT"] = f"{kin['passes_after_3_turns']['median']}", f"{kin['dead_zones']['last_spot_stirred_at_turn']:.1f}"
 dof = aud["degrees_of_freedom"]
 V["DOF"] = str(dof["planar_gruebler_mobility"])
@@ -193,6 +193,25 @@ V["OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}"
 V["OPEN_MM2"], V["FLOOR_MM2"], V["FLOOR_G"] = str(uo["slices"][0]["open_mm2"]), str(uo["dust_floor_estimate"]["open_mm2"]), f"{uo['dust_floor_estimate']['mass_g_1mm_PLA']:.1f}"
 V["EVEN_TEXT"] = open(os.path.join(ROOT, "results", "evenness_study.tex")).read().strip()
 V["COV3"], V["COV_MAX"] = pc(rel["coverage"]["3"]), pc(rel["coverage"]["4"])
+
+# ---- reach, tug factors, kinematics vs original ----
+def _reach(path):
+    g = load(os.path.join(ROOT, path)); res = resolve(g); out = {}
+    for x, (c, _) in zip(g, res):
+        if x.parent == -2:
+            out.setdefault("posts", []).extend([x.pins[0][0]] * 2); continue
+        if x.pins:
+            out[x.np_] = [min(abs(abs(c) - d) for d, _ in x.pins), max(abs(c) + d for d, _ in x.pins)]
+    return {k: f"{min(v):.2f}--{max(v):.2f}" for k, v in out.items()}
+_ro, _r4 = _reach("results/gearspresso_final.json"), _reach("results/rev4_layout.json")
+V["O_REACH3"], V["O_REACH4"] = _ro[14], _ro[20]
+V["R4_REACH3"], V["R4_REACH4"], V["R4_REACHP"] = _r4[14], _r4[20], _r4["posts"]
+_ff = fea["cases"]["0.2 mm root radius (what a 0.4 mm nozzle leaves)"]["peak_MPa_per_N_per_mm"] / fea["cases"]["0.3 mm designed root fillet"]["peak_MPa_per_N_per_mm"]
+_fh = math.tan(math.radians(r4p.get("helix", 30))) / math.tan(math.radians(30)); _fw = r4p.get("face", 7.0) / 7.0
+V["TUG_FACE"], V["TUG_FILLET"], V["TUG_HELIX"], V["TUG_TOTAL"] = f"{_fw:.2f}", f"{_ff:.2f}", f"{_fh:.2f}", f"{_fw * _ff * _fh:.2f}"
+ko = RES("kinematics_original.json")
+V["O_LASTSPOT"], V["O_NEEDLEMIN"] = f"{ko['dead_zones']['last_spot_stirred_at_turn']:.1f}", f"{ko['needle_min_distance_mm']['value']:.2f}"
+V["O_PASSES"], V["O_PATH"] = f"{ko['passes_after_3_turns']['median']}", f"{ko['total_needle_path_mm_per_turn'] / 1000:.2f}"
 
 TEX = open(os.path.join(os.path.dirname(__file__), "report_template.tex")).read()
 tex = TEX

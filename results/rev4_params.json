@@ -1,1 +1,1 @@
-{"root_fillet":0.3,"face":10.0,"collar_h":0.5,"post_offset_neck":true,"knob_at_r":20.0,"knob_r":5.5,"housing_top":21.0,"helix":40.0,"dust_floor":true}
+{"root_fillet": 0.3, "face": 10.0, "collar_h": 0.5, "post_offset_neck": true, "knob_at_r": 20.0, "knob_r": 5.5, "housing_top": 21.0, "helix": 40.0, "dust_floor": true, "relief_post": 0.4}

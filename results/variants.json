@@ -11,13 +11,15 @@
    "housing_top": 21.0,
    "helix": 40.0,
    "dust_floor": true,
+   "relief_post": 0.4,
    "backlash": 0.15,
    "addendum": 1.0,
    "dedendum": 1.3,
    "axle_clear": 0.45,
    "body_gap": 0.4,
    "web_gap": 1.0,
-   "floor_gap": 0.6
+   "floor_gap": 0.6,
+   "spigot_gap": 0.4
   },
   "backlash": 0.15,
   "axle_clear": 0.45,
@@ -43,8 +45,8 @@
   "printable_tip_lost_mm_12T": 0.217,
   "contact_ratio_12T_ring_printed": 1.46,
   "slicer": {
-   "estimated_time": "1h 57m 41s",
-   "filament_g": "27.52",
+   "estimated_time": "1h 57m 23s",
+   "filament_g": "27.53",
    "filament_m": 9.23,
    "layers": 135,
    "warnings": [
@@ -63,7 +65,8 @@
    "knob_r": 5.5,
    "housing_top": 21.0,
    "helix": 40.0,
-   "dust_floor": true
+   "dust_floor": true,
+   "relief_post": 0.4
   },
   "backlash": 0.22,
   "axle_clear": 0.6,
@@ -89,9 +92,9 @@
   "printable_tip_lost_mm_12T": 0.23,
   "contact_ratio_12T_ring_printed": 1.29,
   "slicer": {
-   "estimated_time": "1h 56m 9s",
-   "filament_g": "27.02",
-   "filament_m": 9.06,
+   "estimated_time": "1h 56m 35s",
+   "filament_g": "27.09",
+   "filament_m": 9.08,
    "layers": 135,
    "warnings": [
     "print warning: Detected print stability issues:"
@@ -110,6 +113,7 @@
    "housing_top": 21.0,
    "helix": 40.0,
    "dust_floor": true,
+   "relief_post": 0.45,
    "backlash": 0.27,
    "addendum": 0.85,
    "dedendum": 1.45,
@@ -118,10 +122,10 @@
    "body_gap": 0.6,
    "web_gap": 1.2,
    "relief_gear": 0.7,
-   "relief_housing": 0.45,
-   "relief_post": 0.45,
+   "relief_housing": 0.5,
    "relief_axle": 0.7,
-   "floor_gap": 0.95
+   "floor_gap": 0.95,
+   "spigot_gap": 0.5
   },
   "backlash": 0.27,
   "axle_clear": 0.75,
@@ -130,26 +134,26 @@
    "pass": true,
    "min_air_mm": 0.081,
    "min_gap_mm": 0.481,
-   "vertical_air_layers": 3
+   "vertical_air_layers": 2
   },
   "layer_check_own_printer_no_ef_comp": {
    "pass": false,
-   "min_air_mm": -0.052,
+   "min_air_mm": -0.102,
    "min_gap_mm": 0.481,
-   "vertical_air_layers": 3
+   "vertical_air_layers": 2
   },
   "layer_check_budget_printer": {
    "pass": true,
-   "min_air_mm": 0.148,
+   "min_air_mm": 0.098,
    "min_gap_mm": 0.481,
-   "vertical_air_layers": 3
+   "vertical_air_layers": 2
   },
   "printable_tip_lost_mm_12T": 0.263,
   "contact_ratio_12T_ring_printed": 1.19,
   "slicer": {
-   "estimated_time": "1h 53m 11s",
-   "filament_g": "26.57",
-   "filament_m": 8.91,
+   "estimated_time": "1h 53m 23s",
+   "filament_g": "26.64",
+   "filament_m": 8.93,
    "layers": 136,
    "warnings": [
     "print warning: Detected print stability issues:"

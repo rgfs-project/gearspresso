@@ -19,14 +19,14 @@
     "hardwood_0.5m": {
      "peak_g": 502,
      "inertial_load_moving_parts_N": 78,
-     "SF_ring_chevrons": 2.38,
+     "SF_ring_chevrons": 2.37,
      "SF_child_gear_mesh": 2.35,
      "SF_min": 2.35,
      "first_to_fail": "child gear's mesh with gear 2"
     },
     "hardwood_1.0m": {
      "peak_g": 709,
-     "inertial_load_moving_parts_N": 110,
+     "inertial_load_moving_parts_N": 111,
      "SF_ring_chevrons": 1.68,
      "SF_child_gear_mesh": 1.66,
      "SF_min": 1.66,
@@ -34,7 +34,7 @@
     },
     "stone/tile_0.5m": {
      "peak_g": 1254,
-     "inertial_load_moving_parts_N": 195,
+     "inertial_load_moving_parts_N": 196,
      "SF_ring_chevrons": 0.95,
      "SF_child_gear_mesh": 0.94,
      "SF_min": 0.94,
@@ -42,7 +42,7 @@
     },
     "stone/tile_1.0m": {
      "peak_g": 1773,
-     "inertial_load_moving_parts_N": 276,
+     "inertial_load_moving_parts_N": 277,
      "SF_ring_chevrons": 0.67,
      "SF_child_gear_mesh": 0.66,
      "SF_min": 0.66,
@@ -145,15 +145,15 @@
    "SF_firm_finger_pull_50N": 3.3
   },
   "drop": {
-   "moving_mass_g": 16.2,
+   "moving_mass_g": 16.3,
    "child_gear_mass_g": 5.5,
-   "total_mass_g": 39.8,
+   "total_mass_g": 39.9,
    "mass_note": "solid-model masses (100 % fill); a 15 % infill print weighs less, so these loads are conservative",
    "cases": {
     "hardwood_0.5m": {
      "peak_g": 502,
      "inertial_load_moving_parts_N": 80,
-     "SF_ring_chevrons": 2.09,
+     "SF_ring_chevrons": 2.08,
      "SF_child_gear_mesh": 2.06,
      "SF_min": 2.06,
      "first_to_fail": "child gear's mesh with gear 2"
@@ -161,7 +161,7 @@
     "hardwood_1.0m": {
      "peak_g": 709,
      "inertial_load_moving_parts_N": 113,
-     "SF_ring_chevrons": 1.48,
+     "SF_ring_chevrons": 1.47,
      "SF_child_gear_mesh": 1.46,
      "SF_min": 1.46,
      "first_to_fail": "child gear's mesh with gear 2"
@@ -169,14 +169,14 @@
     "stone/tile_0.5m": {
      "peak_g": 1254,
      "inertial_load_moving_parts_N": 200,
-     "SF_ring_chevrons": 0.84,
+     "SF_ring_chevrons": 0.83,
      "SF_child_gear_mesh": 0.82,
      "SF_min": 0.82,
      "first_to_fail": "child gear's mesh with gear 2"
     },
     "stone/tile_1.0m": {
      "peak_g": 1773,
-     "inertial_load_moving_parts_N": 282,
+     "inertial_load_moving_parts_N": 283,
      "SF_ring_chevrons": 0.59,
      "SF_child_gear_mesh": 0.58,
      "SF_min": 0.58,

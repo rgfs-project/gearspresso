@@ -27,38 +27,38 @@
   },
   {
    "xy_growth_per_side_mm": 0.18,
-   "fused_layers": 44,
+   "fused_layers": 67,
    "min_air_mm": 0.031,
    "first_fused": [
-    "Gear2_12T",
-    "Gear4_20T"
+    "Carrier",
+    "Housing"
    ]
   },
   {
    "xy_growth_per_side_mm": 0.19,
-   "fused_layers": 44,
+   "fused_layers": 67,
    "min_air_mm": 0.011,
    "first_fused": [
-    "Gear2_12T",
-    "Gear4_20T"
+    "Carrier",
+    "Housing"
    ]
   },
   {
    "xy_growth_per_side_mm": 0.2,
-   "fused_layers": 44,
+   "fused_layers": 67,
    "min_air_mm": -0.009,
    "first_fused": [
-    "Gear2_12T",
-    "Gear4_20T"
+    "Carrier",
+    "Housing"
    ]
   },
   {
    "xy_growth_per_side_mm": 0.21,
-   "fused_layers": 44,
+   "fused_layers": 67,
    "min_air_mm": -0.029,
    "first_fused": [
-    "Gear2_12T",
-    "Gear4_20T"
+    "Carrier",
+    "Housing"
    ]
   }
  ],

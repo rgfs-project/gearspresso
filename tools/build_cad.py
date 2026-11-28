@@ -39,7 +39,8 @@ P = dict(
     basket_id=51.0,       # basket inner diameter at the top (51 mm baskets)
     spigot_clear=0.2,     # radial clearance of the spigot in the basket -> 50.6 mm spigot
     spigot_in=24.5,       # spigot inner radius (0.8 mm wall = 2 perimeters); moving parts stay inside 24.0
-    body_gap=0.5,         # gap between moving bodies and the spigot / housing flare
+    body_gap=0.5,         # gap between moving bodies and the housing flare
+    spigot_gap=0.4,       # gap between moving bodies and the spigot bore (z < neck_h): lets rim needles reach the bed edge
     spigot_h=3.0,         # spigot depth into the basket
     dust_floor=False,     # carrier-mounted plate at bed level that closes the open underside
     floor_t=0.8,          # its thickness (4 layers at 0.2 mm)
@@ -205,7 +206,7 @@ def dust_floor_outline(gears, res):
         if g.parent == -2:
             d, b = g.pins[0]; posts.append(Point(d * math.cos(b), d * math.sin(b)))
             continue
-        rsp = min(g.rp - P["body_inset"], P["spigot_in"] - P["body_gap"] - abs(c))
+        rsp = min(g.rp - P["body_inset"], P["spigot_in"] - P["spigot_gap"] - abs(c))
         outline = outline.difference(Point(c.real, c.imag).buffer(rsp + g_, 128))
     outline = outline.buffer(-0.4, 32).buffer(0.4, 32)
     parts = [q for q in getattr(outline, "geoms", [outline]) if any(q.distance(pt) < 0.01 for pt in posts)]
@@ -254,7 +255,7 @@ async def build(design, out_dir):
                 g.hand = sign
                 await B.herringbone(name, entities_dxf([ents]), cx, cy, g.rp, sign)
                 rb = g.rp - P["body_inset"]
-                rsp = min(rb, P["spigot_in"] - P["body_gap"] - abs(c))   # inside the spigot for z < spigot_h
+                rsp = min(rb, P["spigot_in"] - P["spigot_gap"] - abs(c))   # inside the spigot for z < spigot_h
                 # core below the teeth + 45 deg envelope, as one revolve intersected with the teeth
                 sh = max(P["spigot_h"], P["neck_h"])
                 csk_bed = P["axle_head"] + P["axle_clear"] * math.sqrt(2)
@@ -343,15 +344,15 @@ async def build(design, out_dir):
             for i, (g, (c, _)) in enumerate(zip(gears, res)):
                 if g.parent == -2:
                     dn, b = g.pins[0]
-                    d = min(dn, POST_BODY_MAX_R); q = d * np.exp(1j * b)   # post body; its needle may sit up to 0.2 mm further out
-                    pn = min(P["post_r"], P["spigot_in"] - P["body_gap"] - d)      # necked inside the spigot zone
+                    d = min(dn, POST_BODY_MAX_R); q = d * np.exp(1j * b)   # post body; its needle may sit up to 0.3 mm further out
+                    pn = min(P["post_r"], P["spigot_in"] - P["spigot_gap"] - d)      # necked inside the spigot zone
                     sh = max(P["spigot_h"], P["neck_h"])
                     cp = P["relief_post"]
                     prof = [(0, 0), (pn - cp, 0), (pn, cp), (pn, sh), (P["post_r"], sh + P["post_r"] - pn),
                             (P["post_r"], zw0 + 0.6), (0, zw0 + 0.6)]
                     await B.revolve_profile(q.real, q.imag, prof, body_name=f"post{i}")
                     if P["post_offset_neck"]:
-                        off = max(0.0, d + P["post_r"] - (P["spigot_in"] - P["body_gap"]))
+                        off = max(0.0, d + P["post_r"] - (P["spigot_in"] - P["spigot_gap"]))
                         qs = (d - off) * np.exp(1j * b)
                         stub = [(0, 0), (P["post_r"] - cp, 0), (P["post_r"], cp), (P["post_r"], sh + 1.0), (0, sh + 1.0)]
                         await B.revolve_profile(qs.real, qs.imag, stub, body_name=f"stub{i}")

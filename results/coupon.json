@@ -5,7 +5,7 @@
  "min_air_after_print_error_mm": 0.091,
  "min_vertical_air_layers": 2,
  "slicer": {
-  "estimated_time": "40m 35s",
+  "estimated_time": "40m 40s",
   "filament_g": "10.31",
   "filament_m": 3.46,
   "layers": 88,

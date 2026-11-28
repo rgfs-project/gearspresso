@@ -138,7 +138,7 @@ POST_BODY_MAX_R = 25.0 - POST_R - 0.5   # farthest post centre: clears the ring 
 # Funnel-style spigot that drops into the basket (51 mm basket -> 50.6 mm spigot OD, 0.9 wall):
 # everything that turns must stay inside it below the teeth.
 SPIGOT_IN = 24.5
-BODY_MAX_R = SPIGOT_IN - 0.5  # farthest any moving body may reach for z < 3 mm (spigot zone);
+BODY_MAX_R = SPIGOT_IN - 0.4  # (= spigot_gap in build_cad) farthest any moving body may reach for z < 3 mm (spigot zone);
                               # above it bodies flare back out at 45 deg (see build_cad.py)
 NEEDLE_MAX_R = SPIGOT_IN - 0.6  # the needle itself (0.4 mm) must clear the spigot wall by 0.4
 PIN_RMAX = 23.7       # needles must stay this far inside the basket wall
@@ -147,8 +147,8 @@ PIN_RMAX = 23.7       # needles must stay this far inside the basket wall
 def d_limits(p: Planet):
     if p.parent == -2:
         # the post body stays at <= POST_BODY_MAX_R (clears the ring tooth tips at 25.1 by >= 0.6); its needle
-        # may sit up to 0.2 mm further out inside it, keeping a 0.4 mm wall to the spigot-zone neck
-        return 4.0, min(POST_BODY_MAX_R + 0.2, BODY_MAX_R - HOLE_WALL_MIN)
+        # may sit up to 0.3 mm further out inside it, keeping a 0.4 mm wall to the spigot-zone neck
+        return 4.0, min(POST_BODY_MAX_R + 0.3, BODY_MAX_R - HOLE_WALL_MIN)
     hi = p.rp - BODY_INSET - HOLE_WALL
     if p.parent == -1:
         # inside the spigot zone a ring gear's body is trimmed to BODY_MAX_R - c; the needle hole needs

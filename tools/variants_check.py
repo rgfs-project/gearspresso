@@ -2,10 +2,10 @@
 import json, os, subprocess, sys
 HARD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "rev4_params.json")))
 V = {
- "tight": (dict(HARD, backlash=0.15, addendum=1.0, dedendum=1.3, axle_clear=0.45, body_gap=0.4, web_gap=1.0, floor_gap=0.6), "../cad/variants/tight", (0.10, 0.15), "well-tuned printer (+-0.10 mm XY, 0.15 mm raw elephant's foot)"),
+ "tight": (dict(HARD, backlash=0.15, addendum=1.0, dedendum=1.3, axle_clear=0.45, body_gap=0.4, web_gap=1.0, floor_gap=0.6, spigot_gap=0.4), "../cad/variants/tight", (0.10, 0.15), "well-tuned printer (+-0.10 mm XY, 0.15 mm raw elephant's foot)"),
  "standard": (HARD, "../cad", (0.15, 0.25), "budget printer, Ender 3 V3 SE class (+-0.15 mm XY, 0.25 mm raw elephant's foot)"),
  "loose": (dict(HARD, backlash=0.27, addendum=0.85, dedendum=1.45, body_inset=1.45, axle_clear=0.75, body_gap=0.6, web_gap=1.2,
-                relief_gear=0.7, relief_housing=0.45, relief_post=0.45, relief_axle=0.7, floor_gap=0.95), "../cad/variants/loose", (0.20, 0.30), "sloppy or over-extruding printer (+-0.20 mm XY, 0.30 mm raw elephant's foot)"),
+                relief_gear=0.7, relief_housing=0.5, relief_post=0.45, relief_axle=0.7, floor_gap=0.95, spigot_gap=0.5), "../cad/variants/loose", (0.20, 0.30), "sloppy or over-extruding printer (+-0.20 mm XY, 0.30 mm raw elephant's foot)"),
 }
 out = {}
 for name, (P, d, (xy, ef), target) in V.items():

@@ -5,7 +5,7 @@
   {
    "test": "Gear1_12T drops out the bottom",
    "captive": true,
-   "free_play_mm": 0.51,
+   "free_play_mm": 0.41,
    "held_by": [
     "Housing"
    ]
@@ -22,9 +22,8 @@
   {
    "test": "Gear2_12T drops out the bottom",
    "captive": true,
-   "free_play_mm": 0.51,
+   "free_play_mm": 0.41,
    "held_by": [
-    "Gear4_20T",
     "Housing"
    ]
   },
@@ -41,7 +40,7 @@
   {
    "test": "Gear3_14T drops out the bottom",
    "captive": true,
-   "free_play_mm": 0.51,
+   "free_play_mm": 0.41,
    "held_by": [
     "Housing"
    ]
@@ -58,7 +57,7 @@
   {
    "test": "Gear4_20T drops out the bottom",
    "captive": true,
-   "free_play_mm": 0.55,
+   "free_play_mm": 0.53,
    "held_by": [
     "Gear2_12T"
    ]
@@ -97,7 +96,7 @@
   {
    "test": "Carrier slides sideways (x)",
    "captive": true,
-   "free_play_mm": 0.53,
+   "free_play_mm": 0.43,
    "held_by": [
     "Housing"
    ]
@@ -116,7 +115,7 @@
   {
    "test": "Whole moving assembly drops out the bottom",
    "captive": true,
-   "free_play_mm": 0.51,
+   "free_play_mm": 0.41,
    "held_by": [
     "Housing"
    ]
