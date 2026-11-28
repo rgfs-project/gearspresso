@@ -103,28 +103,32 @@ normal to the flank at the tip:
 
 | Root | Peak principal stress (MPa per N/mm) | × Lewis | Converges? |
 |---|---|---|---|
-| Sharp (current CAD) | 16.3 → 19.9 → 26.9 → 33.4 as the mesh refines | 11.4 | **No: singular** |
+| Sharp (original CAD) | 16.3 → 19.9 → 26.9 → 33.4 as the mesh refines | 11.4 | **No: singular** |
 | 0.2 mm radius (what a 0.4 mm nozzle leaves) | 10.4 → 11.1 | 3.8 | about 5 % creep (faceting) |
 | 0.3 mm designed fillet | 8.6 → 9.5 | 3.3 | about 5 % creep (faceting) |
 
 The Lewis formula used earlier is 2.92 MPa per N/mm. **All strength results now use the FEA
-coefficient**: the as-printed 0.2 mm value for the current design, the 0.3 mm fillet value for B.
+coefficient**: the as-printed 0.2 mm value for the original, the 0.3 mm fillet value for B and revision 4.
 
-| Load case (PLA) | Original | B: Hardened |
-|---|---|---|
-| Knob tug, break force | 7.8 kgf (ring-gear teeth) | 13 kgf |
-| 1 m drop onto hardwood, safety factor | 0.86 | 1.44 |
-| 1 m drop onto stone, safety factor | 0.35 | 0.58 |
-| 1000 turns, tooth fatigue safety factor | 13 | 22 |
-| Post neck under a needle knock, safety factor | 2.3 | 7.9 |
-| Hertz contact at the pitch point | 5 MPa (limit about 60 MPa) | same |
-| Axle as a plain bearing, PV | 0.0018 MPa·m/s (limit about 0.05) | same |
+| Load case (PLA) | Original | B: Hardened | **Revision 4** |
+|---|---|---|---|
+| Knob tug, break force | 7.8 kgf (ring-gear teeth) | 13.0 kgf | **18.9 kgf** |
+| 1 m drop onto hardwood, safety factor (weaker load path) | 0.85 | 1.14 | **1.66** |
+| 1 m drop onto stone, safety factor (weaker load path) | 0.34 | 0.46 | **0.66** |
+| 1000 turns, tooth fatigue safety factor | 13 | 22 | **22** |
+| Post neck under a needle knock, safety factor | 2.3 | 7.9 | **7.9** |
+| Hertz contact at the pitch point | 5 MPa (limit about 60 MPa) | 4.2 MPa (wider teeth) | 4.2 MPa |
+| Axle as a plain bearing, PV | 0.0018 MPa·m/s (limit about 0.05) | same | 0.0018 MPa·m/s |
+
+Drop safety factors use the corrected two-path model (each design's own masses; the ring meshes and
+the child gear's mesh, whichever is weaker). Revision 3 of this study listed 0.86 / 0.35 (original)
+and 1.44 / 0.58 (B) from the old one-path model with the original's masses.
 
 * **Needles.** Drag in loose grounds is the unknown. A 0.4 mm needle stays elastic up to about
   0.57 N of drag. At 0.1 N the tip deflects 0.26 mm.
-* **Operating force.** By power balance, T = drag × Σ(needle speed / ω) = drag × 315 mm. At
-  0.1 N per needle the original knob, 5 mm off centre, needs **6 N** of finger force. B's knob
-  at 20 mm needs **1.6 N**.
+* **Operating force.** By power balance, T = drag × Σ(needle speed / ω): Σ = 315 mm for the
+  original, 302 mm for revision 4. At 0.1 N per needle the original knob, 5 mm off centre, needs
+  **6 N** of finger force; B's knob at 20 mm needs **1.6 N** and revision 4's **1.5 N**.
 * Drops use an impact-pulse model: 1 ms half-sine on hardwood, 0.4 ms on stone. Treat these as
   ranking estimates.
 
