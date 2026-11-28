@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Gearspresso: how to use</title>
+<style>
+  html, body { margin: 0; background: #ece7df; overflow: hidden; font-family: "Helvetica Neue", Arial, sans-serif; }
+  #wrap { position: relative; width: 800px; height: 600px; }
+  canvas#gl { display: block; }
+  #cap { position: absolute; left: 0; right: 0; top: 18px; text-align: center; color: #2a2118; }
+  #step { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #8a5a2b; font-weight: 700; }
+  #title { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  #sub { font-size: 15px; margin-top: 4px; color: #5b4c3e; }
+  #inset { position: absolute; right: 18px; bottom: 18px; width: 190px; text-align: center;
+           font-size: 12px; color: #5b4c3e; opacity: 0; }
+  #inset canvas { width: 190px; height: 190px; border-radius: 50%; border: 5px solid #c9c4bc;
+                  box-sizing: border-box; display: block; }
+  #brand { position: absolute; left: 18px; bottom: 14px; font-size: 13px; color: #8a7a68; font-weight: 700; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl" width="800" height="600"></canvas>
+  <div id="cap"><div id="step"></div><div id="title"></div><div id="sub"></div></div>
+  <div id="inset"><canvas id="bedview" width="380" height="380"></canvas><div id="insetlabel">the coffee bed, under the tool</div></div>
+  <div id="brand">GEARSPRESSO · 51 mm</div>
+</div>
+<script src="design.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js",
+               "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+
+const D = window.DESIGN;
+const W = 800, H = 600;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setClearColor(0xece7df);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, W / H, 1, 2000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a68, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(80, -120, 200); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffe2c0, 1.0); rim.position.set(-150, 120, 80); scene.add(rim);
+
+// ---------------- materials ----------------
+const M = {
+  housing: new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 0.55, metalness: 0.1, transparent: true }),
+  gear:    new THREE.MeshStandardMaterial({ color: 0x4a4a52, roughness: 0.5, metalness: 0.1 }),
+  carrier: new THREE.MeshStandardMaterial({ color: 0xb0773a, roughness: 0.45, metalness: 0.2 }),
+  needle:  new THREE.MeshStandardMaterial({ color: 0xe8e8ec, roughness: 0.2, metalness: 0.9 }),
+  steel:   new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: 0.25, metalness: 0.85 }),
+  grip:    new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.7 }),
+  bed:     new THREE.MeshStandardMaterial({ color: 0xd8d2c8, roughness: 0.9 }),
+};
+
+// ---------------- device ----------------
+const device = new THREE.Group(); scene.add(device);
+const carrierGrp = new THREE.Group(); device.add(carrierGrp);
+const loader = new STLLoader();
+const load = (n) => new Promise((ok) => loader.load(`stl/${n}.stl`, ok));
+const gearMeshes = [];
+const needles = [];          // {mesh, home: z}
+const NEEDLE_TOP = 14.5, NEEDLE_BOT = -15.5;
+function makeNeedle(x, y, parent) {
+  const len = NEEDLE_TOP - NEEDLE_BOT;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, len, 8), M.needle);
+  m.rotation.x = Math.PI / 2;
+  m.position.set(x, y, (NEEDLE_TOP + NEEDLE_BOT) / 2);
+  parent.add(m);
+  needles.push({ mesh: m, z: m.position.z });
+}
+
+// ---------------- portafilter + coffee ----------------
+const pf = new THREE.Group(); scene.add(pf);
+const RIM_Z = 3.2;           // spigot is 3 mm deep; the 45 deg shoulder rests on the basket edge
+{
+  const prof = [[25.5, RIM_Z], [29, RIM_Z], [29, RIM_Z - 3], [28, -24], [20, -27], [0, -27.5],
+                [0, -17.5], [23.4, -17.5], [25.5, RIM_Z - 1]].map(([r, z]) => new THREE.Vector2(r, z));
+  const lathe = new THREE.LatheGeometry(prof, 96);
+  lathe.rotateX(Math.PI / 2);
+  pf.add(new THREE.Mesh(lathe, M.steel));
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(6, 7, 40, 32), M.steel);
+  arm.position.set(0, -46, -12); pf.add(arm);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 8.5, 70, 32), M.grip);
+  grip.position.set(0, -100, -12); pf.add(grip);
+}
+// coffee surface with a live canvas texture
+const COFFEE_Z = -5.0, BED_R = 24.9;
+const bedCanvas = document.createElement("canvas"); bedCanvas.width = bedCanvas.height = 1024;
+const bctx = bedCanvas.getContext("2d");
+function resetCoffee() {
+  bctx.fillStyle = "#5a3a22"; bctx.fillRect(0, 0, 1024, 1024);
+  // clumpy grounds: random dark/light speckles + a few clumps
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * 1024, y = rnd() * 1024, s = 1 + rnd() * 3;
+    bctx.fillStyle = rnd() < 0.5 ? "rgba(40,24,12,0.55)" : "rgba(120,80,48,0.45)";
+    bctx.fillRect(x, y, s, s);
+  }
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * 1024, y = rnd() * 1024, r = 6 + rnd() * 16;
+    bctx.fillStyle = "rgba(35,20,10,0.7)"; bctx.beginPath(); bctx.arc(x, y, r, 0, 7); bctx.fill();
+  }
+}
+resetCoffee();
+const bedTex = new THREE.CanvasTexture(bedCanvas);
+bedTex.colorSpace = THREE.SRGBColorSpace;
+const coffee = new THREE.Mesh(new THREE.CircleGeometry(BED_R, 96), new THREE.MeshStandardMaterial({ map: bedTex, roughness: 1 }));
+coffee.position.z = COFFEE_Z; pf.add(coffee);
+const toPx = (x, y) => [512 + x / BED_R * 512, 512 - y / BED_R * 512];
+const bedview = document.getElementById("bedview").getContext("2d");
+
+// ground plane (print bed / counter)
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), M.bed);
+ground.position.z = -27.6; scene.add(ground);
+
+// ---------------- kinematics ----------------
+function pinWorld(t) {
+  const out = [];
+  for (const g of D.gears) {
+    const c = [g.c[0] * Math.cos(t) - g.c[1] * Math.sin(t), g.c[0] * Math.sin(t) + g.c[1] * Math.cos(t)];
+    const a = g.r * t;
+    for (const [px, py] of g.pins) out.push([c[0] + px * Math.cos(a) - py * Math.sin(a), c[1] + px * Math.sin(a) + py * Math.cos(a)]);
+  }
+  for (const [px, py] of D.posts) out.push([px * Math.cos(t) - py * Math.sin(t), px * Math.sin(t) + py * Math.cos(t)]);
+  return out;
+}
+function setMechanism(t) {
+  carrierGrp.rotation.z = t;
+  D.gears.forEach((g, i) => {
+    const m = gearMeshes[i];
+    m.position.set(g.c[0] * Math.cos(t) - g.c[1] * Math.sin(t), g.c[0] * Math.sin(t) + g.c[1] * Math.cos(t), 0);
+    m.rotation.z = g.r * t;
+  });
+}
+let lastPins = null;
+function paintTrails(t0, t1) {
+  const steps = Math.max(2, Math.ceil(Math.abs(t1 - t0) / 0.004));
+  bctx.strokeStyle = "rgba(170,120,76,0.32)"; bctx.lineWidth = 1.45 / BED_R * 512; bctx.lineCap = "round";
+  let prev = pinWorld(t0);
+  for (let k = 1; k <= steps; k++) {
+    const cur = pinWorld(t0 + (t1 - t0) * k / steps);
+    bctx.beginPath();
+    cur.forEach((p, j) => { const a = toPx(...prev[j]), b = toPx(...p); bctx.moveTo(...a); bctx.lineTo(...b); });
+    bctx.stroke(); prev = cur;
+  }
+  bedTex.needsUpdate = true;
+}
+
+// ---------------- timeline ----------------
+const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const seg = (f, a, b) => ease((f - a) / (b - a));
+const STEPS = [
+  [0,   "1 · Print it",           "One piece, no supports",            "It comes off the bed already spinning"],
+  [55,  "2 · Add needles",        "Push 14 needles into the holes",    "0.3–0.4 mm needles, from the top"],
+  [105, "3 · Drop it on",         "Drop it on the dosed portafilter", "The spigot keys into the basket, like a dosing funnel"],
+  [150, "4 · Turn the knob",      "Hold the rim, turn ~3 times",       "Needles trace overlapping spirographs"],
+  [300, "5 · Lift off and tamp",  "Evenly raked, level bed",           "95% stirred after 1 turn, 99.9% after 3"],
+];
+export const FRAMES = 360;
+let tCarrier = 0;
+function caption(f) {
+  let s = STEPS[0];
+  for (const x of STEPS) if (f >= x[0]) s = x;
+  document.getElementById("step").textContent = s[1];
+  document.getElementById("title").textContent = s[2];
+  document.getElementById("sub").textContent = s[3];
+}
+function camAt(f) {
+  // camera sweep + dolly between keyframes
+  const k = [[0, 0.9, 0.95, 230], [55, 1.1, 0.7, 190], [105, 1.25, 0.72, 320], [150, 1.35, 0.85, 270],
+             [300, 1.35, 0.85, 270], [360, 1.55, 1.05, 260]];
+  let i = 0; while (i < k.length - 2 && f > k[i + 1][0]) i++;
+  const [f0, y0, p0, d0] = k[i], [f1, y1, p1, d1] = k[i + 1];
+  const u = ease((f - f0) / (f1 - f0));
+  const yaw = y0 + (y1 - y0) * u, pitch = p0 + (p1 - p0) * u, dist = d0 + (d1 - d0) * u;
+  const tgt = new THREE.Vector3(0, -10 * seg(f, 90, 140), 2 - 6 * seg(f, 90, 140));
+  camera.position.set(tgt.x + dist * Math.cos(pitch) * Math.sin(yaw), tgt.y - dist * Math.cos(pitch) * Math.cos(yaw), tgt.z + dist * Math.sin(pitch));
+  camera.up.set(0, 0, 1); camera.lookAt(tgt);
+}
+window.setFrame = (f) => {
+  caption(f);
+  camAt(f);
+  // portafilter appears for step 3+
+  pf.visible = f >= 95;
+  pf.position.z = -60 * (1 - seg(f, 95, 115));
+  ground.position.z = f < 95 ? -0.05 : -27.6;           // print bed under the tool, then the counter
+  // device height: on the bed (z=0) ... lifted ... set down on the portafilter ... lifted
+  let dz = 0;
+  if (f >= 100 && f < 150) dz = 28 * (1 - seg(f, 112, 145));
+  if (f >= 300) dz = 30 * seg(f, 302, 335);
+  device.position.z = dz;
+  // step 1: show it spins free
+  let t = 0;
+  if (f < 55) t = 1.2 * Math.sin(Math.PI * seg(f, 18, 52));
+  // step 4: three turns
+  if (f >= 150 && f < 300) t = 3 * 2 * Math.PI * seg(f, 152, 296);
+  if (f >= 300) t = 6 * Math.PI;
+  setMechanism(t);
+  if (f >= 150 && f <= 300) { paintTrails(tCarrier, t); }
+  tCarrier = t;
+  // needles drop in during step 2
+  needles.forEach((n, i) => {
+    const s = seg(f, 58 + i * 2.6, 70 + i * 2.6);
+    n.mesh.visible = f >= 58 + i * 2.6;
+    n.mesh.position.z = n.z + 40 * (1 - s);
+  });
+  // housing see-through while stirring so the needles stay visible
+  M.housing.opacity = 1 - 0.55 * (seg(f, 150, 165) - seg(f, 285, 300));
+  // fade the whole tool away as it lifts at the end, to reveal the raked bed
+  const fade = 1 - seg(f, 308, 336);
+  for (const k of ["gear", "carrier", "needle"]) { M[k].transparent = fade < 1; M[k].opacity = fade; }
+  if (f >= 308) M.housing.opacity = fade;
+  device.visible = fade > 0.01;
+  // inset view of the bed while the tool covers it
+  const inset = document.getElementById("inset");
+  inset.style.opacity = (seg(f, 150, 162) - seg(f, 296, 310)).toFixed(3);
+  bedview.drawImage(bedCanvas, 0, 0, 380, 380);
+  renderer.render(scene, camera);
+};
+
+const names = ["Housing", "Carrier", ...D.gears.map((g) => g.name)];
+Promise.all(names.map(load)).then((geoms) => {
+  const [hg, cg, ...gg] = geoms;
+  [hg, cg, ...gg].forEach((g) => g.computeVertexNormals());
+  device.add(new THREE.Mesh(hg, M.housing));
+  carrierGrp.add(new THREE.Mesh(cg, M.carrier));
+  D.gears.forEach((g, i) => {
+    gg[i].translate(-g.c[0], -g.c[1], 0);
+    const m = new THREE.Mesh(gg[i], M.gear);
+    device.add(m); gearMeshes.push(m);
+    for (const [px, py] of g.pins) makeNeedle(px, py, m);
+  });
+  for (const [px, py] of D.posts) makeNeedle(px, py, carrierGrp);
+  window.FRAMES = FRAMES;
+  window.ready = true;
+  setFrame(0);
+});
+</script>
+</body>
+</html>

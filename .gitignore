@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+cad/*.stl
+cad/*.bak
+cad/build_log.json

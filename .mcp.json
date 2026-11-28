@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "solidcraft": { "command": "uvx", "args": ["solidcraft", "mcp"] }
+  }
+}
