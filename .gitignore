@@ -4,3 +4,17 @@ cad/*.stl
 cad/*.bak
 cad/build_log.json
 cad/bodies/
+cad/**/*.stl
+cad/alternatives/A_robust/
+cad/alternatives/C_lean/
+cad/alternatives/*/bodies/
+cad/alternatives/*/*.sc
+cad/alternatives/*/*.step
+cad/alternatives/*/build_log.json
+cad/variants/*/bodies/
+cad/variants/*/*.sc
+cad/variants/*/*.step
+cad/variants/*/build_log.json
+results/compare_rows.txt
+results/build_*.log
+results/captivity*.log

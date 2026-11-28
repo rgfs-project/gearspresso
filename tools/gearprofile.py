@@ -154,6 +154,13 @@ def tooth_entities(n, m=1.0, backlash=0.15, addendum=1.0, dedendum=1.3, phase=0.
     return ents
 
 
+def _arc_spline(cx, cy, r, a0, a1, n=7):
+    """A small CCW arc as a fit-point spline (SolidCraft's twisted sweep handles splines
+    reliably; tiny swept arcs come out degenerate)."""
+    while a1 < a0: a1 += 2 * math.pi
+    return ("SPLINE", [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in np.linspace(a0, a1, n)])
+
+
 def _tooth_entities_filleted(n, rp, rb, ra, rf, fl, phase, rho):
     """External gear outline with a tangent root fillet of radius rho between the root
     circle and the radial flank segment (needs rf < rb, true for N < 30 at 25 deg)."""
@@ -168,7 +175,7 @@ def _tooth_entities_filleted(n, rp, rb, ra, rf, fl, phase, rho):
         lo, up = b - th0, b + th0                   # radial flank lines of this tooth
         # lower fillet: centre at angle lo - d, arc CCW from (lo + 90deg) to (lo - d + 180deg)
         cx, cy = P(rf + rho, lo - d)
-        ents.append(("ARCC", rho, math.degrees(lo) + 90, math.degrees(lo - d) + 180, cx, cy))
+        ents.append(_arc_spline(cx, cy, rho, lo + math.pi / 2, lo - d + math.pi))
         lower = [P(r, b - th) for r, th in fl]
         ents.append(("LINE", P(rt, lo), lower[0]))
         ents.append(("SPLINE", lower))
@@ -178,7 +185,7 @@ def _tooth_entities_filleted(n, rp, rb, ra, rf, fl, phase, rho):
         ents.append(("LINE", upper[-1], P(rt, up)))
         # upper fillet: centre at angle up + d, arc CCW from (up + d + 180deg) to (up + 270deg)
         cx, cy = P(rf + rho, up + d)
-        ents.append(("ARCC", rho, math.degrees(up + d) + 180, math.degrees(up) + 270, cx, cy))
+        ents.append(_arc_spline(cx, cy, rho, up + d + math.pi, up + 3 * math.pi / 2))
         nb = b + 2 * math.pi / n
         ents.append(("ARC", rf, math.degrees(up + d), math.degrees(nb - th0 - d)))
     return ents
@@ -193,10 +200,10 @@ def entities_dxf(groups, center_circles=()):
                 (x1, y1), (x2, y2) = e[1], e[2]
                 out += ["0", "LINE", "8", "0", "10", f"{x1:.6f}", "20", f"{y1:.6f}", "11", f"{x2:.6f}", "21", f"{y2:.6f}"]
             elif e[0] == "ARC":
-                r, a0, a1 = e[1], e[2], e[3]
+                r, a0, a1 = e[1], e[2] % 360.0, e[3] % 360.0      # DXF: CCW from start to end, 0-360
                 out += ["0", "ARC", "8", "0", "10", "0", "20", "0", "40", f"{r:.6f}", "50", f"{a0:.6f}", "51", f"{a1:.6f}"]
             elif e[0] == "ARCC":
-                r, a0, a1, cx, cy = e[1], e[2], e[3], e[4], e[5]
+                r, a0, a1, cx, cy = e[1], e[2] % 360.0, e[3] % 360.0, e[4], e[5]
                 out += ["0", "ARC", "8", "0", "10", f"{cx:.6f}", "20", f"{cy:.6f}", "40", f"{r:.6f}", "50", f"{a0:.6f}", "51", f"{a1:.6f}"]
             elif e[0] == "SPLINE":
                 pts = e[1]

@@ -239,9 +239,8 @@ async def build(design, out_dir):
                        (g.rp + 1.6, zc + 1.6 + P["body_inset"]), (g.rp + 1.6, ztop + 1), (0, ztop + 1)]
                 await B.revolve_profile(cx, cy, env, body_name=f"env{i}")
                 await B.ex("solid.combine", target=name, tools=[f"env{i}"], operation="intersect")
-                if P["root_fillet"] > 0:      # stay inside the root circle where the core overlaps the teeth
-                    core = [(0, 0), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zc - 0.1),
-                            (rb - 0.05, zc - 0.05), (rb - 0.05, zt + 1.0), (0, zt + 1.0)]
+                if P["root_fillet"] > 0:      # meet the filleted teeth face-to-face instead of overlapping them
+                    core = [(0, 0), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt), (0, zt)]
                 else:
                     core = [(0, 0), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt + 1.0), (0, zt + 1.0)]
                 await B.revolve_profile(cx, cy, core, body_name=f"core{i}")
@@ -257,7 +256,13 @@ async def build(design, out_dir):
                            (hr + cl, ztop + P["collar_h"])]
                     await B.revolve_profile(cx, cy, col, body_name=f"collar{i}")
                     await B.ex("solid.combine", target=name, tools=[f"collar{i}"], operation="join")
-                B.log.append({"gear": name, "elapsed": round(time.time() - t0, 1)})
+                # guard against silent geometry failures: a real gear is at least ~70 % of its disc
+                mv = await B.call("measure", {"body": name})
+                vol = mv["bodies"][0]["volume_mm3"]
+                expect = math.pi * (g.rp - P["dedendum"]) ** 2 * ztop
+                if vol < 0.7 * expect:
+                    raise RuntimeError(f"{name}: volume {vol:.0f} mm3 is far below the expected ~{expect:.0f} mm3 (teeth lost?)")
+                B.log.append({"gear": name, "elapsed": round(time.time() - t0, 1), "volume_mm3": round(vol, 1)})
             # ---------- housing + ring ----------
             ring_ents = tooth_entities(NR, M, -P["backlash"], P["dedendum"], P["addendum"], 0.0)
             await B.herringbone("Ring", entities_dxf([ring_ents], [P["ring_band_r"]]), 0, 0, M * NR / 2, 1)

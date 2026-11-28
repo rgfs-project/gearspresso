@@ -34,7 +34,8 @@ def main():
     layer = float(sys.argv[2]) if len(sys.argv) > 2 else 0.2
     xy = float(sys.argv[3]) if len(sys.argv) > 3 else 0.15
     ef = float(sys.argv[4]) if len(sys.argv) > 4 else 0.25
-    names = ["Housing", "Carrier", "Gear1_12T", "Gear2_12T", "Gear3_14T", "Gear4_20T"]
+    import glob as _g, os as _o
+    names = sorted(_o.path.basename(f)[:-4] for f in _g.glob(f"{d}/*.stl"))
     meshes = {n: trimesh.load(f"{d}/{n}.stl") for n in names}
     zmax = max(m.bounds[1][2] for m in meshes.values())
     zs = np.arange(layer / 2, zmax, layer)

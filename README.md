@@ -72,6 +72,23 @@ Cone-headed axles, printed inside countersunk gear bores, lock the carrier to th
 **Fit:** a funnel-style 3 mm spigot keys into the 51 mm basket and a 45° shoulder rests on the
 rim. Details, print settings and needle sourcing are in [docs/MECHANISM.md](docs/MECHANISM.md).
 
+## Engineering study
+
+A full engineering study covers a CAD audit, kinematic simulation, tooth FEA, mechanical
+calculations, a manufacturing assessment with a real slicer run, and three design alternatives.
+It's in [docs/engineering/ENGINEERING_STUDY.md](docs/engineering/ENGINEERING_STUDY.md). It found and fixed:
+
+* **A dead ring.** If a real needle stirs a band narrower than about 1.2 mm, a ring at r ≈ 13.6 mm
+  goes unstirred. The re-optimized layout fixes it.
+* **Sharp tooth roots.** The FEA shows a stress singularity. Revision B adds 0.3 mm root fillets.
+* **Optimistic strength numbers.** The Lewis-formula estimates were about 3× too high. All strength
+  figures now use the FEA coefficient.
+
+**Recommended: revision B** ([`cad/alternatives/B_hardened`](cad/alternatives/B_hardened)). It has the
+same coverage with no dead ring, and much more strength margin. The knob needs about 1.6 N instead of
+about 6 N. It costs 1.5 mm more height and about 22 min more to print. B also comes in
+[tight and loose tolerance variants](cad/README.md).
+
 ## Report
 
 The full write-up (kinematics, metric, optimization, mechanism, limitations) is in
