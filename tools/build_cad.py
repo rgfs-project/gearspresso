@@ -51,7 +51,14 @@ P = dict(
     knob_r=7.0, knob_h=2.5, knob_dimple=1.6,
     # first-layer relief (45 deg, prints unsupported): widens bed-level gaps against elephant's foot
     relief_gear=0.5, relief_housing=0.35, relief_axle=0.5, relief_post=0.3,
+    # optional hardening (0/False = current design)
+    root_fillet=0.0,      # tangent root fillet on external gears (0.3 recommended by the FEA)
+    collar_h=0.0,         # thrust collar on each gear top: the web rests on it, not the gear face
+    collar_r=2.6,
+    post_offset_neck=False,   # full-width post stub shifted inward inside the spigot zone
+    knob_at_r=None,       # put the finger knob over the column nearest this radius (None: nearest centre)
 )
+P.update(json.loads(os.environ.get("GEAR_P", "{}")))
 
 
 def herringbone_twist(rp, sign):
@@ -214,7 +221,7 @@ async def build(design, out_dir):
                 cx, cy = c.real, c.imag
                 name = f"Gear{i+1}_{g.np_}T"
                 gear_names.append(name)
-                ents = tooth_entities(g.np_, M, P["backlash"], P["addendum"], P["dedendum"], phases[i])
+                ents = tooth_entities(g.np_, M, P["backlash"], P["addendum"], P["dedendum"], phases[i], fillet=P["root_fillet"])
                 ents = [_shift(e, cx, cy) for e in ents]
                 sign = 1 if g.parent < 0 else -_sign_of(gears, g.parent)
                 g.hand = sign
@@ -225,11 +232,18 @@ async def build(design, out_dir):
                 sh = P["spigot_h"]
                 csk_bed = P["axle_head"] + P["axle_clear"] * math.sqrt(2)
                 cg = max(0.0, min(P["relief_gear"], rsp - csk_bed - 0.4))
-                env = [(0, -1), (rsp - cg, -1), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt),
-                       (g.rp + 1.6, zt + 1.6 + P["body_inset"]), (g.rp + 1.6, ztop + 1), (0, ztop + 1)]
+                # with root fillets the chamfer starts 0.1 mm lower so it never coincides with the
+                # root circle the fillets are tangent to (avoids a degenerate boolean)
+                zc = zt - (0.1 if P["root_fillet"] > 0 else 0.0)
+                env = [(0, -1), (rsp - cg, -1), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zc),
+                       (g.rp + 1.6, zc + 1.6 + P["body_inset"]), (g.rp + 1.6, ztop + 1), (0, ztop + 1)]
                 await B.revolve_profile(cx, cy, env, body_name=f"env{i}")
                 await B.ex("solid.combine", target=name, tools=[f"env{i}"], operation="intersect")
-                core = [(0, 0), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt + 1.0), (0, zt + 1.0)]
+                if P["root_fillet"] > 0:      # stay inside the root circle where the core overlaps the teeth
+                    core = [(0, 0), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zc - 0.1),
+                            (rb - 0.05, zc - 0.05), (rb - 0.05, zt + 1.0), (0, zt + 1.0)]
+                else:
+                    core = [(0, 0), (rsp - cg, 0), (rsp, cg), (rsp, sh), (rb, sh + (rb - rsp)), (rb, zt + 1.0), (0, zt + 1.0)]
                 await B.revolve_profile(cx, cy, core, body_name=f"core{i}")
                 await B.ex("solid.combine", target=name, tools=[f"core{i}"], operation="join")
                 # bore: 45 deg countersink for the axle head, then clearance bore
@@ -238,6 +252,11 @@ async def build(design, out_dir):
                 bore = [(0, -0.5), (ha + k + 0.5, -0.5), (hr + cl, ha - hr + k - cl + 0.0),
                         (hr + cl, ztop + 1), (0, ztop + 1)]
                 await B.revolve_profile(cx, cy, bore, operation="cut", targets=[name])
+                if P["collar_h"] > 0:
+                    col = [(hr + cl, ztop - 0.5), (P["collar_r"], ztop - 0.5), (P["collar_r"], ztop + P["collar_h"]),
+                           (hr + cl, ztop + P["collar_h"])]
+                    await B.revolve_profile(cx, cy, col, body_name=f"collar{i}")
+                    await B.ex("solid.combine", target=name, tools=[f"collar{i}"], operation="join")
                 B.log.append({"gear": name, "elapsed": round(time.time() - t0, 1)})
             # ---------- housing + ring ----------
             ring_ents = tooth_entities(NR, M, -P["backlash"], P["dedendum"], P["addendum"], 0.0)
@@ -276,6 +295,12 @@ async def build(design, out_dir):
                     prof = [(0, 0), (pn - cp, 0), (pn, cp), (pn, sh), (P["post_r"], sh + P["post_r"] - pn),
                             (P["post_r"], zw0 + 0.6), (0, zw0 + 0.6)]
                     await B.revolve_profile(q.real, q.imag, prof, body_name=f"post{i}")
+                    if P["post_offset_neck"]:
+                        off = max(0.0, d + P["post_r"] - (P["spigot_in"] - P["body_gap"]))
+                        qs = (d - off) * np.exp(1j * b)
+                        stub = [(0, 0), (P["post_r"] - cp, 0), (P["post_r"], cp), (P["post_r"], sh + 1.0), (0, sh + 1.0)]
+                        await B.revolve_profile(qs.real, qs.imag, stub, body_name=f"stub{i}")
+                        await B.ex("solid.combine", target=f"post{i}", tools=[f"stub{i}"], operation="join")
                     axle_names.append(f"post{i}"); centres.append((q.real, q.imag))
                     continue
                 ca = P["relief_axle"]
@@ -288,7 +313,8 @@ async def build(design, out_dir):
             await B.finish()
             await B.ex("solid.extrude", sketch=sk, distance=P["web_t"], body_name="Carrier")
             # finger knob: 45 deg cone out of the web over the axle nearest the centre, concave top
-            kc = min((c for c in centres), key=lambda q: math.hypot(*q))
+            kc = min((c for c in centres), key=lambda q: math.hypot(*q)) if P["knob_at_r"] is None else \
+                min((c for c in centres), key=lambda q: abs(math.hypot(*q) - P["knob_at_r"]))
             zw1 = zw0 + P["web_t"]; pad = P["bar_w"] / 2 + 0.2; rk = P["knob_r"]   # starts inside the web pad (no coincident edges)
             zk = zw1 + (rk - pad) + P["knob_h"]
             dimple = [(rk - 0.8, zk), ] + [(rk * 0.75 * (1 - t), zk - P["knob_dimple"] * math.sin(math.pi / 2 * t))

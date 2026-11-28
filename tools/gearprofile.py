@@ -126,13 +126,15 @@ def _flank_pts(n, m, backlash, addendum, dedendum, npts=9):
     return rp, rb, ra, rf, pts
 
 
-def tooth_entities(n, m=1.0, backlash=0.15, addendum=1.0, dedendum=1.3, phase=0.0, npts=9):
+def tooth_entities(n, m=1.0, backlash=0.15, addendum=1.0, dedendum=1.3, phase=0.0, npts=9, fillet=0.0):
     """DXF entities (as dicts) for the closed outline of an external-style gear.
     Each tooth: radial line (if root below base circle), spline flank, tip arc,
     spline flank, radial line, root arc."""
     rp, rb, ra, rf, fl = _flank_pts(n, m, backlash, addendum, dedendum, npts)
     ents = []
     P = lambda r, th: (r * math.cos(th), r * math.sin(th))
+    if fillet > 0:
+        return _tooth_entities_filleted(n, rp, rb, ra, rf, fl, phase, fillet)
     for k in range(n):
         b = 2 * math.pi * k / n + phase
         th0 = fl[0][1]       # flank start polar half-angle
@@ -149,6 +151,36 @@ def tooth_entities(n, m=1.0, backlash=0.15, addendum=1.0, dedendum=1.3, phase=0.
             ents.append(("LINE", upper[-1], P(rf, b + th0)))
         nb = b + 2 * math.pi / n
         ents.append(("ARC", rf, math.degrees(b + th0), math.degrees(nb - th0)))
+    return ents
+
+
+def _tooth_entities_filleted(n, rp, rb, ra, rf, fl, phase, rho):
+    """External gear outline with a tangent root fillet of radius rho between the root
+    circle and the radial flank segment (needs rf < rb, true for N < 30 at 25 deg)."""
+    assert rf < rb, "root fillet implemented for gears whose root lies below the base circle"
+    P = lambda r, th: (r * math.cos(th), r * math.sin(th))
+    d = math.asin(rho / (rf + rho))                 # angular offset of the fillet centre
+    rt = math.sqrt((rf + rho) ** 2 - rho ** 2)      # where the fillet meets the radial flank
+    ents = []
+    for k in range(n):
+        b = 2 * math.pi * k / n + phase
+        th0 = fl[0][1]; tht = fl[-1][1]
+        lo, up = b - th0, b + th0                   # radial flank lines of this tooth
+        # lower fillet: centre at angle lo - d, arc CCW from (lo + 90deg) to (lo - d + 180deg)
+        cx, cy = P(rf + rho, lo - d)
+        ents.append(("ARCC", rho, math.degrees(lo) + 90, math.degrees(lo - d) + 180, cx, cy))
+        lower = [P(r, b - th) for r, th in fl]
+        ents.append(("LINE", P(rt, lo), lower[0]))
+        ents.append(("SPLINE", lower))
+        ents.append(("ARC", ra, math.degrees(b - tht), math.degrees(b + tht)))
+        upper = [P(r, b + th) for r, th in fl[::-1]]
+        ents.append(("SPLINE", upper))
+        ents.append(("LINE", upper[-1], P(rt, up)))
+        # upper fillet: centre at angle up + d, arc CCW from (up + d + 180deg) to (up + 270deg)
+        cx, cy = P(rf + rho, up + d)
+        ents.append(("ARCC", rho, math.degrees(up + d) + 180, math.degrees(up) + 270, cx, cy))
+        nb = b + 2 * math.pi / n
+        ents.append(("ARC", rf, math.degrees(up + d), math.degrees(nb - th0 - d)))
     return ents
 
 
@@ -187,14 +219,19 @@ def ring_dxf(n, m=1.0, backlash=0.15, outer_r=None, phase=0.0):
     return entities_dxf([tooth_entities(n, m, -backlash, 1.3, 1.0, phase)], [outer_r])
 
 
-def ext_poly(n, m=1.0, backlash=0.15, addendum=1.0, dedendum=1.3, phase=0.0):
+def ext_poly(n, m=1.0, backlash=0.15, addendum=1.0, dedendum=1.3, phase=0.0, fillet=0.0):
     """Shapely polygon matching the analytic DXF (for kinematic checks)."""
-    ents = tooth_entities(n, m, backlash, addendum, dedendum, phase, npts=25)
+    ents = tooth_entities(n, m, backlash, addendum, dedendum, phase, npts=25, fillet=fillet)
     pts = []
     for e in ents:
         if e[0] == "LINE": pts += [e[1], e[2]]
         elif e[0] == "SPLINE": pts += e[1]
+        elif e[0] == "ARCC":
+            r, a0, a1, cx, cy = e[1], math.radians(e[2]), math.radians(e[3]), e[4], e[5]
+            if a1 < a0: a1 += 2 * math.pi
+            pts += [(cx + r * math.cos(a), cy + r * math.sin(a)) for a in np.linspace(a0, a1, 10)]
         else:
             r, a0, a1 = e[1], math.radians(e[2]), math.radians(e[3])
+            if a1 < a0: a1 += 2 * math.pi
             pts += [(r * math.cos(a), r * math.sin(a)) for a in np.linspace(a0, a1, 6)]
     return Polygon(pts).buffer(0)

@@ -1,0 +1,51 @@
+{
+ "nozzle_line_mm": 0.42,
+ "gears": {
+  "12T": {
+   "design_tip_radius": 6.9,
+   "printable_tip_radius": 6.67,
+   "tip_lost_mm": 0.23,
+   "width_at_pitch_mm": 1.129,
+   "width_at_root_mm": 1.347
+  },
+  "14T": {
+   "design_tip_radius": 7.9,
+   "printable_tip_radius": 7.678,
+   "tip_lost_mm": 0.222,
+   "width_at_pitch_mm": 1.13,
+   "width_at_root_mm": 1.402
+  },
+  "20T": {
+   "design_tip_radius": 10.9,
+   "printable_tip_radius": 10.695,
+   "tip_lost_mm": 0.205,
+   "width_at_pitch_mm": 1.13,
+   "width_at_root_mm": 1.566
+  }
+ },
+ "ring_tooth_tip_width_mm": 0.352,
+ "contact_ratio": {
+  "12T-ring design": 1.42,
+  "12T-ring as printed": 1.29,
+  "14T-ring as printed": 1.3,
+  "12T-20T as printed": 0.98,
+  "helical_overlap_per_half": 0.56,
+  "12T-20T total incl. helix overlap": 1.53,
+  "note": "> 1.0 means a new tooth pair engages before the last one lets go; 1.2+ is comfortable"
+ },
+ "needle_hole": {
+  "modelled_mm": 0.8,
+  "typical_printed_mm": "0.5-0.6 on a budget printer",
+  "needle_mm": 0.4,
+  "fit": "snug push fit; CA glue optional"
+ },
+ "slicer_ender3v3se_pla_0p2": {
+  "estimated_time": "1h 28m 36s",
+  "filament_g": "21.12",
+  "filament_m": 7.08,
+  "layers": 127,
+  "warnings": [
+   "print warning: Detected print stability issues:"
+  ]
+ }
+}

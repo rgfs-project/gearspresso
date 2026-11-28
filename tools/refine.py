@@ -42,6 +42,7 @@ BED = Bed(radius=24.0, px=0.16)
 
 import os
 W4 = float(os.environ.get("W4", "0"))   # weight on 4-turn coverage (closes last holes)
+WR = float(os.environ.get("WR", "0"))   # weight on 6-turn coverage at a 0.8 mm stir width
 
 
 def score(gears, lam):
@@ -51,6 +52,8 @@ def score(gears, lam):
     obj = c1 + c2 - lam * cv
     if W4:
         obj += W4 * BED.coverage(pin_paths(gears, 4, 0.3))[0]
+    if WR:   # robustness: 6-turn coverage with a pessimistic 0.8 mm stir width (no dead rings)
+        obj += WR * BED.coverage(pin_paths(gears, 6, 0.3), 0.4)[0]
     return obj, c1, c2, cv
 
 

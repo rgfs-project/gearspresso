@@ -27,13 +27,28 @@ def area_circle(r): return math.pi * r * r
 def z_section(D, d=0.0): return math.pi * (D ** 4 - d ** 4) / (32 * D)    # bending modulus, mm^3
 
 
+FEA = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "fea_tooth.json")))
+# peak root stress per (N per mm of face), from the 2D FEA of the 12T tooth (the weakest)
+ROOT_COEF = {
+    "as_printed": FEA["cases"]["0.2 mm root radius (what a 0.4 mm nozzle leaves)"]["peak_MPa_per_N_per_mm"],
+    "with_fillet": FEA["cases"]["0.3 mm designed root fillet"]["peak_MPa_per_N_per_mm"],
+}
+TOOTH_MODEL = os.environ.get("TOOTH_MODEL", "as_printed")
+
+
+def tooth_stress(F_t, b=None):
+    """Peak root stress for a tangential tooth load F_t (N) shared by TEETH_IN_CONTACT teeth
+    over face b (mm), using the FEA coefficient (tip loading, conservative)."""
+    b = P["face"] if b is None else b
+    return ROOT_COEF[TOOTH_MODEL] * F_t / (b * TEETH_IN_CONTACT)
+
+
 def chevron_axial_capacity(n, sigma):
-    """Axial force a herringbone mesh holds before tooth bending reaches sigma.
+    """Axial force a herringbone mesh holds before the tooth root reaches sigma.
     Axial load splits over the two halves; each half's tangential component cancels the
-    other's, but bends its teeth: F_t = (F_ax/2)/tan(helix)."""
-    Y = LEWIS_Y.get(n, 0.3)
-    per_half = sigma * FACE_HALF * 1.0 * Y * TEETH_IN_CONTACT     # Lewis: F_t = sigma*b*m*Y*teeth
-    return per_half * 2 * math.tan(HELIX)
+    other's, but bends its teeth: F_t = (F_ax/2)/tan(helix) on each half (face b/2)."""
+    F_t_per_half = sigma * FACE_HALF * TEETH_IN_CONTACT / ROOT_COEF[TOOTH_MODEL]
+    return F_t_per_half * 2 * math.tan(HELIX)
 
 
 def run(matname):
@@ -77,31 +92,68 @@ def run(matname):
     drag_per_needle = 0.3                                          # N, generous for 18 g of grounds
     carrier_torque = 14 * drag_per_needle * 15.0                   # N*mm (mean lever ~15 mm)
     tooth_force = carrier_torque / 26.0 / 3                         # at the ring, 3 ring gears share
-    tooth_stress = tooth_force / (P["face"] * 1.0 * LEWIS_Y[12] * TEETH_IN_CONTACT)
+    tooth_stress_ = tooth_stress(tooth_force)
     cycles_per_tooth_1000 = 1000 * 52 / 12                          # 12T gear tooth meets the ring 4.3x/turn
     sliding_m = 1000 * (52 / 12) * 2 * math.pi * P["axle_r"] / 1000
     k_wear = 1e-4                                                  # mm^3/(N*m), PLA on PLA (pessimistic)
     bore_wear_um = k_wear * 1.0 * sliding_m / (2 * math.pi * (P["axle_r"] + P["axle_clear"]) * 12.0) * 1000
     out["use_1000_turns"] = {
-        "tooth_load_N": round(tooth_force, 2), "tooth_bending_MPa": round(tooth_stress, 2),
-        "fatigue_limit_MPa": m["fatigue"], "SF_fatigue": round(m["fatigue"] / tooth_stress, 1),
+        "tooth_load_N": round(tooth_force, 2), "tooth_bending_MPa": round(tooth_stress_, 2),
+        "fatigue_limit_MPa": m["fatigue"], "SF_fatigue": round(m["fatigue"] / tooth_stress_, 1),
         "load_cycles_per_tooth": round(cycles_per_tooth_1000),
         "axle_sliding_distance_m": round(sliding_m, 1), "axle_bore_wear_um": round(bore_wear_um, 3),
     }
     # ---- 4. forcing a jammed mechanism with the knob (0.25 N*m: hard finger push on the dimple)
     T = 250.0
     jam_tooth_F = T / 26.0 / 3
-    out["jam_forced"] = {"tooth_bending_MPa": round(jam_tooth_F / (P["face"] * LEWIS_Y[12] * TEETH_IN_CONTACT), 1),
-                         "SF": round(m["xy"] / (jam_tooth_F / (P["face"] * LEWIS_Y[12] * TEETH_IN_CONTACT)), 1)}
+    out["jam_forced"] = {"tooth_bending_MPa": round(tooth_stress(jam_tooth_F), 1),
+                         "SF": round(m["xy"] / tooth_stress(jam_tooth_F), 1)}
     # ---- 5. side knock on a needle: the needle yields first; what does that do to its post?
     F_yield = NEEDLE_YIELD * z_section(NEEDLE_D) / NEEDLE_FREE
-    neck_D = 2 * (P["spigot_in"] - P["body_gap"] - 23.0)
+    neck_D = 2 * P["post_r"] if P.get("post_offset_neck") else 2 * (P["spigot_in"] - P["body_gap"] - 23.0)
     neck_M = F_yield * (NEEDLE_FREE + P["spigot_h"])
     neck_sigma = neck_M / z_section(neck_D, P["needle_hole_d"])
     out["needle_side_knock"] = {"needle_yields_at_N": round(F_yield, 2),
                                 "post_neck_diameter_mm": round(neck_D, 2),
                                 "post_neck_stress_MPa": round(neck_sigma, 1),
                                 "SF_post_neck": round(m["z"] / neck_sigma, 1)}
+    # ---- 6. Hertz contact at the pitch point (ring vs 12T, normal-use load)
+    Es = 1 / (2 * (1 - 0.36 ** 2) / 3500.0)                       # PLA on PLA
+    a = math.radians(25)
+    r1, r2 = 6.0 * math.sin(a), 26.0 * math.sin(a)                 # internal mesh: curvatures subtract
+    rho = 1 / (1 / r1 - 1 / r2)
+    Fn = tooth_force / math.cos(a)
+    out["contact_hertz"] = {"normal_load_N": round(Fn, 2),
+                            "peak_contact_MPa": round(math.sqrt(Fn * Es / (math.pi * P["face"] * rho)), 1),
+                            "note": "PLA compressive strength ~60 MPa"}
+    # ---- 7. needles in the coffee: drag is the unknown, so sweep it
+    EI = STEEL_E * math.pi * NEEDLE_D ** 4 / 64
+    lever = NEEDLE_FREE - 6.0                 # drag acts on the immersed ~12 mm: resultant ~10 mm from the root
+    rows = []
+    for F in (0.05, 0.1, 0.2, 0.3):
+        a_ = lever
+        defl = F * a_ ** 2 * (3 * NEEDLE_FREE - a_) / (6 * EI)
+        rows.append({"drag_N_per_needle": F, "tip_deflection_mm": round(defl, 2),
+                     "root_stress_MPa": round(F * lever / z_section(NEEDLE_D), 0)})
+    out["needles_in_coffee"] = {"sweep": rows, "yield_MPa_assumed": NEEDLE_YIELD,
+                                "drag_before_permanent_bend_N": round(NEEDLE_YIELD * z_section(NEEDLE_D) / lever, 2)}
+    # ---- 8. operating torque and finger force: power balance T*omega = sum(F_i * v_i)
+    kin = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "kinematics.json")))
+    lever_sum = kin["total_needle_path_mm_per_turn"] / (2 * math.pi)        # sum of v_i/omega, mm
+    rows = []
+    for F in (0.05, 0.1, 0.2):
+        T = F * lever_sum                                              # N*mm
+        rows.append({"drag_N_per_needle": F, "torque_Nmm": round(T, 1),
+                     "finger_force_N_at_knob_r5": round(T / 5.1, 1), "finger_force_N_at_r20": round(T / 20.0, 1)})
+    out["operating_torque"] = {"sum_of_needle_levers_mm": round(lever_sum, 0), "sweep": rows}
+    # ---- 9. axle as a plain bearing: radial load and PV
+    Fr = tooth_force * 2                         # mesh force on a ring gear reacts on its axle (2 flanks worst)
+    p_bear = Fr / (2 * P["axle_r"] * 12.0)
+    v_slide = 52 / 12 * 2 * math.pi * P["axle_r"] / 1000 * 1.0      # m/s at 1 carrier turn per s
+    out["axle_bearing"] = {"radial_load_N": round(Fr, 2), "pressure_MPa": round(p_bear, 3),
+                           "sliding_speed_m_s": round(v_slide, 3), "PV_MPa_m_s": round(p_bear * v_slide, 4),
+                           "note": "PLA-on-PLA dry PV limit ~0.05-0.1 MPa*m/s"}
+    out["tooth_model"] = TOOTH_MODEL + f" (FEA root coefficient {ROOT_COEF[TOOTH_MODEL]} MPa per N/mm)"
     return out
 
 

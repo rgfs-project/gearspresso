@@ -1,0 +1,83 @@
+{
+ "tooth": "12T, m=1, 25 deg PA, stub addendum 0.9, backlash 0.22",
+ "material": "PLA E=3500 MPa nu=0.36 (plane stress)",
+ "load": "1 N per mm of face width, normal to the flank at the tip (worst case for bending)",
+ "cases": {
+  "sharp root (CAD as built)": {
+   "fillet_mm": 0.0,
+   "mesh_convergence": [
+    {
+     "nodes": 1680,
+     "peak_MPa": 16.33
+    },
+    {
+     "nodes": 4371,
+     "peak_MPa": 19.94
+    },
+    {
+     "nodes": 12979,
+     "peak_MPa": 26.87
+    },
+    {
+     "nodes": 32059,
+     "peak_MPa": 33.35
+    }
+   ],
+   "converged": false,
+   "peak_MPa_per_N_per_mm": 33.35,
+   "factor_vs_lewis": 11.43,
+   "peak_r_mm": 4.6
+  },
+  "0.2 mm root radius (what a 0.4 mm nozzle leaves)": {
+   "fillet_mm": 0.2,
+   "mesh_convergence": [
+    {
+     "nodes": 1717,
+     "peak_MPa": 10.39
+    },
+    {
+     "nodes": 4343,
+     "peak_MPa": 10.3
+    },
+    {
+     "nodes": 12912,
+     "peak_MPa": 10.37
+    },
+    {
+     "nodes": 32173,
+     "peak_MPa": 11.1
+    }
+   ],
+   "converged": false,
+   "peak_MPa_per_N_per_mm": 11.1,
+   "factor_vs_lewis": 3.8,
+   "peak_r_mm": 4.72
+  },
+  "0.3 mm designed root fillet": {
+   "fillet_mm": 0.3,
+   "mesh_convergence": [
+    {
+     "nodes": 1678,
+     "peak_MPa": 8.58
+    },
+    {
+     "nodes": 4371,
+     "peak_MPa": 8.57
+    },
+    {
+     "nodes": 12967,
+     "peak_MPa": 8.97
+    },
+    {
+     "nodes": 32180,
+     "peak_MPa": 9.49
+    }
+   ],
+   "converged": false,
+   "peak_MPa_per_N_per_mm": 9.49,
+   "factor_vs_lewis": 3.25,
+   "peak_r_mm": 4.74
+  }
+ },
+ "lewis_MPa_per_N_per_mm": 2.919
+}
