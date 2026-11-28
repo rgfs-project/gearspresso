@@ -129,7 +129,8 @@ The results are simulated, not yet printed and measured. The stir-width model is
 58\,mm tool and its figures come from its own images. The printer-error model is generic.
 A printer that runs fatter than $\pm$0.15\,mm needs a flow calibration or a larger \texttt{backlash} in
 \texttt{tools/build\_cad.py}.
-Needles (0.3--0.4\,mm) are pushed in after printing.
+The needles are 0.4\,mm nozzle-cleaning needles, cut to length with a printed jig and pushed into
+13.5\,mm blind holes from below, so every tip sits at the same height.
 
 \section*{Reproduce}
 \texttt{tools/optimize.py}, \texttt{tools/refine.py}: search. \texttt{tools/report.py}: metrics and figures.

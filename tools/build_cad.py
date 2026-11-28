@@ -46,6 +46,7 @@ P = dict(
     axle_r=1.25, axle_head=2.5, axle_clear=0.6,   # 0.6 at the bed (elephant foot), 0.42 normal on the cone
     web_gap=1.0, web_t=3.0, bar_w=4.6,          # 1 mm under the bridges for sag
     needle_hole_d=0.8,    # prints ~0.5-0.6 on budget printers: press fit for 0.4 mm needles
+    needle_depth=13.5,    # blind hole depth from the bottom (1 mm roof under each gear top)
     post_r=1.5,
     knob_r=7.0, knob_h=2.5, knob_dimple=1.6,
     # first-layer relief (45 deg, prints unsupported): widens bed-level gaps against elephant's foot
@@ -307,7 +308,9 @@ async def build(design, out_dir):
                 for x, y in holes:
                     await B.ex("sketch.circle.center", center=[x, y], radius=P["needle_hole_d"] / 2)
                 await B.finish()
-                await B.ex("solid.extrude", sketch=sk, distance=ztop + 2, operation="cut",
+                # blind holes from below: every needle is pushed up until it bottoms out, so all
+                # 14 tips sit at the same height (cut every wire to needle_depth + protrusion)
+                await B.ex("solid.extrude", sketch=sk, distance=P["needle_depth"] + 1, operation="cut",
                            targets=gear_names + ["Carrier"])
             # ---------- checks + export ----------
             bodies = await B.call("inspect_design", {"bodies": True})

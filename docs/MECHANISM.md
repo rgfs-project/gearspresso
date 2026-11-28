@@ -112,9 +112,29 @@ The other clearances live in the same parameter block.
 
 ## Needles
 
-* 0.3–0.4 mm stainless needles. 3D-printer nozzle-cleaning needles (0.4 mm) work well.
-  So do 0.30 × 40 mm acupuncture needles with the handle cut off.
-* The holes are modelled at 0.8 mm and print around 0.5–0.6 mm on a budget printer. Push each
-  needle through from the top until about 18–20 mm protrudes below the gear. A drop of CA glue
-  on top locks it.
-* Flat-grind or blunt the tips so they don't scratch the basket.
+Gearspresso is made for **0.4 mm 3D-printer nozzle-cleaning needles**: the common 30-pack of
+80 mm stainless needles, each 0.4 mm wire with a 30 mm × 1.5 mm knurled handle (about 50 mm
+of bare wire). One needle makes one Gearspresso needle, so a pack covers all 14 with 16 spares.
+Skip the 0.2 mm version: it's too floppy to rake and too thin for the holes to grip.
+
+Every needle hole is a **blind hole 13.5 mm deep from the bottom**: 6 in the 14-tooth gear,
+4 in the 20-tooth gear and 1 in each of the 4 carrier posts. A needle pushed up until it stops
+always ends up at the same height, so no measuring is needed.
+
+1. **Choose the protrusion.** Measure your basket's inside depth, rim to floor. The tool sits
+   about 3 mm into the basket, so use **protrusion ≈ depth − 5 mm**, which leaves about 2 mm
+   above the floor. Most 51 mm double baskets are 20–22 mm deep → **16 mm**.
+2. **Print the jig** ([`cad/needle_jig.3mf`](../cad/needle_jig.3mf), upright, no supports). It
+   has four holes engraved 14 / 16 / 18 / 20, each 13.5 mm + that protrusion deep
+   (27.5 / 29.5 / 31.5 / 33.5 mm).
+3. **Cut.** Snip the knurled handle off. Drop the wire into your jig hole, factory tip first,
+   until it bottoms out, then snip it flush with the top. The factory tip becomes the needle tip
+   and the cut end goes into the gear.
+4. **Insert.** Push each wire, cut end first, up into a hole from below until it stops. The
+   holes are modelled at 0.8 mm and print around 0.5–0.6 mm, so it's a snug push fit. Small
+   pliers help. If one is loose, put a tiny drop of CA glue at the hole mouth and keep it away
+   from the teeth.
+5. **Check the tips.** Look along the needles: every tip should line up. If a tip feels sharp,
+   touch it flat on fine sandpaper so it can't scratch the basket.
+
+To change the protrusion later, pull a needle out with pliers and cut a new one.

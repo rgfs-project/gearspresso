@@ -63,7 +63,7 @@ const loader = new STLLoader();
 const load = (n) => new Promise((ok) => loader.load(`stl/${n}.stl`, ok));
 const gearMeshes = [];
 const needles = [];          // {mesh, home: z}
-const NEEDLE_TOP = 14.5, NEEDLE_BOT = -15.5;
+const NEEDLE_TOP = 13.5, NEEDLE_BOT = -16.0;   // blind holes 13.5 deep, 16 mm protrusion
 function makeNeedle(x, y, parent) {
   const len = NEEDLE_TOP - NEEDLE_BOT;
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, len, 8), M.needle);
@@ -114,7 +114,7 @@ const toPx = (x, y) => [512 + x / BED_R * 512, 512 - y / BED_R * 512];
 const bedview = document.getElementById("bedview").getContext("2d");
 
 // ground plane (print bed / counter)
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), M.bed);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), M.bed);
 ground.position.z = -27.6; scene.add(ground);
 
 // ---------------- kinematics ----------------
@@ -155,7 +155,7 @@ const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const seg = (f, a, b) => ease((f - a) / (b - a));
 const STEPS = [
   [0,   "1 · Print it",           "One piece, no supports",            "It comes off the bed already spinning"],
-  [55,  "2 · Add needles",        "Push 14 needles into the holes",    "0.3–0.4 mm needles, from the top"],
+  [55,  "2 · Add needles",        "Push 14 needles up into the holes", "0.4 mm nozzle-cleaning needles, cut to length with the jig"],
   [105, "3 · Drop it on",         "Drop it on the dosed portafilter", "The spigot keys into the basket, like a dosing funnel"],
   [150, "4 · Turn the knob",      "Hold the rim, turn ~3 times",       "Needles trace overlapping spirographs"],
   [300, "5 · Lift off and tamp",  "Evenly raked, level bed",           "95% stirred after 1 turn, 99.9% after 3"],
@@ -171,7 +171,7 @@ function caption(f) {
 }
 function camAt(f) {
   // camera sweep + dolly between keyframes
-  const k = [[0, 0.9, 0.95, 230], [55, 1.1, 0.7, 190], [105, 1.25, 0.72, 320], [150, 1.35, 0.85, 270],
+  const k = [[0, 0.9, 0.95, 230], [55, 1.1, 0.55, 245], [105, 1.25, 0.72, 320], [150, 1.35, 0.85, 270],
              [300, 1.35, 0.85, 270], [360, 1.55, 1.05, 260]];
   let i = 0; while (i < k.length - 2 && f > k[i + 1][0]) i++;
   const [f0, y0, p0, d0] = k[i], [f1, y1, p1, d1] = k[i + 1];
@@ -187,10 +187,11 @@ window.setFrame = (f) => {
   // portafilter appears for step 3+
   pf.visible = f >= 95;
   pf.position.z = -60 * (1 - seg(f, 95, 115));
-  ground.position.z = f < 95 ? -0.05 : -27.6;           // print bed under the tool, then the counter
+  ground.position.z = f < 52 ? -0.05 : -80;             // print bed under the tool; lifted off it for the needles
   // device height: on the bed (z=0) ... lifted ... set down on the portafilter ... lifted
   let dz = 0;
-  if (f >= 100 && f < 150) dz = 28 * (1 - seg(f, 112, 145));
+  if (f >= 50 && f < 100) dz = 12 * seg(f, 50, 58);
+  if (f >= 100 && f < 150) dz = 28 * (1 - seg(f, 112, 145)) + (f < 112 ? 12 * (1 - seg(f, 100, 112)) : 0);
   if (f >= 300) dz = 30 * seg(f, 302, 335);
   device.position.z = dz;
   // step 1: show it spins free
@@ -206,7 +207,7 @@ window.setFrame = (f) => {
   needles.forEach((n, i) => {
     const s = seg(f, 58 + i * 2.6, 70 + i * 2.6);
     n.mesh.visible = f >= 58 + i * 2.6;
-    n.mesh.position.z = n.z + 40 * (1 - s);
+    n.mesh.position.z = n.z - 40 * (1 - s);      // pushed up from below until they bottom out
   });
   // housing see-through while stirring so the needles stay visible
   M.housing.opacity = 1 - 0.55 * (seg(f, 150, 165) - seg(f, 285, 300));

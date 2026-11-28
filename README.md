@@ -60,6 +60,12 @@ elephant-foot compensation. Slicer settings are in [docs/MECHANISM.md](docs/MECH
 * [`cad/spirographic_wdt_51mm.3mf`](cad/spirographic_wdt_51mm.3mf): **print this.** One plate, as-is, no supports.
 * [`cad/spirographic_wdt_51mm.step`](cad/spirographic_wdt_51mm.step): for other CAD tools.
 * [`cad/spirographic_wdt_51mm.sc`](cad/spirographic_wdt_51mm.sc): the editable SolidCraft design.
+* [`cad/needle_jig.3mf`](cad/needle_jig.3mf): cut-to-length jig for the needles.
+
+**Needles:** 0.4 mm 3D-printer nozzle-cleaning needles (the common 30-pack with knurled
+handles, one pack makes a full set plus spares). Snip the handle off, cut the wire to length
+in the jig, and push it up into its blind hole until it stops. All 14 tips end up at the same
+height. Steps are in [docs/MECHANISM.md](docs/MECHANISM.md#needles).
 
 **What holds it together:** chevron (herringbone) teeth lock every gear vertically to the ring.
 Cone-headed axles, printed inside countersunk gear bores, lock the carrier to the gears.
@@ -92,6 +98,7 @@ cd tools && python3 build_cad.py ../results/gearspresso_final.json ../cad
 * `tools/howto/`: the three.js how-to animation, rendered from the CAD meshes.
 * `tools/make_report.py`: writes and compiles the LaTeX report from the metrics.
 * `tools/tolerance_check.py`: layer-by-layer print-in-place check against a budget-printer error model.
+* `tools/build_jig.py`: builds the needle cut-to-length jig in SolidCraft.
 
 ## Status
 
