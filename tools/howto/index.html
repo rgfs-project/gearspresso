@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Gearspresso: how to use</title>
 <style>
-  html, body { margin: 0; background: #ece7df; overflow: hidden; font-family: "Helvetica Neue", Arial, sans-serif; }
+  html, body { margin: 0; background: #dbd1c3; overflow: hidden; font-family: "Helvetica Neue", Arial, sans-serif; }
   #wrap { position: relative; width: 800px; height: 600px; }
   canvas#gl { display: block; }
   #cap { position: absolute; left: 0; right: 0; top: 18px; text-align: center; color: #2a2118; }
@@ -38,7 +38,7 @@ const D = window.DESIGN;
 const W = 800, H = 600;
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W, H, false);
-renderer.setClearColor(0xece7df);
+renderer.setClearColor(0xdbd1c3);   // same as the lit ground, so views from below match
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, W / H, 1, 2000);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a68, 1.6));
@@ -188,6 +188,7 @@ window.setFrame = (f) => {
   pf.visible = f >= 95;
   pf.position.z = -60 * (1 - seg(f, 95, 115));
   ground.position.z = f < 52 ? -0.05 : -80;             // print bed under the tool; lifted off it for the needles
+  ground.visible = f < 52 || f >= 100;                   // the tool is in mid-air for the needles: no plane to see edge-on
   // device height: on the bed (z=0) ... lifted ... set down on the portafilter ... lifted
   let dz = 0;
   if (f >= 50 && f < 100) dz = 12 * seg(f, 50, 58);
