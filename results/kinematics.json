@@ -9,19 +9,19 @@
    "mesh_frequency_hz_at_1_turn_per_s": 52.0
   },
   {
-   "part": "Gear 2 (12T)",
+   "part": "Gear 2 (15T)",
    "meshes": "ring",
-   "spin_vs_carrier": -4.3333,
-   "spin_vs_basket": -3.3333,
-   "rpm_at_1_turn_per_s": -200.0,
+   "spin_vs_carrier": -3.4667,
+   "spin_vs_basket": -2.4667,
+   "rpm_at_1_turn_per_s": -148.0,
    "mesh_frequency_hz_at_1_turn_per_s": 52.0
   },
   {
-   "part": "Gear 3 (14T)",
+   "part": "Gear 3 (17T)",
    "meshes": "ring",
-   "spin_vs_carrier": -3.7143,
-   "spin_vs_basket": -2.7143,
-   "rpm_at_1_turn_per_s": -162.9,
+   "spin_vs_carrier": -3.0588,
+   "spin_vs_basket": -2.0588,
+   "rpm_at_1_turn_per_s": -123.5,
    "mesh_frequency_hz_at_1_turn_per_s": 52.0
   },
   {
@@ -38,171 +38,171 @@
    "rpm_at_1_turn_per_s": 60.0
   }
  ],
- "pattern_repeat_turns": 105,
+ "pattern_repeat_turns": 255,
  "needle_speeds_at_1_turn_per_s": [
   {
    "needle": "G3.1",
-   "path_mm_per_turn": 133.4,
-   "mean_mm_s": 133.4,
-   "max_mm_s": 192.7,
-   "min_mm_s": 46.0,
+   "path_mm_per_turn": 119.1,
+   "mean_mm_s": 119.1,
+   "max_mm_s": 174.1,
+   "min_mm_s": 45.8,
    "radius_range_mm": [
-    14.7,
-    23.3
+    12.54,
+    22.46
    ]
   },
   {
    "needle": "G3.2",
-   "path_mm_per_turn": 126.7,
-   "mean_mm_s": 126.7,
-   "max_mm_s": 192.7,
-   "min_mm_s": 46.0,
+   "path_mm_per_turn": 120.2,
+   "mean_mm_s": 120.2,
+   "max_mm_s": 173.0,
+   "min_mm_s": 46.9,
    "radius_range_mm": [
-    14.7,
-    23.3
+    12.63,
+    22.37
    ]
   },
   {
    "needle": "G3.3",
-   "path_mm_per_turn": 136.0,
-   "mean_mm_s": 136.0,
-   "max_mm_s": 192.7,
-   "min_mm_s": 46.0,
+   "path_mm_per_turn": 120.2,
+   "mean_mm_s": 120.2,
+   "max_mm_s": 174.2,
+   "min_mm_s": 45.7,
    "radius_range_mm": [
-    14.7,
-    23.3
+    12.53,
+    22.47
    ]
   },
   {
    "needle": "G3.4",
-   "path_mm_per_turn": 132.8,
-   "mean_mm_s": 132.8,
-   "max_mm_s": 192.7,
-   "min_mm_s": 46.0,
+   "path_mm_per_turn": 119.5,
+   "mean_mm_s": 119.5,
+   "max_mm_s": 172.2,
+   "min_mm_s": 47.7,
    "radius_range_mm": [
-    14.7,
-    23.3
+    12.69,
+    22.31
    ]
   },
   {
    "needle": "G3.5",
-   "path_mm_per_turn": 128.3,
-   "mean_mm_s": 128.3,
-   "max_mm_s": 192.7,
-   "min_mm_s": 46.0,
+   "path_mm_per_turn": 118.0,
+   "mean_mm_s": 118.0,
+   "max_mm_s": 173.7,
+   "min_mm_s": 46.2,
    "radius_range_mm": [
-    14.7,
-    23.3
+    12.57,
+    22.43
    ]
   },
   {
    "needle": "G3.6",
-   "path_mm_per_turn": 128.4,
-   "mean_mm_s": 128.4,
-   "max_mm_s": 191.8,
-   "min_mm_s": 46.9,
+   "path_mm_per_turn": 118.7,
+   "mean_mm_s": 118.7,
+   "max_mm_s": 172.5,
+   "min_mm_s": 47.5,
    "radius_range_mm": [
-    14.75,
-    23.25
+    12.67,
+    22.33
    ]
   },
   {
    "needle": "G4.1",
-   "path_mm_per_turn": 181.3,
-   "mean_mm_s": 181.3,
-   "max_mm_s": 214.3,
-   "min_mm_s": 136.3,
+   "path_mm_per_turn": 114.6,
+   "mean_mm_s": 114.6,
+   "max_mm_s": 137.5,
+   "min_mm_s": 84.1,
    "radius_range_mm": [
-    1.55,
-    13.95
+    0.65,
+    9.15
    ]
   },
   {
    "needle": "G4.2",
-   "path_mm_per_turn": 157.6,
-   "mean_mm_s": 157.6,
+   "path_mm_per_turn": 172.1,
+   "mean_mm_s": 172.1,
    "max_mm_s": 198.6,
-   "min_mm_s": 120.6,
+   "min_mm_s": 145.2,
    "radius_range_mm": [
-    0.85,
-    13.26
+    3.35,
+    11.85
    ]
   },
   {
    "needle": "G4.3",
-   "path_mm_per_turn": 142.6,
-   "mean_mm_s": 142.6,
-   "max_mm_s": 174.4,
-   "min_mm_s": 96.5,
+   "path_mm_per_turn": 165.1,
+   "mean_mm_s": 165.1,
+   "max_mm_s": 187.8,
+   "min_mm_s": 134.3,
    "radius_range_mm": [
-    0.21,
-    12.19
-   ]
-  },
-  {
-   "needle": "G4.4",
-   "path_mm_per_turn": 102.5,
-   "mean_mm_s": 102.5,
-   "max_mm_s": 132.9,
-   "min_mm_s": 54.9,
-   "radius_range_mm": [
-    2.05,
-    10.35
+    2.87,
+    11.37
    ]
   },
   {
    "needle": "post 1",
-   "path_mm_per_turn": 146.4,
-   "mean_mm_s": 146.4,
-   "max_mm_s": 146.4,
-   "min_mm_s": 146.4,
+   "path_mm_per_turn": 145.1,
+   "mean_mm_s": 145.1,
+   "max_mm_s": 145.1,
+   "min_mm_s": 145.1,
    "radius_range_mm": [
-    23.3,
-    23.3
+    23.1,
+    23.1
    ]
   },
   {
    "needle": "post 2",
-   "path_mm_per_turn": 138.0,
-   "mean_mm_s": 138.0,
-   "max_mm_s": 138.0,
-   "min_mm_s": 138.0,
+   "path_mm_per_turn": 136.7,
+   "mean_mm_s": 136.7,
+   "max_mm_s": 136.7,
+   "min_mm_s": 136.7,
    "radius_range_mm": [
-    21.96,
-    21.96
+    21.76,
+    21.76
    ]
   },
   {
    "needle": "post 3",
-   "path_mm_per_turn": 128.7,
-   "mean_mm_s": 128.7,
-   "max_mm_s": 128.7,
-   "min_mm_s": 128.7,
+   "path_mm_per_turn": 127.5,
+   "mean_mm_s": 127.5,
+   "max_mm_s": 127.5,
+   "min_mm_s": 127.5,
    "radius_range_mm": [
-    20.48,
-    20.48
+    20.29,
+    20.29
    ]
   },
   {
    "needle": "post 4",
-   "path_mm_per_turn": 115.7,
-   "mean_mm_s": 115.7,
-   "max_mm_s": 115.7,
-   "min_mm_s": 115.7,
+   "path_mm_per_turn": 117.7,
+   "mean_mm_s": 117.7,
+   "max_mm_s": 117.7,
+   "min_mm_s": 117.7,
    "radius_range_mm": [
-    18.42,
-    18.42
+    18.73,
+    18.73
+   ]
+  },
+  {
+   "needle": "post 5",
+   "path_mm_per_turn": 105.5,
+   "mean_mm_s": 105.5,
+   "max_mm_s": 105.5,
+   "min_mm_s": 105.5,
+   "radius_range_mm": [
+    16.79,
+    16.79
    ]
   }
  ],
- "total_needle_path_mm_per_turn": 1898.0,
+ "total_needle_path_mm_per_turn": 1800.0,
  "needle_min_distance_mm": {
-  "value": 6.57,
+  "value": 7.39,
   "pair": [
-   "post 3",
-   "G4.1"
+   "post 4",
+   "G3.3"
   ],
-  "over_turns": 105
+  "over_turns": 255
  },
  "coverage_vs_turns": {
   "turns": [
@@ -248,74 +248,74 @@
    10.0
   ],
   "relative_dot": [
-   0.3607,
-   0.61,
-   0.8157,
-   0.9469,
-   0.9652,
-   0.9803,
-   0.9926,
-   0.9986,
-   0.9993,
-   0.9997,
-   0.9999,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0
+   0.3306,
+   0.5771,
+   0.7921,
+   0.9364,
+   0.9526,
+   0.9658,
+   0.9771,
+   0.9849,
+   0.9868,
+   0.9876,
+   0.9889,
+   0.9896,
+   0.9895,
+   0.9884,
+   0.9896,
+   0.9884,
+   0.9896,
+   0.9884,
+   0.9896,
+   0.9884,
+   0.9897,
+   0.9884,
+   0.9897,
+   0.9884,
+   0.9898,
+   0.9884,
+   0.9898,
+   0.9901,
+   0.9898,
+   0.9901,
+   0.9898,
+   0.9901,
+   0.9898,
+   0.9901,
+   0.9901,
+   0.9902,
+   0.9901,
+   0.9902,
+   0.9903,
+   0.9902
   ],
   "physical_1.8mm_dot": [
-   0.4157,
-   0.6757,
-   0.875,
-   0.9812,
-   0.9889,
-   0.9951,
+   0.3784,
+   0.6399,
+   0.856,
+   0.9803,
+   0.9872,
+   0.9923,
+   0.9963,
    0.9989,
+   0.9995,
+   0.9996,
    0.9999,
-   0.9999,
    1.0,
    1.0,
+   0.9998,
    1.0,
+   0.9998,
    1.0,
+   0.9998,
    1.0,
+   0.9998,
    1.0,
+   0.9998,
    1.0,
+   0.9998,
    1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
-   1.0,
+   0.9998,
    1.0,
    1.0,
    1.0,
@@ -333,14 +333,14 @@
   ]
  },
  "dead_zones": {
-  "never_stirred_after_3_turns_mm2": 0.06,
-  "never_stirred_after_6_turns_mm2": 0.0,
+  "never_stirred_after_3_turns_mm2": 18.76,
+  "never_stirred_after_6_turns_mm2": 17.18,
   "turns_until_95pct_area_stirred": 1.0,
-  "last_spot_stirred_at_turn": 3.65
+  "last_spot_stirred_at_turn": 5.9
  },
  "passes_after_3_turns": {
-  "median": 4.3,
-  "p5": 2.0,
-  "p95": 6.8
+  "median": 4.1,
+  "p5": 1.7,
+  "p95": 6.5
  }
 }
