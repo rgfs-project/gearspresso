@@ -166,6 +166,10 @@ Known open issues, with numbers in the [report](docs/report/gearspresso.pdf):
   fines fall back out, but oil and fines build up, so rinse it now and then
   ([cleaning](docs/MECHANISM.md#coffee-grounds-and-cleaning)).
 * **Needle retention** is a press fit that hasn't been measured; CA glue is the fallback.
+* **Needle holes too close to the edge.** 8 of the 14 needle holes have under 0.8 mm of wall to the
+  outside of the part; the 14T gear's six have only 0.20 mm at the bed. A wall that thin may split
+  when the needle goes in. Not fixed yet: the 14T gear can't fit 0.8 mm walls on both sides of its
+  holes with the current gear train ([study, finding 16](docs/engineering/ENGINEERING_STUDY.md)).
 
 If your first print binds or rattles, change `backlash` in `tools/build_cad.py` and rebuild. The
 first-spin and tuning notes are in [docs/MECHANISM.md](docs/MECHANISM.md).

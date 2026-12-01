@@ -192,6 +192,13 @@ V["R4_EXTRA"] = f"about {dt4}\\,min and {dg4:.1f}\\,g"
 V["OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}"
 V["OPEN_MM2"], V["FLOOR_MM2"], V["FLOOR_G"] = str(uo["slices"][0]["open_mm2"]), str(uo["dust_floor_estimate"]["open_mm2"]), f"{uo['dust_floor_estimate']['mass_g_1mm_PLA']:.1f}"
 V["EVEN_TEXT"] = open(os.path.join(ROOT, "results", "evenness_study.tex")).read().strip()
+hw = RES("needle_hole_walls_rev4.json")
+_hw = lambda body, k: min(r[k] for r in hw["holes"] if r["body"] == body)
+V["HW_14_BED"], V["HW_14_ABOVE"] = f"{_hw('Gear3_14T', 'min_wall_spigot_zone_mm'):.2f}", f"{_hw('Gear3_14T', 'min_wall_above_mm'):.2f}"
+V["HW_20"], V["HW_20_ABOVE"], V["HW_POST"] = f"{_hw('Gear4_20T', 'min_wall_mm'):.2f}", f"{_hw('Gear4_20T', 'min_wall_above_mm'):.2f}", f"{_hw('Carrier', 'min_wall_mm'):.2f}"
+V["HW_N_THIN"] = str(len(hw["thin"]))
+_b = hw["gear14_bed_band"]
+V["HW_BAND"], V["HW_CSK"], V["HW_TRIM"], V["HW_LEFT"] = (f"{_b[k]:.2f}" for k in ("band_mm", "countersink_r_mm", "trimmed_body_r_mm", "walls_left_total_mm"))
 V["COV3"], V["COV_MAX"] = (f"{100 * rel['coverage'][k]:.1f}".replace("100.0", "100") for k in ("3", "4"))
 
 # ---- reach, tug factors, kinematics vs original ----

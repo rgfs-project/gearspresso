@@ -243,6 +243,14 @@ What remains is a TPU bumper, or simply not dropping it on tile.
 \item \textbf{Needle retention (to test).} A press fit, loaded sideways rather than along the needle, so walking out is unlikely but unmeasured. The coupon has
 a gear hole and a post hole for a pull-out test; CA glue at the hole mouth is the fallback.
 \item \textbf{Evenness (partly fixed in revision 4).} @@EVEN_TEXT@@
+\item \textbf{Needle holes too close to the edge (open, found after revision 4).} Every needle hole is closed, but @@HW_N_THIN@@ of the 14 have less
+than 0.8\,mm (two perimeters) of plastic between the hole and the outside of the part (\texttt{tools/hole\_walls.py}). Worst are the six 14T holes: @@HW_14_BED@@\,mm
+in the spigot zone, where the 45° first-layer relief eats into the wall at the bed, and @@HW_14_ABOVE@@\,mm above it. One 20T hole has @@HW_20@@\,mm at the bed and @@HW_20_ABOVE@@\,mm above, and
+one carrier post @@HW_POST@@\,mm at the bed. A wall that thin may print as a single broken line, or split when the needle is pushed in, leaving the needle in a groove.
+The layout search allowed it: it asks for a 0.4\,mm wall in the spigot zone and 0.45\,mm elsewhere. The 20T hole and the post can move inward. The 14T gear cannot
+meet 0.8\,mm on both sides with the current gear train: at the bed its hole has to fit between the axle countersink (r = @@HW_CSK@@\,mm) and the spigot-zone trim
+(r = @@HW_TRIM@@\,mm), a @@HW_BAND@@\,mm band that leaves @@HW_LEFT@@\,mm of wall in total. Options: favour the outer wall and let the hole graze the countersink for its
+first layers, give the needles to other gears, or change the 14T gear; each needs a new layout search and rebuild.
 \end{enumerate}
 
 \section{Corrections in this revision}

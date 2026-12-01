@@ -29,6 +29,7 @@ re-run. Figures are in this folder. Sections D1–D4 were first run on the origi
 | 13 | The robust layout is less even (CV 0.138 vs 0.109) | Low | **Partly fixed in revision 4**: same gears, re-optimized needles, CV 0.119 (99 % worst interior ring). A CV of 0.104 was reached first, but only with 14T needles in holes that broke out of the gear (finding 15) |
 | 15 | The 14T gear's six needle holes were open grooves over their lowest 3–4.5 mm in every design up to revision 3 (the spigot zone trims the gear body to 5.0 mm, the holes reached 5.15 mm). Found by the new needle-hole closure check | High | **Fixed in revision 4**: the layout search checks hole walls against the trimmed body; 14T needles at 4.15–4.3 mm, post needles may sit 0.3 mm outward in their posts, 0.4 mm clearance to the spigot bore; coverage re-optimized (100 % at 3 turns). The coupon's needle hole had the same fault and now uses the 14T gear |
 | 14 | The drop model used the original's part masses for every design and checked only the ring meshes | High (analysis) | Fixed: masses come from each design's own bodies, and the child gear's mesh is a second load path. B's 1 m SFs corrected to 1.14 / 0.46 (were 1.44 / 0.58) |
+| 16 | Needle holes too close to the edge: 8 of 14 holes have under 0.8 mm (two perimeters) of wall to the outside of the part. The six 14T holes have 0.20 mm at the bed (the 45° first-layer relief cuts into it) and 0.90 mm above the spigot zone; one 20T hole 0.25 / 0.45 mm; one carrier post 0.30 mm at the bed. The layout search only asked for 0.4 mm in the spigot zone and 0.45 mm elsewhere. Found by human review of the CAD; measured by `tools/hole_walls.py` → `results/needle_hole_walls_rev4.json` | Medium (print) | **Open.** The 20T hole and the post can move inward. The 14T gear can't have 0.8 mm on both sides with the current gear train: at the bed its hole must fit between the axle countersink (r = 3.35 mm) and the spigot-zone trim (r = 5.10 mm), 1.75 mm for a 0.8 mm hole. Needs a decision (favour the outer wall, move the needles to other gears, or change the 14T gear), then a new layout search and rebuild |
 
 ---
 
@@ -234,6 +235,7 @@ so the teeth load first whatever stop is added. A PLA bumper can't store the dro
 | Layer check, 0.16 mm layers | pass (0.091 mm) |
 | Printer error it takes before parts touch | 0.17 mm per side (fuses at 0.18) |
 | Needle holes closed at every height | yes, every gear |
+| Thinnest wall around a needle hole (`tools/hole_walls.py`) | 0.20 mm (14T, at the bed); 8 of 14 holes under 0.8 mm (finding 16) |
 | Thinnest housing wall above the 0.8 mm lip | 1.06 mm |
 | Overhangs past 47° / past 60° | 0.26 / 0.0 mm² (tessellation slivers on helical tooth tips) |
 | Longest bridge | 30.3 mm (the coupon tests 31.6 mm) |

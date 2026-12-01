@@ -287,6 +287,14 @@ a gear hole and a post hole for a pull-out test; CA glue at the hole mouth is th
 14T needles sat at 4.75\,mm, in holes that break out of the trimmed gear body (corrections). Re-optimised under the corrected hole rule, with the
 post needles allowed 0.3\,mm outward and a 0.4\,mm spigot clearance, the revision 4 layout reaches CV 0.119 (B: 0.138, original: 0.109) with the same four gears, a 99\,\%
 worst interior ring at 0.8\,mm stir, and the same torque as B. Evenness is partly recovered, not fully, and coverage beats the benchmark at every turn count.
+\item \textbf{Needle holes too close to the edge (open, found after revision 4).} Every needle hole is closed, but 8 of the 14 have less
+than 0.8\,mm (two perimeters) of plastic between the hole and the outside of the part (\texttt{tools/hole\_walls.py}). Worst are the six 14T holes: 0.20\,mm
+in the spigot zone, where the 45° first-layer relief eats into the wall at the bed, and 0.90\,mm above it. One 20T hole has 0.25\,mm at the bed and 0.45\,mm above, and
+one carrier post 0.30\,mm at the bed. A wall that thin may print as a single broken line, or split when the needle is pushed in, leaving the needle in a groove.
+The layout search allowed it: it asks for a 0.4\,mm wall in the spigot zone and 0.45\,mm elsewhere. The 20T hole and the post can move inward. The 14T gear cannot
+meet 0.8\,mm on both sides with the current gear train: at the bed its hole has to fit between the axle countersink (r = 3.35\,mm) and the spigot-zone trim
+(r = 5.10\,mm), a 1.75\,mm band that leaves 0.95\,mm of wall in total. Options: favour the outer wall and let the hole graze the countersink for its
+first layers, give the needles to other gears, or change the 14T gear; each needs a new layout search and rebuild.
 \end{enumerate}
 
 \section{Corrections in this revision}

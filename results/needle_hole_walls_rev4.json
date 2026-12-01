@@ -1,0 +1,214 @@
+{
+ "source": "../cad/spirographic_wdt_51mm.3mf",
+ "holes": [
+  {
+   "body": "Carrier",
+   "x": -7.3,
+   "y": 19.1,
+   "r_from_axis": 20.45,
+   "min_wall_mm": 1.1,
+   "min_wall_spigot_zone_mm": 1.1,
+   "min_wall_above_mm": 1.1
+  },
+  {
+   "body": "Carrier",
+   "x": 17.7,
+   "y": -13.0,
+   "r_from_axis": 21.96,
+   "min_wall_mm": 1.1,
+   "min_wall_spigot_zone_mm": 1.1,
+   "min_wall_above_mm": 1.1
+  },
+  {
+   "body": "Carrier",
+   "x": 18.4,
+   "y": -1.4,
+   "r_from_axis": 18.45,
+   "min_wall_mm": 1.1,
+   "min_wall_spigot_zone_mm": 1.1,
+   "min_wall_above_mm": 1.1
+  },
+  {
+   "body": "Carrier",
+   "x": 22.5,
+   "y": 6.2,
+   "r_from_axis": 23.34,
+   "min_wall_mm": 0.3,
+   "min_wall_spigot_zone_mm": 0.3,
+   "min_wall_above_mm": 0.8
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -16.9,
+   "y": -14.4,
+   "r_from_axis": 22.2,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -14.9,
+   "y": -10.6,
+   "r_from_axis": 18.29,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -14.7,
+   "y": -18.0,
+   "r_from_axis": 23.24,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -10.5,
+   "y": -18.0,
+   "r_from_axis": 20.84,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -10.5,
+   "y": -10.5,
+   "r_from_axis": 14.85,
+   "min_wall_mm": 0.25,
+   "min_wall_spigot_zone_mm": 0.25,
+   "min_wall_above_mm": 0.95
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -8.3,
+   "y": -14.2,
+   "r_from_axis": 16.45,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear4_20T",
+   "x": -9.6,
+   "y": 3.8,
+   "r_from_axis": 10.32,
+   "min_wall_mm": 0.94,
+   "min_wall_spigot_zone_mm": 0.94,
+   "min_wall_above_mm": 1.14
+  },
+  {
+   "body": "Gear4_20T",
+   "x": 1.3,
+   "y": 6.1,
+   "r_from_axis": 6.24,
+   "min_wall_mm": 3.85,
+   "min_wall_spigot_zone_mm": 3.85,
+   "min_wall_above_mm": 4.05
+  },
+  {
+   "body": "Gear4_20T",
+   "x": 3.1,
+   "y": 4.5,
+   "r_from_axis": 5.46,
+   "min_wall_mm": 2.01,
+   "min_wall_spigot_zone_mm": 2.01,
+   "min_wall_above_mm": 2.21
+  },
+  {
+   "body": "Gear4_20T",
+   "x": 4.3,
+   "y": 2.4,
+   "r_from_axis": 4.92,
+   "min_wall_mm": 0.25,
+   "min_wall_spigot_zone_mm": 0.25,
+   "min_wall_above_mm": 0.45
+  }
+ ],
+ "thin": [
+  {
+   "body": "Carrier",
+   "x": 22.5,
+   "y": 6.2,
+   "r_from_axis": 23.34,
+   "min_wall_mm": 0.3,
+   "min_wall_spigot_zone_mm": 0.3,
+   "min_wall_above_mm": 0.8
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -16.9,
+   "y": -14.4,
+   "r_from_axis": 22.2,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -14.9,
+   "y": -10.6,
+   "r_from_axis": 18.29,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -14.7,
+   "y": -18.0,
+   "r_from_axis": 23.24,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -10.5,
+   "y": -18.0,
+   "r_from_axis": 20.84,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -10.5,
+   "y": -10.5,
+   "r_from_axis": 14.85,
+   "min_wall_mm": 0.25,
+   "min_wall_spigot_zone_mm": 0.25,
+   "min_wall_above_mm": 0.95
+  },
+  {
+   "body": "Gear3_14T",
+   "x": -8.3,
+   "y": -14.2,
+   "r_from_axis": 16.45,
+   "min_wall_mm": 0.2,
+   "min_wall_spigot_zone_mm": 0.2,
+   "min_wall_above_mm": 0.9
+  },
+  {
+   "body": "Gear4_20T",
+   "x": 4.3,
+   "y": 2.4,
+   "r_from_axis": 4.92,
+   "min_wall_mm": 0.25,
+   "min_wall_spigot_zone_mm": 0.25,
+   "min_wall_above_mm": 0.45
+  }
+ ],
+ "gear14_bed_band": {
+  "countersink_r_mm": 3.35,
+  "trimmed_body_r_mm": 5.1,
+  "band_mm": 1.75,
+  "hole_d_mm": 0.8,
+  "walls_left_total_mm": 0.95,
+  "two_perimeter_walls_fit": false,
+  "outer_0p8_wall_fits": true
+ }
+}
