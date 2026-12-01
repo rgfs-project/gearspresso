@@ -1,5 +1,8 @@
 """Compare design alternatives on coverage, robustness, parts, print time, material,
-operating force, size, strength and verification. usage: python compare_designs.py"""
+operating force, size, strength and verification.
+usage: python compare_designs.py [--only "Rev 5 (current)" ...]
+--only recomputes the named designs and keeps the other rows of results/design_comparison.json
+(the alternatives' exported bodies are not committed, so they can only be re-run after rebuilding them)."""
 import json, math, os, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
@@ -11,12 +14,14 @@ R = lambda *p: os.path.join(ROOT, *p)
 HARD = {"root_fillet": 0.3, "face": 10.0, "collar_h": 0.5, "post_offset_neck": True, "knob_at_r": 20.0,
         "knob_r": 5.5, "housing_top": 21.0}
 REV4 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "rev4_params.json")))
+REV5 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "rev5_params.json")))
 DESIGNS = [
     ("Original", "results/gearspresso_final.json", "cad/alternatives/original", {}, "as_printed"),
     ("A: Robust layout", "results/alt_A_robust.json", "cad/alternatives/A_robust", {}, "as_printed"),
     ("B: Hardened", "results/alt_B_hardened.json", "cad/alternatives/B_hardened", HARD, "with_fillet"),
     ("C: Lean (3 gears)", "results/alt_C_lean.json", "cad/alternatives/C_lean", {}, "as_printed"),
-    ("Rev 4 (new design)", "results/rev4_layout.json", "cad", REV4, "with_fillet"),
+    ("Rev 4 (new design)", "results/rev4_layout.json", "cad/alternatives/rev4", REV4, "with_fillet"),
+    ("Rev 5 (current)", "results/rev5_layout.json", "cad", REV5, "with_fillet"),
 ]
 BENCH = {1: 0.9029, 2: 0.9890, 3: 0.9993}
 
@@ -42,9 +47,14 @@ def knob_radius(g, P):
     return min(cols, key=lambda r: abs(r - P["knob_at_r"]))
 
 
-def main():
+def main(only=None):
     rows = []
+    old = {r["design"]: r for r in json.load(open(R("results", "design_comparison.json")))["designs"]} if only else {}
     for name, dpath, cdir, P, tooth in DESIGNS:
+        if only and name not in only:
+            if name in old:
+                rows.append(old[name])
+            continue
         if not os.path.exists(R(dpath)):
             continue
         g = load(R(dpath)); res = resolve(g)
@@ -94,4 +104,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    a = sys.argv[1:]
+    main(a[a.index("--only") + 1:] if "--only" in a else None)

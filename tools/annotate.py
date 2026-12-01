@@ -48,7 +48,7 @@ def callouts(src, dst, title, notes, size=(1240, 640), offset=(140, 20)):
 
 
 def layout(dst):
-    d = json.load(open(os.path.join(ROOT, "results", "rev4_layout.json")))
+    d = json.load(open(os.path.join(ROOT, "results", "rev5_layout.json")))
     gears = [Planet(g["np"], g["alpha"], [tuple(p) for p in g["pins"]], g["parent"]) for g in d["gears"]]
     res = resolve(gears); ph = gear_phases(gears, res)
     fig, ax = plt.subplots(figsize=(9, 9))
@@ -83,13 +83,15 @@ def layout(dst):
     ax.text(0, -44, "carrier web (outline, above the gears) · orange posts carry 1 needle each · white dots = needles",
             ha="center", fontsize=9, color="#5b4c3e")
     ax.set_xlim(-46, 46); ax.set_ylim(-46, 46); ax.set_aspect("equal"); ax.set_axis_off()
-    ax.set_title("Gearspresso revision 4 layout, seen from above (exact tooth profiles)", fontsize=12)
+    ax.set_title("Gearspresso revision 5 layout, seen from above (exact tooth profiles)", fontsize=12)
     fig.tight_layout(); fig.savefig(dst, dpi=110); plt.close(fig)
 
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
+    if "--layout-only" in sys.argv:
+        layout(f"{out}/layout_annotated.png"); print("ok"); sys.exit()
     R = os.path.join(ROOT, "renders")
     callouts(section, f"{out}/annotated_section.png", "Revision 4: cross-section through the tool axis and the 14T gear's axle (SolidCraft)", [
         ((150, 300), (14, 300), "45° shoulder rests on the\nbasket rim (no supports)"),

@@ -45,9 +45,9 @@
   "printable_tip_lost_mm_12T": 0.217,
   "contact_ratio_12T_ring_printed": 1.46,
   "slicer": {
-   "estimated_time": "1h 57m 23s",
-   "filament_g": "27.53",
-   "filament_m": 9.23,
+   "estimated_time": "1h 56m 40s",
+   "filament_g": "28.07",
+   "filament_m": 9.41,
    "layers": 135,
    "warnings": [
     "print warning: Detected print stability issues:"
@@ -92,9 +92,9 @@
   "printable_tip_lost_mm_12T": 0.23,
   "contact_ratio_12T_ring_printed": 1.29,
   "slicer": {
-   "estimated_time": "1h 56m 35s",
-   "filament_g": "27.09",
-   "filament_m": 9.08,
+   "estimated_time": "2h 0m 49s",
+   "filament_g": "27.88",
+   "filament_m": 9.35,
    "layers": 135,
    "warnings": [
     "print warning: Detected print stability issues:"
@@ -138,22 +138,22 @@
   },
   "layer_check_own_printer_no_ef_comp": {
    "pass": false,
-   "min_air_mm": -0.102,
+   "min_air_mm": -0.101,
    "min_gap_mm": 0.481,
    "vertical_air_layers": 2
   },
   "layer_check_budget_printer": {
    "pass": true,
-   "min_air_mm": 0.098,
+   "min_air_mm": 0.099,
    "min_gap_mm": 0.481,
    "vertical_air_layers": 2
   },
   "printable_tip_lost_mm_12T": 0.263,
   "contact_ratio_12T_ring_printed": 1.19,
   "slicer": {
-   "estimated_time": "1h 53m 23s",
-   "filament_g": "26.64",
-   "filament_m": 8.93,
+   "estimated_time": "2h 2m 26s",
+   "filament_g": "28.16",
+   "filament_m": 9.44,
    "layers": 136,
    "warnings": [
     "print warning: Detected print stability issues:"

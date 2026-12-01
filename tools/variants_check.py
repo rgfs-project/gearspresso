@@ -1,6 +1,6 @@
-"""Check each tolerance variant of the main design (revision 4) against the printer it targets. usage: python variants_check.py"""
+"""Check each tolerance variant of the main design (revision 5) against the printer it targets. usage: python variants_check.py"""
 import json, os, subprocess, sys
-HARD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "rev4_params.json")))
+HARD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "rev5_params.json")))
 V = {
  "tight": (dict(HARD, backlash=0.15, addendum=1.0, dedendum=1.3, axle_clear=0.45, body_gap=0.4, web_gap=1.0, floor_gap=0.6, spigot_gap=0.4), "../cad/variants/tight", (0.10, 0.15), "well-tuned printer (+-0.10 mm XY, 0.15 mm raw elephant's foot)"),
  "standard": (HARD, "../cad", (0.15, 0.25), "budget printer, Ender 3 V3 SE class (+-0.15 mm XY, 0.25 mm raw elephant's foot)"),
