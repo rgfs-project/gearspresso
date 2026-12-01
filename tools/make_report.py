@@ -13,7 +13,7 @@ for src in ("renders/gearspresso_coverage.png", "renders/gearspresso_density.png
             "renders/iso_top.png", "renders/iso_bottom.png", "renders/bottom.png", "renders/howto_sheet.png",
             "renders/alternatives_sheet.png", "docs/engineering/annotated_section.png", "docs/engineering/fea_tooth.png",
             "docs/engineering/kin_dead_zones.png", "docs/engineering/kin_coverage_vs_turns.png",
-            "docs/engineering/layout_annotated.png", "renders/rev4_bottom.png"):
+            "docs/engineering/layout_annotated.png", "renders/rev4_bottom.png", "renders/rev5_bottom.png"):
     p = os.path.join(ROOT, src)
     if os.path.exists(p):
         shutil.copy(p, R)

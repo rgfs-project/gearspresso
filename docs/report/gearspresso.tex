@@ -103,7 +103,7 @@ for print-in-place, because every gear must start on the bed and the needles lea
 is open in revision 5, against 81\,\% for B. The rings are 0.75\,mm: the 0.5\,mm body gap plus 0.25\,mm of first-layer relief. With 0.5\,mm the first builds failed the
 layer check without elephant's-foot compensation, next to gear 2 (whose own relief chamfer is limited to 0.25\,mm by its countersink) and at the spigot. (Insetting
 only the floor's first layer would have been neater, but SolidCraft's boolean kernel rejected both ways of building it.)
-\begin{figure}[H]\centering\includegraphics[width=0.55\linewidth]{rev4_bottom.png}\caption{Revision 4 from below: the dust floor (SolidCraft). Revision 5's floor is the same idea around its own gears; its layout is in Appendix~A.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.55\linewidth]{rev5_bottom.png}\caption{Revision 5 from below: the dust floor around the three ring gears' bottom bodies, with the five post needles and the gear needles exiting through it (SolidCraft render).}\end{figure}
 
 \textbf{Housing wall (revision 3).} The spigot is 50.6\,mm outside and its bore 49\,mm, so the lip that drops into the basket is 0.8\,mm thick (two
 perimeters) over its 3\,mm height. In revisions 1 and 2 the bore then flared outward parallel to the 45° shoulder, so the wall stayed 0.8\,mm
@@ -233,7 +233,7 @@ Height (mm) & 25.5 & 25.5 & 27.0 & 25.5 & 27.0 & 27.0 \\
 Thinnest housing wall above the lip (mm) & 1.06 & 1.06 & 1.06 & 1.06 & 1.06 & 1.06 \\
 Interferences / layer check & 0 / pass & 0 / pass & 0 / pass & 0 / pass & 0 / pass & 0 / pass \\
 \bottomrule\end{tabular}\end{table}
-\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{alternatives_sheet.png}\caption{Alternatives A, B, C and revision 4 (top and underside). Revision 5 is not rendered here; its layout is in Appendix~A and Figure~\ref{fig:layout5}.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.85\linewidth]{alternatives_sheet.png}\caption{Alternatives A, B, C, revision 4 and revision 5, the current design (top and underside). Revision 5 is a SolidCraft raster render of its decimated exported meshes, so it looks a little softer than the others.}\end{figure}
 Finger force is the torque divided by the knob radius, so it depends mostly on where the knob is: the torque row is the fair
 comparison of the gear trains (Original 32, A 31, B 31, C 24, Rev 4 (new design) 30, Rev 5 (current) 29\,N\,mm). B's drop from 6.1 to 1.6\,N comes from moving the knob
 from $r\approx5$\,mm to $r=20$\,mm, not from better gearing. C's 2.0\,N comes from its knob sitting on an axle at 12.5\,mm.
@@ -353,7 +353,7 @@ knob-tug increase and the housing-wall figure are now derived in the text, and t
 \textbf{Revision 5.} Human review of the revision 4 CAD found needle holes with walls down to 0.2\,mm, which none of the checks measured: they confirmed
 the holes were closed, not how thick their walls were. \texttt{tools/hole\_walls.py} now measures every hole's wall and \texttt{verify\_design.py} runs it
 against the layout rule, which is now 0.6\,mm. The same review checked the study against the report and applied its corrections (D1 and D2 of the
-study now describe the current design). The SolidCraft renders in this report (cross-section, underside, alternatives sheet) still show revision 4; the layout
+study now describe the current design). The alternatives sheet and the underside view now include revision 5; the annotated cross-section is still a revision 4 render. The layout
 figure, the coverage and density figures and every number come from revision 5.
 
 \section{Limitations}

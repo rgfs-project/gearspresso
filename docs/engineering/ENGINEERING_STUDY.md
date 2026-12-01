@@ -180,6 +180,11 @@ and 1.44 / 0.58 (B) from the old one-path model with the original's masses.
   | **Standard (main file)** | ±0.15 mm, Ender 3 V3 SE class | 0.22 / 0.60 / 0.5 / 0.4 | pass (0.091 mm air) | pass (0.091 mm air) | pass (0.091 mm air) | 2h 0m 49s, 27.88 g | 1.29 |
   | Loose | ±0.20 mm, sloppy or over-extruding | 0.27 / 0.75 / 0.6 / 0.5 | pass (0.081 mm air) | **fail** (-0.101) | pass (0.099 mm air) | 2h 2m 26s, 28.16 g | 1.19 |
 
+  The slicer's weights put loose (28.16 g) above tight (28.07 g) and standard (27.88 g), unlike
+  revision 4. The geometry is in the expected order (CAD volume: tight 33,992, standard 33,331,
+  loose 32,728 mm³); the slicer lays more perimeter and infill moves into loose's wider gaps, so the
+  filament figure reverses. It is a slicer artifact, 0.3 g across the three.
+
   Tight is for accurate printers only (it fails on a budget printer by design). Loose needs the
   elephant-foot compensation the print settings already call for.
 
@@ -272,7 +277,9 @@ hole (`HOLE_WALL` / `HOLE_WALL_MIN` in `tools/wdtsim.py`), against 0.4–0.45 mm
 
 Not re-run: the alternatives' rows in D5 (their exported bodies are not committed) and the test
 coupon, which still carries a 14T gear: it remains the first print, but its bridge is now shorter
-than the tool's longest. The SolidCraft renders and the how-to GIF still show revision 4.
+than the tool's longest. The alternatives sheet below includes revision 5 (a SolidCraft raster render of the decimated exported meshes); the annotated renders and the how-to GIF still show revision 4.
+
+![Revision 5 from below](../../renders/rev5_bottom.png)
 
 ![Revision 5 layout](layout_annotated.png)
 

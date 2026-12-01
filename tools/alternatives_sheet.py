@@ -1,8 +1,9 @@
-"""Labelled render sheet of the design alternatives (top row: top view, bottom row: underside)."""
+"""Labelled render sheet of the design alternatives (top row: top view, bottom row: underside).
+The revision 5 images are SolidCraft raster renders of the decimated exported bodies, framed to match the others."""
 import os
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "renders")
-names = [("A_robust", "A: Robust layout"), ("B_hardened", "B: Hardened"), ("C_lean", "C: Lean, 3 gears"), ("rev4", "Revision 4 (current)")]
+names = [("A_robust", "A: Robust layout"), ("B_hardened", "B: Hardened"), ("C_lean", "C: Lean, 3 gears"), ("rev4", "Revision 4"), ("rev5", "Revision 5 (current)")]
 try:
     F = ImageFont.truetype("DejaVuSans-Bold.ttf", 22); f = ImageFont.truetype("DejaVuSans.ttf", 16)
 except OSError:
