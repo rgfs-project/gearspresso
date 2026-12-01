@@ -14,8 +14,8 @@ hypotrochoid. We model the kinematics exactly, measure a leading commercial tool
 published simulation, and optimise gear trains and needle layouts for a single, support-free, print-in-place
 FDM part. With 4 herringbone gears and 14 needles (4 on fixed carrier posts), the revision 4 design stirs
 \textbf{@@C1@@\,\%} of the bed in one turn (benchmark 90.3\,\%) and \textbf{@@C2@@\,\%} in two (98.9\,\%), with an even
-density (CV @@CV@@), no interior ring that depends on the stir width, and @@COV3@@\,\% after three turns (99.93\,\%), with every needle in a
-properly closed hole. \textbf{The gain comes from more needles and better evenness, not more coverage per needle}: at the
+density (CV @@CV@@), no interior ring that depends on the stir width, and @@COV3@@\,\% after three turns (benchmark 99.93\,\%; ours is rounded, as the last spot is reached at turn @@LASTSPOT@@), with every needle in a
+closed hole, though @@HW_N_THIN@@ of the 14 holes have thin walls (open issues). \textbf{The gain comes from more needles and better evenness, not more coverage per needle}: at the
 benchmark's 10 needles our best layout reaches only about 77\,\% in one turn. Three engineering reviews and an engineering study (CAD audit,
 kinematics, tooth FEA, manufacturing, design alternatives) found and fixed a stir-width-dependent dead ring, sharp tooth roots, optimistic strength
 estimates, a thin housing wall, an open underside that let coffee fines into the gears, an evenness penalty in the robust layout, and, while

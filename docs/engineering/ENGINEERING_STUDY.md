@@ -6,7 +6,7 @@ calculation and simulation. Nothing has been printed or physically tested yet; t
 the end says what software can and can't establish.
 
 Every number is produced by a script in `tools/` and saved in `results/`, so it can be
-re-run. Figures are in this folder. Sections D1–D4 were first run on the original layout; the
+re-run. Figures are in this folder. D1 and D2 describe revision 4, the current design; D3 and D4 compare the original layout with B and revision 4, and the
 [revision 4 section](#revision-4-the-current-design) re-runs every check on the current design
 (`tools/verify_design.py`, `results/verification_rev4.json`).
 
@@ -20,9 +20,9 @@ re-run. Figures are in this folder. Sections D1–D4 were first run on the origi
 | 4 | A 1 m drop onto a hard floor can crack gear teeth (worst orientation) | Medium | Revision 4's 40° helix: hardwood 1.66, stone 0.66 (B corrected: 1.14 / 0.46). **Still open on stone** |
 | 9 | B's first build had silently lost all its gear teeth: SolidCraft's twisted sweep degenerates on small fillet arcs | High (build) | Fixed: fillets are now fit-point splines, and the builder checks every gear's volume |
 | 5 | The knob is 5 mm off centre, so it needs a high finger force (about 6 N) | Medium | B moves it to r = 20 mm (about 1.6 N) |
-| 6 | The slicer flags long bridges (27 mm; 31.6 mm in revision 4) on slender columns and small post feet | Medium | Offset post necks give bigger feet; the coupon tests the 31.6 mm bridge |
+| 6 | The slicer flags long bridges (27 mm in the original; 30.3 mm, the longest web bridge, in revision 4) on slender columns and small post feet | Medium | Offset post necks give bigger feet; the coupon tests a separate, longer 31.6 mm bridge |
 | 7 | The carrier has 2 unconstrained in-plane DOF, bounded only by gear tooth contact (≤ 0.61 mm) | Low | Accepted. Needles stay collision-free, and pattern error is ≤ 0.6 mm |
-| 8 | Pointed tooth tips lose about 0.2 mm when printed. Gear 2 → Gear 4 transverse contact ratio is 0.98 | Low | The herringbone overlap brings the total to 1.53 |
+| 8 | Pointed tooth tips lose about 0.2 mm when printed. Gear 2 → Gear 4 transverse contact ratio is 0.98 | Low | The herringbone overlap brings the total to 1.53 in the original (30° helix) and 2.0 in revision 4 (40° helix) |
 | 10 | Housing wall 0.8 mm up to z = 6 mm, about 0.57 mm across the slanted shoulder (found by human review, missed by every automated check) | High | Fixed in revision 3 in all layouts: bore straight through the shoulder, 1 mm fillet. Thinnest wall above the lip now 1.06 mm, 2.3 mm by z = 4.5. Wall thickness is now measured (`tools/wall_profile.py`) |
 | 11 | Open underside: about 80 % of the bed-level area is open, so coffee fines reach every moving part | Medium | **Fixed in revision 4**: carrier dust floor, 16 % open |
 | 12 | Needle retention is an unmeasured press fit | Low | Open. Pull-out test on the coupon; CA glue fallback |
@@ -33,34 +33,40 @@ re-run. Figures are in this folder. Sections D1–D4 were first run on the origi
 
 ---
 
-## D1 CAD audit (`tools/cad_audit.py` → `results/cad_audit.json`)
+## D1 CAD audit, revision 4 (`tools/cad_audit.py` → `results/cad_audit.json`)
 
 ![Annotated section](annotated_section.png)
 
 * **Integrity.** All 6 parts are watertight and closed. Every part starts on the bed, so it's
   one print with every part touching the build plate.
-* **Interference and clearance.** SolidCraft reports 0 interferences. Exact-face minimum is 0.35 mm,
-  on the slanted herringbone flanks; within each printed layer it's 0.39 mm or more.
-* **Overhangs.** No surface is steeper than 45°, apart from 0.3–0.4 mm² of tessellation noise
-  where a countersink meets its bore. Every inclined face is about 45°. The only flat ceilings
-  are the carrier web's bridges (704 mm²) and the 0.8 mm needle-hole roofs. **No supports are
-  needed.** Web bridge spans are 5.1–27.2 mm, with 1.0 mm of air below them.
+* **Interference and clearance.** SolidCraft reports 0 interferences. The mesh clearance is 0.39 mm
+  or more within each printed layer (`results/variants.json`, standard), which is what the slicer
+  sees. Across the slanted 40° tooth faces it is about 0.40 · cos 40° ≈ 0.31 mm in 3D.
+* **Overhangs.** Nothing is steeper than 60°. Between 47° and 60° there is 0.26 mm² in total
+  (at most 0.11 mm² on one part): tessellation slivers on the helical tooth tips. Every other
+  inclined face is about 45°. The only flat ceilings are the carrier web's bridges (706 mm²), the
+  gears' 0.8 mm needle-hole roofs and the tooth-step ceilings at z = 7.5 mm (2–6 mm² per gear).
+  **No supports are needed.** Web bridge spans are 8.6–30.3 mm, with 1.0 mm of air below them.
 * **Wall thickness vs a 0.4 mm nozzle.** Material thinner than one extrusion line totals
-  under 2.2 mm³ per part. It's slivers where the 45° tooth chamfers trim the teeth, the designed
-  open needle grooves in the spigot zone, and the post feet. None of it is structural.
+  under 2.5 mm³ per part (Housing 2.45, Carrier 0.40, gears 0.23–0.77). It's slivers where the
+  45° tooth chamfers trim the teeth, the first-layer relief chamfers and the post feet. One of them
+  matters: the carrier's thin spot at (22.8, 6.3) on the first layers is the wall of the outermost
+  post's needle hole (finding 16).
 * **Degrees of freedom.** The planar Grübler count is 3 · 5 − 2 · 4 (axles) − 1 · 4 (meshes) = **3**.
   One is intended: turning the carrier. Every gear's spin follows from its mesh, so nothing
   free-wheels. The other **2 are carrier translations that no joint removes**: the carrier is
   centred only by the three ring gears' tooth contact, so these are bounded by backlash
-  (0.41–0.61 mm, from the captivity test), not eliminated. Angular backlash is 4.2° (12T),
+  (0.43 mm in x, 0.61 mm in y, from the captivity test), not eliminated. Angular backlash is 4.2° (12T),
   3.6° (14T) and 2.5° (20T). Out of plane, every part is captive (see `results/captivity.json`).
-* **Needles.** 14 needles, at least 0.55 mm from the spigot and 1.55 mm from the basket wall.
-  They're **collision-free by construction**: in the carrier frame each needle stays inside
-  its own gear's disc, the discs never overlap, and the posts sit outside every tip circle.
+* **Needles.** 14 needles, at least 1.0 mm from the spigot bore and 2.0 mm from the basket wall
+  (the outermost post needle and 14T needle, r = 23.3 mm). They're **collision-free by construction**:
+  in the carrier frame each needle stays inside its own gear's disc, the discs never overlap, and the
+  posts sit outside every tip circle. The plastic around the holes is thinner than it should be
+  (finding 16).
 
 ![Layout](layout_annotated.png)
 
-## D2 Kinematic simulation (`tools/kinematics.py` → `results/kinematics.json`)
+## D2 Kinematic simulation, revision 4 (`tools/kinematics.py` → `results/kinematics.json`)
 
 | Part | Spin vs carrier | Spin vs basket | rpm at 1 turn/s |
 |---|---|---|---|
@@ -69,25 +75,31 @@ re-run. Figures are in this folder. Sections D1–D4 were first run on the origi
 | Gear 4 (20T, driven by gear 2) | +2.600 | +3.600 | +216 |
 | Carrier + posts | 0 | +1 | 60 |
 
-* Mesh frequency is 52 Hz per gear at 1 turn/s. The needles sweep **1.98 m of coffee per turn**
-  at 115–210 mm/s.
+* Mesh frequency is 52 Hz per gear at 1 turn/s. The needles sweep **1.90 m of coffee per turn**
+  at 116–214 mm/s (mean speed per needle).
 * **Repeat period: 105 turns.** The gear ratios (−10/3, −19/7, +18/5) only line up again
   after 105 turns, so in practice the pattern never repeats.
-* Needles on different moving parts never come closer than **7.1 mm** over the full period.
-* Coverage: 95 % of the bed is stirred within the first turn, and the last spot is reached at turn
-  3.9. Each spot gets a median of 4.5 needle passes in 3 turns (5th percentile 1.6, 95th 7.3).
+* Needles on different moving parts never come closer than **6.57 mm** over the full period
+  (post 3 and gear 4's first needle; the original layout's minimum was 7.06 mm).
+* Coverage: 94.7 % of the bed is stirred within the first turn, 99.9 % by turn 2 and, rounded,
+  100 % by turn 3. The last spot is reached at turn **3.65**, so 100 % is not exact at 3.0 turns
+  (0.06 mm² is still unstirred then). Each spot gets a median of 4.3 needle passes in 3 turns
+  (5th percentile 2.0, 95th 6.8).
+* Reach: Gear 3's needles cover radii 14.70–23.30 mm, Gear 4's 0.21–13.95 mm and the post needles
+  18.42–23.30 mm. The ring between gear 4 and gear 3 is 0.75 mm wide (1.36 mm in the original,
+  below), inside a single needle's stir band.
 
 ![Coverage vs turns](kin_coverage_vs_turns.png)
 ![Dead zones and passes](kin_dead_zones.png)
 ![Needle paths](kin_needle_paths.png)
 
-**Finding 3: a dead ring in the original layout.** Gear 3's needles reach radii 14.25–23.75 mm
+**Finding 3: a dead ring in the original layout.** In the original layout (revision 1), Gear 3's needles reach radii 14.25–23.75 mm
 and Gear 4's reach 0.29–12.89 mm. The 1.36 mm ring between them is covered only by the edges
 of each needle's stir band. Coverage after 6 turns, by real stir width
 (`results/stir_width_sensitivity.json`):
 
 | Stir width | 0.6 mm | 0.8 mm | 1.0 mm | 1.2 mm | 1.4 mm | 1.5 mm |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|
 | Whole bed | 91.9 % | 96.2 % | 98.2 % | 99.2 % | 99.99 % | 100 % |
 | Ring at r ≈ 13.6 mm | 0 % | 0 % | 6 % | 40 % | 99 % | 100 % |
 
@@ -143,7 +155,8 @@ and 1.44 / 0.58 (B) from the old one-path model with the original's masses.
   recommended.
 * **Teeth at a 0.4 mm nozzle.** The pointed tips lose about 0.2 mm when printed (12T: 0.23 mm). As
   printed, the contact ratios are 1.29–1.30 for the ring meshes and 0.98 transverse for Gear 2 →
-  Gear 4. With the herringbone overlap (0.56 per helix half), that mesh totals **1.53**. Ring
+  Gear 4. With the herringbone overlap (0.56 per helix half at 30°), that mesh totals **1.53** in the original.
+  Revision 4's 40° helix and 10 mm face give 1.02 per half, so the same mesh totals **2.0** (ring meshes 1.29 / 1.30 as printed). Ring
   tooth tips are 0.35 mm wide and print slightly short. The rest of every tooth is 1.1–1.6 mm wide.
 * **Clearances vs printer error.** Each part is sliced layer by layer and every wall grown by
   0.15 mm, plus 0.25 mm of elephant's foot on the first layer. Every design passes, with 0.09 mm
@@ -155,11 +168,11 @@ and 1.44 / 0.58 (B) from the old one-path model with the original's masses.
 * **Tolerance variants of revision 4** (`tools/variants_check.py` → `results/variants.json`, files in `cad/variants/`).
   Each is checked against the printer it targets, with elephant-foot compensation on and off:
 
-  | Variant | For | Backlash per flank / axle / body gap / spigot gap (mm) | Own printer, EF comp on | EF comp off | On a budget printer | Slicer |
-  |---|---|---|---|---|---|---|
-  | Tight | ±0.10 mm XY, well tuned | 0.15 / 0.45 / 0.4 / 0.4 | pass (0.065 mm air) | pass (0.065 mm air) | **fail** (-0.035) | 1h 57m 23s, 27.53 g |
-  | **Standard (main file)** | ±0.15 mm, Ender 3 V3 SE class | 0.22 / 0.60 / 0.5 / 0.4 | pass (0.091 mm air) | pass (0.091 mm air) | pass (0.091 mm air) | 1h 56m 35s, 27.09 g |
-  | Loose | ±0.20 mm, sloppy or over-extruding | 0.27 / 0.75 / 0.6 / 0.5 | pass (0.081 mm air) | **fail** (-0.102) | pass (0.098 mm air) | 1h 53m 23s, 26.64 g |
+  | Variant | For | Backlash per flank / axle / body gap / spigot gap (mm) | Own printer, EF comp on | EF comp off | On a budget printer | Slicer | Contact ratio, 12T–ring as printed |
+  |---|---|---|---|---|---|---|---|
+  | Tight | ±0.10 mm XY, well tuned | 0.15 / 0.45 / 0.4 / 0.4 | pass (0.065 mm air) | pass (0.065 mm air) | **fail** (-0.035) | 1h 57m 23s, 27.53 g | 1.46 |
+  | **Standard (main file)** | ±0.15 mm, Ender 3 V3 SE class | 0.22 / 0.60 / 0.5 / 0.4 | pass (0.091 mm air) | pass (0.091 mm air) | pass (0.091 mm air) | 1h 56m 35s, 27.09 g | 1.29 |
+  | Loose | ±0.20 mm, sloppy or over-extruding | 0.27 / 0.75 / 0.6 / 0.5 | pass (0.081 mm air) | **fail** (-0.102) | pass (0.098 mm air) | 1h 53m 23s, 26.64 g | 1.19 |
 
   Tight is for accurate printers only (it fails on a budget printer by design). Loose needs the
   elephant-foot compensation the print settings already call for.
@@ -253,7 +266,7 @@ so the teeth load first whatever stop is added. A PLA bumper can't store the dro
 **Housing wall.** Measured horizontally on the exported meshes (`results/wall_profile.json`):
 
 | z (mm) | 0.5 | 3.0 | 3.25 | 3.5 | 4.0 | 4.5 | 5.0 | 6.0 | 7.0 |
-|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|
 | Revision 2 (all layouts) | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 0.8 | 1.65 |
 | Revision 3, original layout | 0.8 | 0.9 | 1.06 | 1.3 | 1.8 | 2.3 | 2.3 | 3.2 | 4.2 |
 | Revision 3, B | 0.8 | 0.9 | 1.06 | 1.3 | 1.8 | 2.3 | 2.3 | 3.2 | 4.2 |
