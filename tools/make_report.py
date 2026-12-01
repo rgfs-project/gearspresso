@@ -216,6 +216,8 @@ V["HW5_RIM_MIN"] = f"{_hw('Gear3', 'min_wall_mm', hw5):.2f}"
 V["HW5_POST"], V["HW5_POST_ABOVE"] = f"{_hw('Carrier', 'min_wall_mm', hw5):.2f}", f"{_hw('Carrier', 'min_wall_above_relief_mm', hw5):.2f}"
 V["HW5_RIM_N"] = str(hw5["ring_gear_bed_band"][0]["teeth"])
 V["HW5_BAND"] = f"{hw5['ring_gear_bed_band'][0]['band_mm']:.2f}"
+V["PHY1"], V["PHY3"] = pc(phy["coverage"]["1"]), pc(phy["coverage"]["3"]).replace("100.0", "100")
+V["OLD4_BRIDGE"] = f"{RES('verification_rev4.json')['cad_audit']['longest_bridge_mm']}"
 V["COV3"], V["COV_MAX"] = (f"{100 * rel['coverage'][k]:.1f}".replace("100.0", "100") for k in ("3", "4"))
 
 # ---- reach, tug factors, kinematics vs original ----

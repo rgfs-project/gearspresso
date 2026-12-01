@@ -133,15 +133,15 @@ calculations along each load path using conservative printed-PLA values (20 MPa 
 50 MPa along them), with tooth root stresses taken from a 2D FEA of the real tooth profile
 (`tools/fea_tooth.py`). They rank weak points; they don't predict exact failure loads.
 
-| Scenario | Original layout | Revision B | **Revision 4** (current) |
-|---|---|---|---|
-| Tug on the knob | Ring-gear chevrons give way at about 7.8 kgf | About 13 kgf | **About 19 kgf** (40° helix) |
-| Drop 1 m onto hardwood (about 700 g peak) | SF 0.85 | SF 1.14 | **SF 1.66** |
-| Drop 1 m onto stone or tile (about 1,800 g peak) | SF 0.34 | SF 0.46 | **SF 0.66: still the weak point** |
-| Needle-down drop | Needles buckle at about 2.3 N each and absorb it | same | same |
-| 1000 turns | Fatigue SF 13, axle wear about 0.02 µm | Fatigue SF 22 | Fatigue SF 22 |
-| Forcing a jammed mechanism | SF about 14 | SF about 23 | SF about 23 |
-| Knocking a needle sideways | Needle bends at 0.35 N; post neck SF 2.3 | Post neck SF 7.9 | Post neck SF 7.9 |
+| Scenario | Original layout | Revision B | Revision 4 | **Revision 5** (current) |
+|---|---|---|---|---|
+| Tug on the knob | Ring-gear chevrons give way at about 7.8 kgf | About 13 kgf | About 19 kgf (40° helix) | **About 19 kgf** |
+| Drop 1 m onto hardwood (about 700 g peak) | SF 0.85 | SF 1.14 | SF 1.66 | **SF 1.46** (heavier gears) |
+| Drop 1 m onto stone or tile (about 1,800 g peak) | SF 0.34 | SF 0.46 | SF 0.66 | **SF 0.58: still the weak point** |
+| Needle-down drop | Needles buckle at about 2.3 N each and absorb it | same | same | same |
+| 1000 turns | Fatigue SF 13, axle wear about 0.02 µm | Fatigue SF 22 | Fatigue SF 22 | Fatigue SF 22 |
+| Forcing a jammed mechanism | SF about 14 | SF about 23 | SF about 23 | SF about 23 |
+| Knocking a needle sideways | Needle bends at 0.35 N; post neck SF 2.3 | Post neck SF 7.9 | Post neck SF 7.9 | Post neck SF 7.9 |
 
 Drop safety factors are the weaker of two load paths: the three ring-gear meshes holding all the
 moving parts, and the child gear's single mesh with gear 2 holding the child gear (the weaker
@@ -213,8 +213,8 @@ rather than a light hand, so it needs the stiffer wire. The 0.8 mm holes are als
 choice. A 0.3 mm acupuncture-style needle would be a reasonable experiment, but it would need
 smaller holes.
 
-Every needle hole is a **blind hole 13.5 mm deep from the bottom**: 6 in the 14-tooth gear,
-4 in the 20-tooth gear and 1 in each of the 4 carrier posts. A needle pushed up until it stops
+Every needle hole is a **blind hole 13.5 mm deep from the bottom**: 6 in the 17-tooth gear,
+3 in the 20-tooth gear and 1 in each of the 5 carrier posts (revision 5). A needle pushed up until it stops
 always ends up at the same height, so no measuring is needed.
 
 1. **Choose the protrusion.** Measure your basket's inside depth, rim to floor. The tool sits

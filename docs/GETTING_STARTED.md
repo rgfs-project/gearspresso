@@ -21,11 +21,11 @@ No screws, bearings, springs or glue are needed for the mechanism. It prints as 
 
 | File | What it is |
 |---|---|
-| [`cad/coupon/test_coupon.3mf`](../cad/coupon/test_coupon.3mf) | **Print this first.** A 120° slice of the real ring, the 14T needle gear (with a needle hole for a pull-out test), the carrier and the longest bridge. 41 min, 10.3 g. |
-| [`cad/spirographic_wdt_51mm.3mf`](../cad/spirographic_wdt_51mm.3mf) | **The tool (revision 4, the current design).** About 1 h 56 min, 27 g. |
-| [`cad/variants/tight`](../cad/variants/tight) / [`loose`](../cad/variants/loose) | Revision 4 with smaller or larger clearances, for very accurate or very rough printers. |
+| [`cad/coupon/test_coupon.3mf`](../cad/coupon/test_coupon.3mf) | **Print this first.** A 120° slice of the real ring, a 14T gear like revision 4's needle gear (with a needle hole for a pull-out test), the carrier and a 31.6 mm bridge. 41 min, 10.3 g. |
+| [`cad/spirographic_wdt_51mm.3mf`](../cad/spirographic_wdt_51mm.3mf) | **The tool (revision 5, the current design).** About 2 h, 28 g. |
+| [`cad/variants/tight`](../cad/variants/tight) / [`loose`](../cad/variants/loose) | Revision 5 with smaller or larger clearances, for very accurate or very rough printers. |
 | [`cad/needle_jig.3mf`](../cad/needle_jig.3mf) | Cut-to-length jig for the needles. |
-| [`cad/alternatives`](../cad/alternatives) | Earlier designs (original, A, B, C), kept for comparison. Print revision 4 instead. |
+| [`cad/alternatives`](../cad/alternatives) | Earlier designs (original, A, B, C, revision 4), kept for comparison. Print revision 5 instead. |
 
 ## Steps
 
@@ -53,7 +53,7 @@ rock the carrier with a finger. Read the result:
 
 ### 3. Print the tool
 
-Print revision 4 (or the variant the coupon pointed you to) flat on the bed, as is, with no supports.
+Print revision 5 (or the variant the coupon pointed you to) flat on the bed, as is, with no supports.
 The thin plate on the bottom is the dust floor: it's part of the carrier and turns with it.
 Let the bed cool before you take it off.
 
@@ -70,7 +70,7 @@ with one finger. If it is still stiff after a dozen turns, a mesh has fused: see
 2. Print the [needle jig](../cad/needle_jig.3mf). Snip each needle's handle off, drop the wire
    into the matching jig hole tip first, and cut it flush.
 3. Push each wire, cut end first, up into its blind hole from below until it stops: 6 in the
-   14-tooth gear, 4 in the 20-tooth gear, 1 in each of the 4 posts. The holes print snug.
+   17-tooth gear, 3 in the 20-tooth gear, 1 in each of the 5 posts. The holes print snug.
    If one is loose, put a tiny drop of CA glue at the hole mouth, away from the teeth.
 4. Look along the tips: they should all line up.
 

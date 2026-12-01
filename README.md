@@ -19,18 +19,20 @@ under print-in-place constraints.
 
 | Carrier turns | **Gearspresso** | Commercial benchmark (its published sim) |
 |---|---|---|
-| 1 | **94.7 %** | 90.3 % |
-| 2 | **99.9 %** | 98.9 % |
-| 3 | **100.0 %** | 99.9 % |
-| 4 | **100.0 %** | 100 % |
+| 1 | **93.6 %** | 90.3 % |
+| 2 | **98.5 %** | 98.9 % |
+| 3 | **99.0 %** | 99.9 % |
+| 4 | **98.9 %** | 100 % |
 
 These numbers use the same *relative* stir width as the benchmark's sim (3.1 % of the bed diameter),
 which is the strict comparison. With the benchmark's physical 1.8 mm stir width, Gearspresso stirs
-98.1 % in one turn. Every needle sits in a properly closed hole. (Revision 4's first release lost
-the outermost ~0.02 mm ring and topped out at 99.8 %; a 0.4 mm clearance to the spigot bore lets the
-rim needles reach the edge again.) The stirring density is fairly even: coefficient of variation 0.119,
-rim 0.99× the mean (no rim starvation), centre 1.39×. No interior ring depends on the stir width:
-99 % of the worst one is stirred even with a 0.8 mm stir band.
+98.0 % in one turn and 100 % by turn three. Every needle sits in a closed hole with at least 0.6 mm of
+plastic around it. That costs the very rim: no needle can sit beyond 23.1 mm, so with the relative stir
+width the outermost 0.15 mm of the bed is never stirred and coverage levels off at 99 %, half a point
+below the benchmark from two turns on. (Revision 4 reached 100 %, but some of its holes had walls only
+0.2 mm thick.) The stirring density is the most even so far: coefficient of variation 0.090, rim 0.90×
+the mean, centre 1.14×. No ring depends on the stir width: 99 % of the worst one is stirred even with a
+0.8 mm stir band, apart from a 0.5 mm spot at the very centre.
 
 ![Coverage vs the commercial benchmark](renders/gearspresso_coverage.png)
 
@@ -65,12 +67,12 @@ foot. A layer-by-layer check grows every wall by budget-printer error (0.15 mm p
 elephant-foot compensation. Slicer settings are in [docs/MECHANISM.md](docs/MECHANISM.md#print-settings-creality-ender-3-v3-se-creality-print-orcaslicer-or-cura).
 
 * [`cad/coupon/test_coupon.3mf`](cad/coupon/test_coupon.3mf): **print this first.** A slice of the real ring,
-  the 14T needle gear, the carrier and the longest bridge: 41 min and 10.3 g to find out whether your printer
+  a 14T gear like revision 4's needle gear, the carrier and a long bridge: 41 min and 10.3 g to find out whether your printer
   can do print-in-place at these clearances, and which variant to print.
-* [`cad/spirographic_wdt_51mm.3mf`](cad/spirographic_wdt_51mm.3mf): **then print this** (revision 4;
+* [`cad/spirographic_wdt_51mm.3mf`](cad/spirographic_wdt_51mm.3mf): **then print this** (revision 5;
   [tight and loose variants](cad/README.md) in `cad/variants`). One plate, as-is, no supports.
   `.step` and `.sc` (editable SolidCraft design) sit next to it.
-* [`cad/alternatives`](cad/alternatives): the earlier designs (original, A, B, C), kept for comparison.
+* [`cad/alternatives`](cad/alternatives): the earlier designs (original, A, B, C, revision 4), kept for comparison.
 * [`cad/needle_jig.3mf`](cad/needle_jig.3mf): cut-to-length jig for the needles.
 
 **Needles:** 0.4 mm 3D-printer nozzle-cleaning needles. Any 30-pack in 0.4 mm works (the 80 mm
@@ -108,19 +110,23 @@ It's in [docs/engineering/ENGINEERING_STUDY.md](docs/engineering/ENGINEERING_STU
 * **An optimistic drop model.** It used the original's part masses for every design and missed the
   child gear's own mesh as a load path. B's 1 m safety factors were 1.14 / 0.46, not 1.44 / 0.58.
 
-**Revision 4 is the current design** and replaces the original in `cad/`. It's B (robust layout, root
-fillets, 10 mm teeth, offset post necks, thrust collars, knob at r = 20 mm) plus three fixes from the
-reviews:
+**Revision 5 is the current design** in `cad/`. It's revision 4 with thicker needle-hole walls:
 
-* a **re-optimized needle layout** with every needle in a closed hole (B's 14T needle holes broke out
-  of the gear near the bottom), more even than B (CV 0.119 against 0.138), same gears;
-* a **dust floor** on the carrier: 16 % of the underside open instead of 81 %;
-* a **40° herringbone** (was 30°), which holds 1.45× more vertical load with the same teeth.
+* Revision 4 was B (robust layout, root fillets, 10 mm teeth, offset post necks, thrust collars, knob
+  at r = 20 mm) plus an evenness-optimized needle layout, a **dust floor** on the carrier (16 % of the
+  underside open instead of 81 %) and a **40° herringbone** (1.45× more vertical load).
+* Human review then found **needle holes too close to the edge**: 8 of revision 4's 14 holes had
+  under 0.8 mm of wall, the 14T gear's as little as 0.2 mm. Revision 5 requires 0.6 mm around every hole.
+  A 14T gear has no room for that, so the needle gear is now a **17T**, an idler is a **15T**, and there
+  is a fifth post. The six rim needles now have 1.0 mm or more of wall.
+* The cost: rim coverage tops out at 99 % (above), the drop safety factors fall to 1.46 / 0.58
+  (hardwood / stone) because the gears are heavier, and the longest web bridge grows to 33.0 mm.
 
-Every check was re-run on the exported revision 4 geometry: 0 interferences, every part captive,
-layer check passing with and without elephant-foot compensation, every needle hole closed at every
-height, no overhang past the 45° rule beyond tessellation slivers. The full table is in the
-[engineering study](docs/engineering/ENGINEERING_STUDY.md#revision-4-the-current-design). Revision 4 also comes in [tight and loose tolerance variants](cad/README.md).
+Every check was re-run on the exported revision 5 geometry: 0 interferences, every part captive,
+layer check passing with and without elephant-foot compensation, every needle hole closed and at
+least 0.6 mm thick from 1 mm up, no overhang past the 45° rule beyond tessellation slivers, tolerance
+variants behaving as designed. The full table is in the
+[engineering study](docs/engineering/ENGINEERING_STUDY.md#revision-5-the-current-design). Revision 5 also comes in [tight and loose tolerance variants](cad/README.md).
 
 ## Report
 
@@ -134,11 +140,11 @@ pip install numpy scipy shapely matplotlib mcp
 ```
 
 ```bash
-cd tools && python3 report.py ../results/rev4_layout.json ../renders/gearspresso
+cd tools && python3 report.py ../results/rev5_layout.json ../renders/gearspresso
 ```
 
 ```bash
-cd tools && GEAR_P="$(cat ../results/rev4_params.json)" python3 build_cad.py ../results/rev4_layout.json ../cad
+cd tools && GEAR_P="$(cat ../results/rev5_params.json)" python3 build_cad.py ../results/rev5_layout.json ../cad
 ```
 
 * `tools/wdtsim.py`: kinematics, coverage and evenness simulator, mechanical feasibility.
@@ -149,27 +155,28 @@ cd tools && GEAR_P="$(cat ../results/rev4_params.json)" python3 build_cad.py ../
 * `tools/make_report.py`: writes and compiles the LaTeX report from the metrics.
 * `tools/tolerance_check.py`: layer-by-layer print-in-place check against a budget-printer error model.
 * `tools/build_jig.py`: builds the needle cut-to-length jig in SolidCraft.
-* `tools/verify_design.py`: runs every layer, wall, underside, overhang, slicer and strength check on a built design
+* `tools/verify_design.py`: runs every layer, wall, needle-hole wall, underside, overhang, slicer and strength check on a built design
   (run `tools/captivity_check.py` first).
+* `tools/hole_walls.py`: measures the plastic around every needle hole against the layout rule.
 
 ## Status
 
-Revision 4. Simulated and CAD-verified, not yet printed. The clearances target budget printers.
+Revision 5. Simulated and CAD-verified, not yet printed. The clearances target budget printers.
 My estimate (judgement, in the report) is a 60–70 % chance that a first print on a tuned
 printer works after a break-in twist, which is why the coupon exists.
 
 Known open issues, with numbers in the [report](docs/report/gearspresso.pdf):
 
-* **Drops onto tile or stone** can still crack gear teeth: safety factor 0.66 at 1 m (hardwood:
-  1.66). Revision 4 improved this by about 1.4×, but it isn't solved.
+* **Drops onto tile or stone** can still crack gear teeth: safety factor 0.58 at 1 m (hardwood:
+  1.46). Revision 5's heavier gears made this slightly worse than revision 4 (0.66 / 1.66).
 * **Coffee fines** still get through the dust floor's narrow rings. The teeth crush stray grains and
   fines fall back out, but oil and fines build up, so rinse it now and then
   ([cleaning](docs/MECHANISM.md#coffee-grounds-and-cleaning)).
 * **Needle retention** is a press fit that hasn't been measured; CA glue is the fallback.
-* **Needle holes too close to the edge.** 8 of the 14 needle holes have under 0.8 mm of wall to the
-  outside of the part; the 14T gear's six have only 0.20 mm at the bed. A wall that thin may split
-  when the needle goes in. Not fixed yet: the 14T gear can't fit 0.8 mm walls on both sides of its
-  holes with the current gear train ([study, finding 16](docs/engineering/ENGINEERING_STUDY.md)).
+* **The longest bridge outgrows the coupon.** The tool's longest web bridge is 33.0 mm; the coupon
+  tests 31.6 mm (and still carries the old 14T gear). Print bridges slowly with full fan.
+* **Rim coverage** tops out at 99 % with the strict stir width, the price of the 0.6 mm hole walls
+  ([study, findings 16–17](docs/engineering/ENGINEERING_STUDY.md)).
 
 If your first print binds or rattles, change `backlash` in `tools/build_cad.py` and rebuild. The
 first-spin and tuning notes are in [docs/MECHANISM.md](docs/MECHANISM.md).
