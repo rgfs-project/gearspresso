@@ -20,7 +20,7 @@
    ]
   },
   {
-   "test": "Gear2_12T drops out the bottom",
+   "test": "Gear2_15T drops out the bottom",
    "captive": true,
    "free_play_mm": 0.41,
    "held_by": [
@@ -28,7 +28,7 @@
    ]
   },
   {
-   "test": "Gear2_12T lifts out the top",
+   "test": "Gear2_15T lifts out the top",
    "captive": true,
    "free_play_mm": 0.51,
    "held_by": [
@@ -38,7 +38,7 @@
    ]
   },
   {
-   "test": "Gear3_14T drops out the bottom",
+   "test": "Gear3_17T drops out the bottom",
    "captive": true,
    "free_play_mm": 0.41,
    "held_by": [
@@ -46,7 +46,7 @@
    ]
   },
   {
-   "test": "Gear3_14T lifts out the top",
+   "test": "Gear3_17T lifts out the top",
    "captive": true,
    "free_play_mm": 0.51,
    "held_by": [
@@ -59,7 +59,7 @@
    "captive": true,
    "free_play_mm": 0.53,
    "held_by": [
-    "Gear2_12T"
+    "Gear2_15T"
    ]
   },
   {
@@ -68,7 +68,7 @@
    "free_play_mm": 0.51,
    "held_by": [
     "Carrier",
-    "Gear2_12T"
+    "Gear2_15T"
    ]
   },
   {
@@ -77,8 +77,8 @@
    "free_play_mm": 0.86,
    "held_by": [
     "Gear1_12T",
-    "Gear2_12T",
-    "Gear3_14T",
+    "Gear2_15T",
+    "Gear3_17T",
     "Gear4_20T"
    ]
   },
@@ -88,15 +88,15 @@
    "free_play_mm": 0.51,
    "held_by": [
     "Gear1_12T",
-    "Gear2_12T",
-    "Gear3_14T",
+    "Gear2_15T",
+    "Gear3_17T",
     "Gear4_20T"
    ]
   },
   {
    "test": "Carrier slides sideways (x)",
    "captive": true,
-   "free_play_mm": 0.43,
+   "free_play_mm": 0.41,
    "held_by": [
     "Housing"
    ]
@@ -107,8 +107,8 @@
    "free_play_mm": 0.61,
    "held_by": [
     "Gear1_12T",
-    "Gear2_12T",
-    "Gear3_14T",
+    "Gear2_15T",
+    "Gear3_17T",
     "Gear4_20T"
    ]
   },
@@ -131,7 +131,7 @@
   {
    "test": "Whole moving assembly slides sideways (x)",
    "captive": true,
-   "free_play_mm": 0.43,
+   "free_play_mm": 0.41,
    "held_by": [
     "Housing"
    ]

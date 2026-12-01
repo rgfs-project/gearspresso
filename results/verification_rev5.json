@@ -1,0 +1,179 @@
+{
+ "design_dir": "cad",
+ "params": {
+  "root_fillet": 0.3,
+  "face": 10.0,
+  "collar_h": 0.5,
+  "post_offset_neck": true,
+  "knob_at_r": 20.0,
+  "knob_r": 5.5,
+  "housing_top": 21.0,
+  "helix": 40.0,
+  "dust_floor": true,
+  "relief_post": 0.4
+ },
+ "layer_check": {
+  "0.2mm_layers_budget_printer_no_ef_comp": {
+   "pass": true,
+   "min_air_mm": 0.091,
+   "fused": [],
+   "min_vertical_air_layers": 2
+  },
+  "0.2mm_layers_budget_printer_ef_comp": {
+   "pass": true,
+   "min_air_mm": 0.091,
+   "fused": [],
+   "min_vertical_air_layers": 2
+  },
+  "0.16mm_layers_budget_printer_no_ef_comp": {
+   "pass": true,
+   "min_air_mm": 0.091,
+   "fused": [],
+   "min_vertical_air_layers": 3
+  }
+ },
+ "interferences": 0,
+ "bodies_checked": 6,
+ "min_housing_wall_mm": 1.06,
+ "watertight": {
+  "Housing": true,
+  "Gear4_20T": true,
+  "Carrier": true,
+  "Gear3_17T": true,
+  "Gear2_15T": true,
+  "Gear1_12T": true
+ },
+ "fuse_threshold": {
+  "elephant_foot_mm": 0.1,
+  "last_growth_with_air_everywhere_mm": 0.17,
+  "first_growth_that_fuses_mm": 0.18,
+  "note": "fused = less than 0.05 mm of air left between two different parts on some layer"
+ },
+ "underside_open_pct_at_bed": 16.5,
+ "needle_holes_closed": {
+  "all_ok": true,
+  "gears": {
+   "Gear1_12T": {
+    "expected": 1,
+    "closed_holes_by_z": {
+     "0.5": 1,
+     "1.0": 1,
+     "2.0": 1,
+     "3.0": 1,
+     "4.0": 1,
+     "4.4": 1,
+     "6.0": 1,
+     "9.0": 1,
+     "12.0": 1
+    },
+    "ok": true
+   },
+   "Gear2_15T": {
+    "expected": 1,
+    "closed_holes_by_z": {
+     "0.5": 1,
+     "1.0": 1,
+     "2.0": 1,
+     "3.0": 1,
+     "4.0": 1,
+     "4.4": 1,
+     "6.0": 1,
+     "9.0": 1,
+     "12.0": 1
+    },
+    "ok": true
+   },
+   "Gear3_17T": {
+    "expected": 7,
+    "closed_holes_by_z": {
+     "0.5": 7,
+     "1.0": 7,
+     "2.0": 7,
+     "3.0": 7,
+     "4.0": 7,
+     "4.4": 7,
+     "6.0": 7,
+     "9.0": 7,
+     "12.0": 7
+    },
+    "ok": true
+   },
+   "Gear4_20T": {
+    "expected": 4,
+    "closed_holes_by_z": {
+     "0.5": 4,
+     "1.0": 4,
+     "2.0": 4,
+     "3.0": 4,
+     "4.0": 4,
+     "4.4": 4,
+     "6.0": 4,
+     "9.0": 4,
+     "12.0": 4
+    },
+    "ok": true
+   }
+  }
+ },
+ "needle_hole_walls": {
+  "rule_mm": 0.6,
+  "min_wall_mm": 0.4,
+  "min_wall_above_relief_mm": 0.6,
+  "below_rule": 0,
+  "pass": true
+ },
+ "captivity": {
+  "all_captive": true,
+  "tests": 16,
+  "free_play_mm": [
+   0.41,
+   0.86
+  ]
+ },
+ "cad_audit": {
+  "steeper_than_60deg_mm2": 0.0,
+  "47_to_60deg_mm2": 0.31,
+  "longest_bridge_mm": 33.0,
+  "all_on_bed": true
+ },
+ "slicer": {
+  "estimated_time": "2h 0m 49s",
+  "filament_g": "27.88",
+  "filament_m": 9.35,
+  "layers": 135,
+  "warnings": [
+   "print warning: Detected print stability issues:"
+  ]
+ },
+ "contact_ratio": {
+  "12T-ring design": 1.42,
+  "12T-ring as printed": 1.29,
+  "17T-ring as printed": 1.32,
+  "12T-20T as printed": 0.98,
+  "helical_overlap_per_half": 1.02,
+  "12T-20T total incl. helix overlap": 2.0,
+  "note": "> 1.0 means a new tooth pair engages before the last one lets go; 1.2+ is comfortable"
+ },
+ "strength_PLA": {
+  "drop_1m_hardwood": {
+   "peak_g": 709,
+   "inertial_load_moving_parts_N": 127,
+   "SF_ring_chevrons": 1.46,
+   "SF_child_gear_mesh": 1.66,
+   "SF_min": 1.46,
+   "first_to_fail": "ring-gear chevrons"
+  },
+  "drop_1m_stone": {
+   "peak_g": 1773,
+   "inertial_load_moving_parts_N": 318,
+   "SF_ring_chevrons": 0.58,
+   "SF_child_gear_mesh": 0.66,
+   "SF_min": 0.58,
+   "first_to_fail": "ring-gear chevrons"
+  },
+  "knob_tug_kgf": 18.9,
+  "fatigue_SF": 21.9,
+  "jam_SF": 23.0,
+  "post_neck_SF": 7.9
+ }
+}

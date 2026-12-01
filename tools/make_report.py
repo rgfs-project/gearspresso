@@ -61,10 +61,11 @@ def layout_rows(path):
 V["LAYOUT_ORIG"] = layout_rows("results/gearspresso_final.json")
 V["LAYOUT_REC"] = layout_rows("results/alt_B_hardened.json")
 V["LAYOUT_R4"] = layout_rows("results/rev4_layout.json")
-_g4 = load(os.path.join(ROOT, "results/rev4_layout.json"))
+V["LAYOUT_R5"] = layout_rows("results/rev5_layout.json")
+_g4 = load(os.path.join(ROOT, "results/rev5_layout.json"))
 _posts = [complex(d * math.cos(b), d * math.sin(b)) for x in _g4 if x.parent == -2 for d, b in x.pins]
 V["POSTMIN"] = f"{min(abs(a - b) for i, a in enumerate(_posts) for b in _posts[i + 1:]):.2f}"
-g0 = load(os.path.join(ROOT, "results/rev4_layout.json")); r0 = resolve(g0)
+g0 = load(os.path.join(ROOT, "results/rev5_layout.json")); r0 = resolve(g0)
 child = [(x, c) for x, (c, s) in zip(g0, r0) if x.parent >= 0][0]
 V["CHILD_R"] = f"{abs(child[1]):.2f}"
 V["CAPROWS"] = "\n".join(f"{esc(t['test'])} & {t['free_play_mm']:.2f} & {esc(', '.join(t['held_by']))} \\\\" for t in cap["tests"])
@@ -114,6 +115,8 @@ sl = mfg["slicer_ender3v3se_pla_0p2"]
 V["SLICE"] = f"{esc(sl['estimated_time'])}, {sl['filament_g']}\\,g, {sl['layers']} layers"
 cr = mfg["contact_ratio"]
 V["CR_RING"], V["CR_EXT"], V["CR_TOT"] = str(cr["12T-ring as printed"]), str(cr["12T-20T as printed"]), str(cr["12T-20T total incl. helix overlap"])
+_rimkey = [k for k in cr if k.endswith("T-ring as printed") and not k.startswith("12T")]
+V["CR_RIM"] = f"{_rimkey[0].split('-')[0]} {cr[_rimkey[0]]}" if _rimkey else "--"
 V["TIPLOSS"] = f"{mfg['gears']['12T']['tip_lost_mm']:.2f}"
 
 
@@ -173,32 +176,46 @@ V["WALLCOLS"] = "c" * len(zs)
 V["WALLHEAD"] = " & ".join(zs)
 V["WALLROWS"] = "\n".join(f"{esc(lbl)} & " + " & ".join(f"{wp['wall_mm'][k][z]:.1f}" for z in zs) + r" \\"
                           for lbl, k in wp["labels"].items())
-ft = RES("fuse_threshold_rev4.json")
+ft = RES("fuse_threshold_rev5.json")
 V["FUSE_OK"], V["FUSE_FAIL"] = f"{ft['last_growth_with_air_everywhere_mm']:.2f}", f"{ft['first_growth_that_fuses_mm']:.2f}"
 cp = RES("coupon.json")
 V["CP_BRIDGE"], V["CP_INTERF"], V["CP_AIR"] = f"{cp['bridge_span_mm']:.1f}", str(cp["interferences"]), f"{cp['min_air_after_print_error_mm']:.2f}"
 V["CP_TIME"], V["CP_G"] = esc(cp["slicer"]["estimated_time"]), cp["slicer"]["filament_g"]
-uo = RES("underside_open_B.json"); uo4 = RES("underside_open_rev4.json")
+uo = RES("underside_open_B.json"); uo4 = RES("underside_open_rev5.json")
 V["B_OPEN_PCT"], V["R4_OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}", f"{uo4['slices'][0]['open_pct']:.0f}"
-r4p = RES("rev4_params.json")
+r4p = RES("rev5_params.json")
 V["HELIX"] = f"{r4p.get('helix', 30):.0f}"
 V["FLOOR_T"], V["FLOOR_GAP"] = (f"{r4p.get(k, _P[k]):.2f}".rstrip("0").rstrip(".") for k in ("floor_t", "floor_gap"))
-R4 = byname["Rev 4 (new design)"]
+R4 = byname["Rev 5 (current)"]          # the current design (the R4_ names predate revision 5)
+R4old = byname["Rev 4 (new design)"]
 V["R4_STONE"], V["R4_WOOD"] = f"{R4['drop_1m_stone_SF']:.2f}", f"{R4['drop_1m_hardwood_SF']:.2f}"
+V["OLD4_STONE"], V["OLD4_WOOD"] = f"{R4old['drop_1m_stone_SF']:.2f}", f"{R4old['drop_1m_hardwood_SF']:.2f}"
 V["R4_WORST"] = f"{100 * R4['worst_ring_0.8mm']:.0f}"
+V["OLD4_WORST"] = f"{100 * R4old['worst_ring_0.8mm']:.0f}"
+V["OLD4_COV"] = f"{pc(R4old['cov_1'])}/{pc(R4old['cov_2'])}/{100 * R4old['cov_3']:.2f}"
+V["R5_COV"] = f"{pc(R4['cov_1'])}/{pc(R4['cov_2'])}/{100 * R4['cov_3']:.2f}"
+V["OLD4_CV"] = f"{R4old['evenness_cv']:.3f}"
 V["R4_COV_LOSS"] = f"{100 * (byname['B']['cov_1'] - R4['cov_1']):.1f}"
+V["R5_COV_LOSS4"] = f"{100 * (R4old['cov_2'] - R4['cov_2']):.1f}"
 dt4 = _mins(R4["print_time"]) - _mins(byname["B"]["print_time"]); dg4 = float(R4["filament_g"]) - float(byname["B"]["filament_g"])
 V["R4_EXTRA"] = f"about {dt4}\\,min and {dg4:.1f}\\,g"
 V["OPEN_PCT"] = f"{uo['slices'][0]['open_pct']:.0f}"
 V["OPEN_MM2"], V["FLOOR_MM2"], V["FLOOR_G"] = str(uo["slices"][0]["open_mm2"]), str(uo["dust_floor_estimate"]["open_mm2"]), f"{uo['dust_floor_estimate']['mass_g_1mm_PLA']:.1f}"
 V["EVEN_TEXT"] = open(os.path.join(ROOT, "results", "evenness_study.tex")).read().strip()
-hw = RES("needle_hole_walls_rev4.json")
-_hw = lambda body, k: min(r[k] for r in hw["holes"] if r["body"] == body)
-V["HW_14_BED"], V["HW_14_ABOVE"] = f"{_hw('Gear3_14T', 'min_wall_spigot_zone_mm'):.2f}", f"{_hw('Gear3_14T', 'min_wall_above_mm'):.2f}"
-V["HW_20"], V["HW_20_ABOVE"], V["HW_POST"] = f"{_hw('Gear4_20T', 'min_wall_mm'):.2f}", f"{_hw('Gear4_20T', 'min_wall_above_mm'):.2f}", f"{_hw('Carrier', 'min_wall_mm'):.2f}"
+hw = RES("needle_hole_walls_rev4.json")            # revision 4, the finding that led to revision 5
+_hw = lambda body, k, h=hw: min(r[k] for r in h["holes"] if r["body"].startswith(body))
+V["HW_14_BED"], V["HW_14_ABOVE"] = f"{_hw('Gear3', 'min_wall_spigot_zone_mm'):.2f}", f"{_hw('Gear3', 'min_wall_above_mm'):.2f}"
+V["HW_20"], V["HW_20_ABOVE"], V["HW_POST"] = f"{_hw('Gear4', 'min_wall_mm'):.2f}", f"{_hw('Gear4', 'min_wall_above_mm'):.2f}", f"{_hw('Carrier', 'min_wall_mm'):.2f}"
 V["HW_N_THIN"] = str(len(hw["thin"]))
 _b = hw["gear14_bed_band"]
 V["HW_BAND"], V["HW_CSK"], V["HW_TRIM"], V["HW_LEFT"] = (f"{_b[k]:.2f}" for k in ("band_mm", "countersink_r_mm", "trimmed_body_r_mm", "walls_left_total_mm"))
+hw5 = RES("needle_hole_walls_rev5.json")
+V["HW5_RULE"], V["HW5_MIN"], V["HW5_ABOVE"] = f"{hw5['rule_wall_mm']:.1f}", f"{hw5['min_wall_mm']:.2f}", f"{hw5['min_wall_above_relief_mm']:.2f}"
+V["HW5_BELOW"] = str(len(hw5["below_rule_above_relief"]))
+V["HW5_RIM_MIN"] = f"{_hw('Gear3', 'min_wall_mm', hw5):.2f}"
+V["HW5_POST"], V["HW5_POST_ABOVE"] = f"{_hw('Carrier', 'min_wall_mm', hw5):.2f}", f"{_hw('Carrier', 'min_wall_above_relief_mm', hw5):.2f}"
+V["HW5_RIM_N"] = str(hw5["ring_gear_bed_band"][0]["teeth"])
+V["HW5_BAND"] = f"{hw5['ring_gear_bed_band'][0]['band_mm']:.2f}"
 V["COV3"], V["COV_MAX"] = (f"{100 * rel['coverage'][k]:.1f}".replace("100.0", "100") for k in ("3", "4"))
 
 # ---- reach, tug factors, kinematics vs original ----
@@ -210,9 +227,11 @@ def _reach(path):
         if x.pins:
             out[x.np_] = [min(abs(abs(c) - d) for d, _ in x.pins), max(abs(c) + d for d, _ in x.pins)]
     return {k: f"{min(v):.2f}--{max(v):.2f}" for k, v in out.items()}
-_ro, _r4 = _reach("results/gearspresso_final.json"), _reach("results/rev4_layout.json")
+_ro, _r4 = _reach("results/gearspresso_final.json"), _reach("results/rev5_layout.json")
 V["O_REACH3"], V["O_REACH4"] = _ro[14], _ro[20]
-V["R4_REACH3"], V["R4_REACH4"], V["R4_REACHP"] = _r4[14], _r4[20], _r4["posts"]
+_rim5 = [k for k in _r4 if k not in ("posts", 20)][0]
+V["R4_REACH3"], V["R4_REACH4"], V["R4_REACHP"] = _r4[_rim5], _r4[20], _r4["posts"]
+V["RIM_N"] = str(_rim5)
 _ff = fea["cases"]["0.2 mm root radius (what a 0.4 mm nozzle leaves)"]["peak_MPa_per_N_per_mm"] / fea["cases"]["0.3 mm designed root fillet"]["peak_MPa_per_N_per_mm"]
 _fh = math.tan(math.radians(r4p.get("helix", 30))) / math.tan(math.radians(30)); _fw = r4p.get("face", 7.0) / 7.0
 V["TUG_FACE"], V["TUG_FILLET"], V["TUG_HELIX"], V["TUG_TOTAL"] = f"{_fw:.2f}", f"{_ff:.2f}", f"{_fh:.2f}", f"{_fw * _ff * _fh:.2f}"

@@ -11,42 +11,42 @@
    "SF_firm_finger_pull_50N": 3.7
   },
   "drop": {
-   "moving_mass_g": 15.9,
+   "moving_mass_g": 18.3,
    "child_gear_mass_g": 5.4,
-   "total_mass_g": 38.9,
+   "total_mass_g": 41.3,
    "mass_note": "solid-model masses (100 % fill); a 15 % infill print weighs less, so these loads are conservative",
    "cases": {
     "hardwood_0.5m": {
      "peak_g": 502,
-     "inertial_load_moving_parts_N": 78,
-     "SF_ring_chevrons": 2.37,
-     "SF_child_gear_mesh": 2.35,
-     "SF_min": 2.35,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "inertial_load_moving_parts_N": 90,
+     "SF_ring_chevrons": 2.06,
+     "SF_child_gear_mesh": 2.34,
+     "SF_min": 2.06,
+     "first_to_fail": "ring-gear chevrons"
     },
     "hardwood_1.0m": {
      "peak_g": 709,
-     "inertial_load_moving_parts_N": 111,
-     "SF_ring_chevrons": 1.68,
+     "inertial_load_moving_parts_N": 127,
+     "SF_ring_chevrons": 1.46,
      "SF_child_gear_mesh": 1.66,
-     "SF_min": 1.66,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "SF_min": 1.46,
+     "first_to_fail": "ring-gear chevrons"
     },
     "stone/tile_0.5m": {
      "peak_g": 1254,
-     "inertial_load_moving_parts_N": 196,
-     "SF_ring_chevrons": 0.95,
+     "inertial_load_moving_parts_N": 225,
+     "SF_ring_chevrons": 0.82,
      "SF_child_gear_mesh": 0.94,
-     "SF_min": 0.94,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "SF_min": 0.82,
+     "first_to_fail": "ring-gear chevrons"
     },
     "stone/tile_1.0m": {
      "peak_g": 1773,
-     "inertial_load_moving_parts_N": 277,
-     "SF_ring_chevrons": 0.67,
+     "inertial_load_moving_parts_N": 318,
+     "SF_ring_chevrons": 0.58,
      "SF_child_gear_mesh": 0.66,
-     "SF_min": 0.66,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "SF_min": 0.58,
+     "first_to_fail": "ring-gear chevrons"
     }
    },
    "needle_buckling_N": 2.34
@@ -102,25 +102,25 @@
    "drag_before_permanent_bend_N": 0.57
   },
   "operating_torque": {
-   "sum_of_needle_levers_mm": 302.0,
+   "sum_of_needle_levers_mm": 286.0,
    "sweep": [
     {
      "drag_N_per_needle": 0.05,
-     "torque_Nmm": 15.1,
-     "finger_force_N_at_knob_r5": 3.0,
-     "finger_force_N_at_r20": 0.8
+     "torque_Nmm": 14.3,
+     "finger_force_N_at_knob_r5": 2.8,
+     "finger_force_N_at_r20": 0.7
     },
     {
      "drag_N_per_needle": 0.1,
-     "torque_Nmm": 30.2,
-     "finger_force_N_at_knob_r5": 5.9,
-     "finger_force_N_at_r20": 1.5
+     "torque_Nmm": 28.6,
+     "finger_force_N_at_knob_r5": 5.6,
+     "finger_force_N_at_r20": 1.4
     },
     {
      "drag_N_per_needle": 0.2,
-     "torque_Nmm": 60.4,
-     "finger_force_N_at_knob_r5": 11.8,
-     "finger_force_N_at_r20": 3.0
+     "torque_Nmm": 57.3,
+     "finger_force_N_at_knob_r5": 11.2,
+     "finger_force_N_at_r20": 2.9
     }
    ]
   },
@@ -145,42 +145,42 @@
    "SF_firm_finger_pull_50N": 3.3
   },
   "drop": {
-   "moving_mass_g": 16.3,
+   "moving_mass_g": 18.7,
    "child_gear_mass_g": 5.5,
-   "total_mass_g": 39.9,
+   "total_mass_g": 42.3,
    "mass_note": "solid-model masses (100 % fill); a 15 % infill print weighs less, so these loads are conservative",
    "cases": {
     "hardwood_0.5m": {
      "peak_g": 502,
-     "inertial_load_moving_parts_N": 80,
-     "SF_ring_chevrons": 2.08,
+     "inertial_load_moving_parts_N": 92,
+     "SF_ring_chevrons": 1.81,
      "SF_child_gear_mesh": 2.06,
-     "SF_min": 2.06,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "SF_min": 1.81,
+     "first_to_fail": "ring-gear chevrons"
     },
     "hardwood_1.0m": {
      "peak_g": 709,
-     "inertial_load_moving_parts_N": 113,
-     "SF_ring_chevrons": 1.47,
+     "inertial_load_moving_parts_N": 130,
+     "SF_ring_chevrons": 1.28,
      "SF_child_gear_mesh": 1.46,
-     "SF_min": 1.46,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "SF_min": 1.28,
+     "first_to_fail": "ring-gear chevrons"
     },
     "stone/tile_0.5m": {
      "peak_g": 1254,
-     "inertial_load_moving_parts_N": 200,
-     "SF_ring_chevrons": 0.83,
+     "inertial_load_moving_parts_N": 231,
+     "SF_ring_chevrons": 0.72,
      "SF_child_gear_mesh": 0.82,
-     "SF_min": 0.82,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "SF_min": 0.72,
+     "first_to_fail": "ring-gear chevrons"
     },
     "stone/tile_1.0m": {
      "peak_g": 1773,
-     "inertial_load_moving_parts_N": 283,
-     "SF_ring_chevrons": 0.59,
+     "inertial_load_moving_parts_N": 326,
+     "SF_ring_chevrons": 0.51,
      "SF_child_gear_mesh": 0.58,
-     "SF_min": 0.58,
-     "first_to_fail": "child gear's mesh with gear 2"
+     "SF_min": 0.51,
+     "first_to_fail": "ring-gear chevrons"
     }
    },
    "needle_buckling_N": 2.34
@@ -236,25 +236,25 @@
    "drag_before_permanent_bend_N": 0.57
   },
   "operating_torque": {
-   "sum_of_needle_levers_mm": 302.0,
+   "sum_of_needle_levers_mm": 286.0,
    "sweep": [
     {
      "drag_N_per_needle": 0.05,
-     "torque_Nmm": 15.1,
-     "finger_force_N_at_knob_r5": 3.0,
-     "finger_force_N_at_r20": 0.8
+     "torque_Nmm": 14.3,
+     "finger_force_N_at_knob_r5": 2.8,
+     "finger_force_N_at_r20": 0.7
     },
     {
      "drag_N_per_needle": 0.1,
-     "torque_Nmm": 30.2,
-     "finger_force_N_at_knob_r5": 5.9,
-     "finger_force_N_at_r20": 1.5
+     "torque_Nmm": 28.6,
+     "finger_force_N_at_knob_r5": 5.6,
+     "finger_force_N_at_r20": 1.4
     },
     {
      "drag_N_per_needle": 0.2,
-     "torque_Nmm": 60.4,
-     "finger_force_N_at_knob_r5": 11.8,
-     "finger_force_N_at_r20": 3.0
+     "torque_Nmm": 57.3,
+     "finger_force_N_at_knob_r5": 11.2,
+     "finger_force_N_at_r20": 2.9
     }
    ]
   },

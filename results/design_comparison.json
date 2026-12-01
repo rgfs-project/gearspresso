@@ -145,6 +145,34 @@
    "min_air_after_print_error_mm": 0.091,
    "print_time": "1h 56m 35s",
    "filament_g": 27.09
+  },
+  {
+   "design": "Rev 5 (current)",
+   "gears": 4,
+   "needles": 14,
+   "printed_parts": 6,
+   "meshes": 4,
+   "cov_1": 0.9364,
+   "cov_2": 0.9849,
+   "cov_3": 0.9896,
+   "cov_6t_0.8mm": 0.962,
+   "worst_ring_0.8mm": 0.28,
+   "evenness_cv": 0.09,
+   "knob_radius_mm": 20.0,
+   "finger_force_N_0.1N_drag": 1.4,
+   "torque_Nmm_0.1N_drag": 28.6,
+   "knob_tug_break_kgf": 18.9,
+   "drop_1m_hardwood_SF": 1.46,
+   "drop_1m_stone_SF": 0.58,
+   "post_neck_SF": 7.9,
+   "fatigue_SF": 21.9,
+   "interferences": 0,
+   "height_mm": 27.0,
+   "min_housing_wall_mm": 1.06,
+   "layer_check_pass": true,
+   "min_air_after_print_error_mm": 0.091,
+   "print_time": "2h 0m 49s",
+   "filament_g": 27.88
   }
  ]
 }
