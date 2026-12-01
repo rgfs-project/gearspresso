@@ -1,0 +1,7 @@
+#!/bin/bash
+# Revision 5 layout search: 0.8 mm walls around every needle hole (wdtsim HOLE_WALL / HOLE_WALL_MIN = 1.2),
+# which needs a ring gear of 16T or more for the rim needles.
+cd "$(dirname "$0")"
+run() { W4=3 WR=4 python3 refine.py ../results/walls08_start_$1.json 420 $2 ../results/walls08_$1_$2.json 0.25 >> ../results/refine_walls08.log; }
+run 16 51 & run 16 52 & run 17 53 & run 18 54 &
+wait

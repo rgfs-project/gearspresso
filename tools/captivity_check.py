@@ -15,7 +15,11 @@ from build_cad import Builder
 LIMIT = 5.0      # mm: travelling this far without a collision = the part escapes
 TOL = 0.02       # bisection resolution, mm
 
-GEARS = ["Gear1_12T", "Gear2_12T", "Gear3_14T", "Gear4_20T"]
+# gear bodies are named Gear<i>_<teeth>T by build_cad.py; take them from the bodies/ folder next to the
+# design file, so the test follows whatever gear train was built (revision 4 default if it isn't there)
+_bodies = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "bodies") if len(sys.argv) > 1 else ""
+GEARS = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(_bodies, "Gear*.stl"))) or \
+    ["Gear1_12T", "Gear2_12T", "Gear3_14T", "Gear4_20T"]
 MOVING = GEARS + ["Carrier"]
 
 

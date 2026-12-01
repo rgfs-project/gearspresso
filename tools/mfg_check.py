@@ -84,7 +84,8 @@ if __name__ == "__main__":
     bl, add, ded = P["backlash"], P["addendum"], P["dedendum"]
     out = {"nozzle_line_mm": LINE, "gears": {}}
     tips = {}
-    for n in (12, 14, 20):
+    RIM = int(os.environ.get("RIM_N", "14"))          # teeth of the needle-carrying ring gear
+    for n in sorted({12, RIM, 20}):
         rp = n / 2
         rt = printable_tip_radius(n, bl, add, ded)
         tips[n] = rt
@@ -98,7 +99,7 @@ if __name__ == "__main__":
     out["contact_ratio"] = {
         "12T-ring design": round(contact_ratio_internal(12, 52, 6 + add, ring_inner), 2),
         "12T-ring as printed": round(contact_ratio_internal(12, 52, tips[12], ring_inner), 2),
-        "14T-ring as printed": round(contact_ratio_internal(14, 52, tips[14], ring_inner), 2),
+        f"{RIM}T-ring as printed": round(contact_ratio_internal(RIM, 52, tips[RIM], ring_inner), 2),
         "12T-20T as printed": round(contact_ratio_external(12, 20, tips[12], tips[20]), 2),
         "helical_overlap_per_half": round(P["face"] / 2 * math.sin(math.radians(P["helix"])) / math.pi, 2),
         "12T-20T total incl. helix overlap": round(contact_ratio_external(12, 20, tips[12], tips[20]) + P["face"] / 2 * math.sin(math.radians(P["helix"])) / math.pi, 2),

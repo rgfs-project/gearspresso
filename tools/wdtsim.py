@@ -125,8 +125,8 @@ class Bed:
 # --- mechanical feasibility --------------------------------------------------
 AXLE_R = 1.25         # axle shaft radius (2.5 mm shaft)
 CSK_R = 3.35          # countersink radius at the bed: cone head r=2.5 + 0.6 normal (0.85 horizontal) clearance
-HOLE_WALL = 0.85      # needle hole radius (0.4) + 0.45 mm wall, to the full gear body
-HOLE_WALL_MIN = 0.8   # needle hole radius + 0.4 mm (one perimeter): to the countersink at the bed (it narrows
+HOLE_WALL = 1.2       # needle hole radius (0.4) + 0.8 mm wall (two perimeters), to the full gear body
+HOLE_WALL_MIN = 1.2   # needle hole radius + 0.8 mm (two perimeters): to the countersink at the bed (it narrows
                       # upward at 45 deg) and to a ring gear's body where the spigot zone trims it
 BODY_INSET = 1.4      # planet body below the teeth = Rp - 1.4 (clears basket lip)
 PIN_SPACING = 2.4     # min distance between two needles on one planet

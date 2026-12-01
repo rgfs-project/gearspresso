@@ -20,9 +20,10 @@ if os.environ.get("BODIES"):                                    # measure the de
     import glob, trimesh
     VOL = {os.path.basename(f)[:-4]: trimesh.load(f).volume for f in glob.glob(os.path.join(os.environ["BODIES"], "*.stl"))}
 CHILD = [k for k in VOL if k.startswith("Gear4")]               # the child gear, held only by its mesh with gear 2
+RING_GEARS = [int(k.split("_")[1][:-1]) for k in VOL if k.startswith("Gear") and k not in CHILD]   # the three ring meshes
 STEEL_E, NEEDLE_D, NEEDLE_FREE, NEEDLE_YIELD = 193e3, 0.4, 16.0, 900.0   # MPa, mm, mm, MPa
 FACE_HALF = P["face"] / 2           # each helix half of the herringbone
-LEWIS_Y = {12: 0.27, 14: 0.29, 20: 0.33}   # 25 deg form factors (approx.)
+LEWIS_Y = {12: 0.27, 14: 0.29, 16: 0.31, 17: 0.315, 18: 0.32, 20: 0.33}   # 25 deg form factors (approx.)
 HELIX = math.radians(P["helix"])
 TEETH_IN_CONTACT = 1.4
 
@@ -62,10 +63,10 @@ def run(matname):
     axle_cap = m["z"] * axle_A                                    # tension across layers
     knob_A = area_circle(P["bar_w"] / 2 + 0.2)
     knob_cap = m["z"] * knob_A
-    chev = {n: chevron_axial_capacity(n, m["xy"]) for n in (12, 14, 20)}
+    chev = {n: chevron_axial_capacity(n, m["xy"]) for n in LEWIS_Y}
     # ---- 1. tug on the knob: carrier lifts 0.85 mm, then 4 axle heads catch their gears;
     #         gears 1-3 hold on the ring, gear 4 on gear 2. Worst case: half the pull on one axle.
-    ring_chevrons = chev[12] * 2 + chev[14]
+    ring_chevrons = sum(chev[n] for n in RING_GEARS)   # the three gears that mesh the ring
     first = min(("axle shaft in tension (2.5 mm pin, across layers)", 2 * axle_cap),
                 ("knob-to-web joint", knob_cap),
                 ("herringbone teeth of the 3 ring gears", ring_chevrons),

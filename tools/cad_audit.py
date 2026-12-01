@@ -4,7 +4,7 @@ overhangs/supports, bed contact, degrees of freedom and needle placement.
 usage: python cad_audit.py cad/bodies results/gearspresso_final.json [out.json]
 """
 import os
-import json, math, sys
+import glob, json, math, sys
 import numpy as np
 import trimesh
 from shapely.geometry import Polygon, Point
@@ -41,7 +41,8 @@ def main():
     design = json.load(open(design_path))
     gears = [Planet(g["np"], g["alpha"], [tuple(p) for p in g["pins"]], g["parent"]) for g in design["gears"]]
     res = resolve(gears)
-    meshes = {n: trimesh.load(f"{d}/{n}.stl") for n in NAMES}
+    names = ["Housing", "Carrier"] + sorted(os.path.basename(f)[:-4] for f in glob.glob(f"{d}/Gear*.stl"))
+    meshes = {n: trimesh.load(f"{d}/{n}.stl") for n in (names if len(names) > 2 else NAMES)}
     out = {"parts": {}}
     zs = np.arange(0.1, max(m.bounds[1][2] for m in meshes.values()), 0.2)
     gear_tips = []      # (centre, tip radius) to classify thin areas at tooth tips
