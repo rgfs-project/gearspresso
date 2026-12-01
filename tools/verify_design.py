@@ -58,6 +58,13 @@ for i, g in enumerate(_gi):
     expected = len(g.pins) + 1                      # every needle hole + the axle bore
     holes[name] = {"expected": expected, "closed_holes_by_z": dict(zip(map(str, zs), cnt)), "ok": all(c == expected for c in cnt)}
 out["needle_holes_closed"] = {"all_ok": all(h["ok"] for h in holes.values()), "gears": holes}
+# wall around every needle hole, against the layout rule (tools/hole_walls.py)
+hw_out = os.path.join(RES, f"needle_hole_walls_{tag}.json" if tag else "needle_hole_walls.json")
+run("hole_walls.py", os.path.join(d, "spirographic_wdt_51mm.3mf"), hw_out, layout)
+hw = json.load(open(hw_out))
+out["needle_hole_walls"] = {"rule_mm": hw["rule_wall_mm"], "min_wall_mm": hw["min_wall_mm"],
+                            "min_wall_above_relief_mm": hw["min_wall_above_relief_mm"],
+                            "below_rule": len(hw["below_rule_above_relief"]), "pass": not hw["below_rule_above_relief"]}
 cap = json.load(open(os.path.join(RES, "captivity.json")))
 out["captivity"] = {"all_captive": cap["all_captive"], "tests": len(cap["tests"]),
                     "free_play_mm": [min(t["free_play_mm"] for t in cap["tests"]), max(t["free_play_mm"] for t in cap["tests"])]}
@@ -66,7 +73,8 @@ aud = json.load(open(os.path.join(RES, "cad_audit.json")))
 out["cad_audit"] = {"steeper_than_60deg_mm2": round(sum(p["overhang_area_mm2"]["steeper_than_60deg"] for p in aud["parts"].values()), 2),
                     "47_to_60deg_mm2": round(sum(p["overhang_area_mm2"]["47_to_60deg"] for p in aud["parts"].values()), 2),
                     "longest_bridge_mm": aud["bridges"]["longest_mm"], "all_on_bed": all(p["on_bed"] for p in aud["parts"].values())}
-run("mfg_check.py", os.path.join(d, "spirographic_wdt_51mm.stl"), os.path.join(RES, "mfg_check.json"))
+_rim = max((g["np"] for g in json.load(open(layout))["gears"] if g["parent"] == -1 and g["pins"]), default=14)
+run("mfg_check.py", os.path.join(d, "spirographic_wdt_51mm.stl"), os.path.join(RES, "mfg_check.json"), env=dict(env, RIM_N=str(_rim)))
 mf = json.load(open(os.path.join(RES, "mfg_check.json")))
 out["slicer"] = mf["slicer_ender3v3se_pla_0p2"]; out["contact_ratio"] = mf["contact_ratio"]
 st = json.loads(run("strength_check.py", os.path.join(RES, "strength.json"), env=dict(env, BODIES=bodies, TOOTH_MODEL="with_fillet")))
