@@ -10,18 +10,21 @@
         │      │R1│   ╭────╮   │R2│   R = gears that mesh the ring
         │      ╰──╯   │ C  │   ╰──╯   C = "child" gear meshing a ring gear:
         │             ╰────╯              spins forward, fast
-        │          ╭──╮    • post         • = needle on a carrier post
-        │          │R3│                       (traces a circle at the rim)
+        │          ╭──╮   •──• fin        • = needle in a carrier fin
+        │          │R3│                       (traces a circle)
         │          ╰──╯                     │
         └──────────────────────────────────────────┘
-   carrier = the axles of every gear + posts, joined above the gears by a bridged web + finger knob
+   carrier = the axles of every gear + fins, joined above the gears by a bridged web + finger knob
 ```
 
 You hold the housing and turn the carrier with the knob. Every gear rolls in the ring,
 so every needle traces a spirograph curve (hypotrochoid). A gear meshing the ring spins at
 `1 − 52/N` turns per carrier turn (backwards). A gear driven *through* a ring gear spins at
 `1 + 52/N` (forwards, much faster). Commercial spirographic
-tools use the same trick. It lets a big gear sweep its needles across the bed quickly.
+tools use the same trick. In revision 6 the child gear has 15 teeth and spins at +4.47, sweeping its four
+needles through the middle of the bed. The eight needles in the carrier's fins ride circles about one stir
+width apart, so together they rake the outer bed clean in one turn, and the 17-tooth ring gear's six needles
+cut across those circles.
 
 ## What holds it together (no screws, no assembly)
 
@@ -46,9 +49,10 @@ SolidCraft's `inspect.clearance` and the layer-by-layer check below.
 | Gears | Bodies start on the bed. Tooth bottoms are chamfered at 45°. |
 | Housing | The spigot is a plain ring on the bed. The shoulder and the inside flare are both 45°. Ring tooth bottoms are chamfered at 45°. |
 | Axles | Start on the bed inside the countersink, so the cone head overhangs at only 45°. |
-| Carrier web | Straight bars between two axle or post columns: plain bridges, never cantilevers. Gap above the gears is 1.0 mm, for bridge sag. |
+| Carrier web | Straight bars between two axle columns or fins: plain bridges, never cantilevers, 16.2 mm between column centres at the longest (33 mm in revision 5). Gap above the gears is 1.0 mm, for bridge sag. |
 | Finger knob | Grows out of the web at 45°. The dimple on top is concave, so it's fine. |
-| Posts | Columns from the bed up to the web. |
+| Fins | 3 mm thick walls from the bed up to the web, each holding two to four needles. No slender posts (revision 6). |
+| Leaning needle hole | The rim needle's hole leans 1.8° from vertical, far inside the 45° rule. |
 
 ## Fit on a 51 mm portafilter
 
@@ -57,8 +61,8 @@ Like a dosing funnel, the housing has a **3 mm spigot (50.6 mm OD)** that drops 
 basket's inner diameter, which is standard for 51 mm baskets, so it doesn't depend on
 the portafilter's outer diameter (that varies by brand). Change `basket_id` in
 `tools/build_cad.py` if your basket differs. Inside the spigot zone (the bottom 3 mm)
-the gear bodies and posts are necked down, then flare back out at 45°. The outermost
-needles run in a short open groove there and are fully enclosed for the ~11 mm above.
+the gear bodies and fins are necked down, then flare back out at 45°. Every needle
+stays in a closed hole with at least 0.6 mm of plastic around it (0.4 mm inside the first-layer relief).
 
 ## Tolerances: tuned for budget printers
 
@@ -70,7 +74,7 @@ nozzle, about ±0.15 mm XY error, undersized holes, a squished first layer and s
 | Every gear mesh (ring and gear-to-gear) | 0.40 mm across the flank in each layer (teeth thinned 0.22 mm per side), 0.5 mm tip to root |
 | Teeth | Stub addendum (0.9 m), so tips stay as wide as standard teeth despite the thinning |
 | Axle in its gear | 0.6 mm on the shaft and on the 45° cone; 1.35 mm at the bed after the foot chamfer |
-| Gear bodies and posts vs housing | 0.5 mm, plus 45° first-layer relief chamfers (0.9 mm or more on the first layer) |
+| Gear bodies and fins vs housing | 0.5 mm, plus 45° first-layer relief chamfers (0.9 mm or more on the first layer) |
 | Web above the gears | 1.0 mm (bridge sag) |
 | Needle holes | 0.8 mm modelled. Budget printers make holes about 0.2–0.3 mm small, so a 0.4 mm needle press-fits. |
 
@@ -101,7 +105,7 @@ herringbone flanks.
 | Supports / brim | **Off** (no brim inside the housing) |
 | Flow | Calibrate it once. Over-extrusion is what fuses print-in-place parts. |
 
-About 25 g of PLA.
+About 29 g of PLA, 2 h 7 min.
 
 **First spin.** When the print comes off the bed, hold the housing and rock the knob back and
 forth with firm pressure, then turn it a few full turns. That breaks any light stringing or
@@ -113,17 +117,17 @@ The other clearances live in the same parameter block.
 
 ## Will it hold together? (captivity, drops, wear)
 
-**Captivity** (`tools/captivity_check.py`, `results/captivity.json`). In SolidCraft, every
+**Captivity** (`tools/captivity_check.py`, `results/rev6/captivity.json`). In SolidCraft, every
 moving part, and the whole moving assembly, was pushed in each escape direction until it hit
-something. Nothing can fall out. Each part moves 0.4–1.0 mm, which is just its clearance, and
+something. Nothing can fall out. Each part moves 0.4–0.9 mm, which is just its clearance, and
 then it's stopped:
 
 | Part pushed | Free play | Stopped by |
 |---|---|---|
-| Any gear, down / up | 0.51 / 0.76–0.78 mm | the ring's chevron teeth (the 20T gear: gear 2's teeth) |
-| Carrier pulled up / pushed down | 0.86 / 1.02 mm | axle cone feet catching the gears / the web resting on the gears |
-| Carrier sideways | 0.57–0.61 mm | axles in the gear bores |
-| Whole moving assembly, down / up / sideways | 0.51 / 0.76 / 0.41–0.43 mm | the housing's ring teeth |
+| Any gear, down / up | 0.41–0.55 / 0.51 mm | the ring's chevron teeth and the web (the 15T gear: gear 3's teeth) |
+| Carrier pulled up / pushed down | 0.86 / 0.51 mm | axle cone feet catching the gears / the web's collars resting on the gears |
+| Carrier sideways | 0.45–0.61 mm | the housing / axles in the gear bores |
+| Whole moving assembly, down / up / sideways | 0.41 / 0.53 / 0.41–0.47 mm | the housing's ring teeth |
 
 To come apart, a gear would have to slide 2 mm sideways out of a chevron or stretch a
 countersink over a cone foot, which means breaking plastic, not slipping.
@@ -133,19 +137,21 @@ calculations along each load path using conservative printed-PLA values (20 MPa 
 50 MPa along them), with tooth root stresses taken from a 2D FEA of the real tooth profile
 (`tools/fea_tooth.py`). They rank weak points; they don't predict exact failure loads.
 
-| Scenario | Original layout | Revision B | Revision 4 | **Revision 5** (current) |
-|---|---|---|---|---|
-| Tug on the knob | Ring-gear chevrons give way at about 7.8 kgf | About 13 kgf | About 19 kgf (40° helix) | **About 19 kgf** |
-| Drop 1 m onto hardwood (about 700 g peak) | SF 0.85 | SF 1.14 | SF 1.66 | **SF 1.46** (heavier gears) |
-| Drop 1 m onto stone or tile (about 1,800 g peak) | SF 0.34 | SF 0.46 | SF 0.66 | **SF 0.58: still the weak point** |
-| Needle-down drop | Needles buckle at about 2.3 N each and absorb it | same | same | same |
-| 1000 turns | Fatigue SF 13, axle wear about 0.02 µm | Fatigue SF 22 | Fatigue SF 22 | Fatigue SF 22 |
-| Forcing a jammed mechanism | SF about 14 | SF about 23 | SF about 23 | SF about 23 |
-| Knocking a needle sideways | Needle bends at 0.35 N; post neck SF 2.3 | Post neck SF 7.9 | Post neck SF 7.9 | Post neck SF 7.9 |
+| Scenario | Original layout | Revision B | Revision 4 | Revision 5 | **Revision 6** (current) |
+|---|---|---|---|---|---|
+| Tug on the knob | Ring-gear chevrons give way at about 7.8 kgf | About 13 kgf | About 19 kgf (40° helix) | About 19 kgf | **About 19 kgf** |
+| Drop 1 m onto hardwood (about 700 g peak) | SF 0.85 | SF 1.14 | SF 1.66 | SF 1.46 (heavier gears) | **SF 1.61** |
+| Drop 1 m onto stone or tile (about 1,800 g peak) | SF 0.34 | SF 0.46 | SF 0.66 | SF 0.58 | **SF 0.64: still the weak point** |
+| Needle-down drop | Needles buckle at about 2.3 N each and absorb it | same | same | same | same |
+| 1000 turns | Fatigue SF 13, axle wear about 0.02 µm | Fatigue SF 22 | Fatigue SF 22 | Fatigue SF 22 | Fatigue SF 17 (18 needles drag more) |
+| Forcing a jammed mechanism | SF about 14 | SF about 23 | SF about 23 | SF about 23 | SF about 23 |
+| Knocking a needle sideways | Needle bends at 0.35 N; post neck SF 2.3 | Post neck SF 7.9 | Post neck SF 7.9 | Post neck SF 7.9 | Fins: at least SF 7.9 (calculated as a post) |
 
 Drop safety factors are the weaker of two load paths: the three ring-gear meshes holding all the
-moving parts, and the child gear's single mesh with gear 2 holding the child gear (the weaker
-one in every design). Revision 3 published 1.44 / 0.58 for B; that used the original's part masses
+moving parts, and the child gear's single mesh with its parent gear (the weaker
+one in the earlier designs). These use solid-model masses. As printed, revision 6's moving
+parts are about 8 % heavier than revision 5's (fins print almost solid), so its drop resistance is no better in practice
+([study](engineering/ENGINEERING_STUDY.md#revision-6-the-current-design)). Revision 3 published 1.44 / 0.58 for B; that used the original's part masses
 and only the first path.
 
 **Drops onto stone are the open problem.** A hard floor stops the tool in well under a
@@ -161,7 +167,7 @@ until then, don't drop it on tile.
 **Some grounds will still get in.** Up to revision 3 the underside was open: about 80 % of the
 area inside the spigot was air between the gears and the carrier. Revision 4's **dust floor**, a
 0.8 mm plate on the carrier at bed level, closes it down to 0.75 mm rings around the gears and the
-spigot: 16 % open. Espresso grounds are mostly
+spigot: 15 % open (16 % in revision 5). Espresso grounds are mostly
 0.2–0.5 mm with a tail of fines under 0.1 mm. The mesh gaps are 0.35–0.40 mm, the axle gaps
 0.6 mm, the body gaps 0.5 mm and the gap under the web 1.0 mm. So the fines pass through
 everything, and many of the larger grains fit the gaps too.
@@ -189,7 +195,7 @@ Needles don't need cleaning beyond that; if one bends, replace it.
 
 **The dust floor (revision 4).** A full bottom cover is impossible for print-in-place: every gear
 must start on the bed, and the needles leave through the bottom. The floor is the next best thing:
-a plate that turns with the carrier, tied to the four needle posts, with a 0.75 mm ring around each
+a plate that turns with the carrier, tied to its fins (needle posts before revision 6), with a 0.75 mm ring around each
 gear (0.5 mm clearance plus first-layer relief). Fines still get through the rings, and fall back
 out through them.
 
@@ -207,14 +213,14 @@ common 30-packs both work, because only the bare wire is used:
 Why not 0.2 mm, even though some hand WDT tools use it: a needle's bending stiffness goes with
 the fourth power of its diameter and its strength with the cube. A 0.2 mm wire is 16× floppier
 and bends permanently at about 1/8 of the drag of a 0.4 mm one: about 0.07 N instead of
-0.57 N (`results/strength.json`). Gearspresso drives 14 needles through the bed with gears
+0.57 N (`results/strength.json`). Gearspresso drives 18 needles through the bed with gears
 rather than a light hand, so it needs the stiffer wire. The 0.8 mm holes are also sized to grip
 0.4 mm wire. WDT guides put the ideal at about 0.25–0.35 mm and treat 0.4 mm as the robust
 choice. A 0.3 mm acupuncture-style needle would be a reasonable experiment, but it would need
 smaller holes.
 
 Every needle hole is a **blind hole 13.5 mm deep from the bottom**: 6 in the 17-tooth gear,
-3 in the 20-tooth gear and 1 in each of the 5 carrier posts (revision 5). A needle pushed up until it stops
+4 in the 15-tooth gear and 8 in the carrier's three fins (revision 6). A needle pushed up until it stops
 always ends up at the same height, so no measuring is needed.
 
 1. **Choose the protrusion.** Measure your basket's inside depth, rim to floor. The tool sits
@@ -228,9 +234,10 @@ always ends up at the same height, so no measuring is needed.
    and the cut end goes into the gear.
 4. **Insert.** Push each wire, cut end first, up into a hole from below until it stops. The
    holes are modelled at 0.8 mm and print around 0.5–0.6 mm, so it's a snug push fit. Small
-   pliers help. If one is loose, put a tiny drop of CA glue at the hole mouth and keep it away
+   pliers help. The hole nearest the rim leans outwards by 1.8°: let the wire follow it. If one is loose, put a tiny drop of CA glue at the hole mouth and keep it away
    from the teeth.
-5. **Check the tips.** Look along the needles: every tip should line up. If a tip feels sharp,
+5. **Check the tips.** Look along the needles: every tip should line up. The rim needle's tip sits about
+   0.5 mm further out than its hole; that's the lean, not a bend. If a tip feels sharp,
    touch it flat on fine sandpaper so it can't scratch the basket.
 
 To change the protrusion later, pull a needle out with pliers and cut a new one.

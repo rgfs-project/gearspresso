@@ -22,3 +22,5 @@ results/variants_check.log
 results/fuse_*.log
 results/underside.log
 results/refine_even.log
+results/verify_*.log
+results/rev6/search_rerun/

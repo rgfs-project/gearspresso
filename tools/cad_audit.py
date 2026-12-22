@@ -128,12 +128,13 @@ def main():
     for g, (c, _) in zip(gears, res):
         pos.append(g.pins[0][0] * np.exp(1j * g.pins[0][1]) if g.parent == -2 else c)
     if P["fins"]:                                  # unsupported length: between the walls of the columns
-        spans = sorted(b[2] for b in web_bars6(gears, res))
+        bars = web_bars6(gears, res); spans = sorted(b[2] for b in bars); centre = max(abs(a - b) for a, b, _ in bars)
         out["fins"] = [{"footprint_mm2": round(f.area, 1), "length_mm": round(max(
             math.dist(a, b) for a in f.exterior.coords for b in f.exterior.coords), 1)} for f in fin_polygons(gears, res)]
     else:
-        spans = sorted(abs(pos[a] - pos[b]) for a, b in web_edges(gears, pos))
+        spans = sorted(abs(pos[a] - pos[b]) for a, b in web_edges(gears, pos)); centre = spans[-1]
     out["bridges"] = {"web_bar_spans_mm": [round(x, 1) for x in spans], "longest_mm": round(spans[-1], 1),
+                      "longest_centre_to_centre_mm": round(centre, 1), "spans_measured": "between column walls" if P["fins"] else "centre to centre",
                       "gap_under_bridges_mm": P["web_gap"]}
     print(json.dumps(out, indent=1))
     if len(sys.argv) > 3:

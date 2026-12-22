@@ -74,7 +74,8 @@ run("cad_audit.py", bodies, layout, os.path.join(RES, "cad_audit.json"))
 aud = json.load(open(os.path.join(RES, "cad_audit.json")))
 out["cad_audit"] = {"steeper_than_60deg_mm2": round(sum(p["overhang_area_mm2"]["steeper_than_60deg"] for p in aud["parts"].values()), 2),
                     "47_to_60deg_mm2": round(sum(p["overhang_area_mm2"]["47_to_60deg"] for p in aud["parts"].values()), 2),
-                    "longest_bridge_mm": aud["bridges"]["longest_mm"], "fins": aud.get("fins"), "all_on_bed": all(p["on_bed"] for p in aud["parts"].values())}
+                    "longest_bridge_mm": aud["bridges"]["longest_mm"],
+                    "longest_bridge_centre_to_centre_mm": aud["bridges"]["longest_centre_to_centre_mm"], "fins": aud.get("fins"), "all_on_bed": all(p["on_bed"] for p in aud["parts"].values())}
 _L = json.load(open(layout))["gears"]
 _ch = next((g for g in _L if g["parent"] >= 0), None)
 env["NEEDLES"] = str(sum(len(g["pins"]) for g in _L))

@@ -1,0 +1,148 @@
+{
+ "limit_mm": 5.0,
+ "all_captive": true,
+ "tests": [
+  {
+   "test": "Gear1_12T drops out the bottom",
+   "captive": true,
+   "free_play_mm": 0.41,
+   "held_by": [
+    "Housing"
+   ]
+  },
+  {
+   "test": "Gear1_12T lifts out the top",
+   "captive": true,
+   "free_play_mm": 0.51,
+   "held_by": [
+    "Carrier",
+    "Housing"
+   ]
+  },
+  {
+   "test": "Gear2_12T drops out the bottom",
+   "captive": true,
+   "free_play_mm": 0.41,
+   "held_by": [
+    "Housing"
+   ]
+  },
+  {
+   "test": "Gear2_12T lifts out the top",
+   "captive": true,
+   "free_play_mm": 0.51,
+   "held_by": [
+    "Carrier",
+    "Housing"
+   ]
+  },
+  {
+   "test": "Gear3_17T drops out the bottom",
+   "captive": true,
+   "free_play_mm": 0.41,
+   "held_by": [
+    "Housing"
+   ]
+  },
+  {
+   "test": "Gear3_17T lifts out the top",
+   "captive": true,
+   "free_play_mm": 0.51,
+   "held_by": [
+    "Carrier",
+    "Gear4_15T",
+    "Housing"
+   ]
+  },
+  {
+   "test": "Gear4_15T drops out the bottom",
+   "captive": true,
+   "free_play_mm": 0.55,
+   "held_by": [
+    "Gear3_17T"
+   ]
+  },
+  {
+   "test": "Gear4_15T lifts out the top",
+   "captive": true,
+   "free_play_mm": 0.51,
+   "held_by": [
+    "Carrier",
+    "Gear3_17T"
+   ]
+  },
+  {
+   "test": "Carrier pulled up (knob lifted)",
+   "captive": true,
+   "free_play_mm": 0.86,
+   "held_by": [
+    "Gear1_12T",
+    "Gear2_12T",
+    "Gear3_17T",
+    "Gear4_15T"
+   ]
+  },
+  {
+   "test": "Carrier pushed down (knob pressed)",
+   "captive": true,
+   "free_play_mm": 0.51,
+   "held_by": [
+    "Gear1_12T",
+    "Gear2_12T",
+    "Gear3_17T",
+    "Gear4_15T"
+   ]
+  },
+  {
+   "test": "Carrier slides sideways (x)",
+   "captive": true,
+   "free_play_mm": 0.45,
+   "held_by": [
+    "Housing"
+   ]
+  },
+  {
+   "test": "Carrier slides sideways (y)",
+   "captive": true,
+   "free_play_mm": 0.61,
+   "held_by": [
+    "Gear1_12T",
+    "Gear2_12T",
+    "Gear3_17T",
+    "Gear4_15T"
+   ]
+  },
+  {
+   "test": "Whole moving assembly drops out the bottom",
+   "captive": true,
+   "free_play_mm": 0.41,
+   "held_by": [
+    "Housing"
+   ]
+  },
+  {
+   "test": "Whole moving assembly lifts out the top",
+   "captive": true,
+   "free_play_mm": 0.53,
+   "held_by": [
+    "Housing"
+   ]
+  },
+  {
+   "test": "Whole moving assembly slides sideways (x)",
+   "captive": true,
+   "free_play_mm": 0.41,
+   "held_by": [
+    "Housing"
+   ]
+  },
+  {
+   "test": "Whole moving assembly slides sideways (y)",
+   "captive": true,
+   "free_play_mm": 0.47,
+   "held_by": [
+    "Housing"
+   ]
+  }
+ ]
+}

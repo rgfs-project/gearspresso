@@ -6,9 +6,10 @@ calculation and simulation. Nothing has been printed or physically tested yet; t
 the end says what software can and can't establish.
 
 Every number is produced by a script in `tools/` and saved in `results/`, so it can be
-re-run. Figures are in this folder. D1 and D2 describe revision 5, the current design; D3 and D4 compare the original layout with B and revision 4, and the
-[revision 5 section](#revision-5-the-current-design) re-runs every check on the current design
-(`tools/verify_design.py`, `results/verification_rev5.json`).
+re-run. Figures are in this folder. **Revision 6 is the current design**: its
+[own section](#revision-6-the-current-design) explains the redesign and re-runs every check on it
+(`tools/verify_design.py`, `results/rev6/`). D1 and D2 describe revision 5, and D3 and D4 compare the original
+layout with B and revision 4; they're kept because the methods and most findings carry over.
 
 **Summary of findings**
 
@@ -17,10 +18,10 @@ re-run. Figures are in this folder. D1 and D2 describe revision 5, the current d
 | 1 | Sharp tooth roots in the CAD are a stress singularity (FEA never converges) | High | Fixed in Alternative B (0.3 mm root fillet) |
 | 2 | Earlier tooth safety factors (Lewis formula) were about 3× too optimistic | High | Corrected everywhere using the FEA coefficient |
 | 3 | A ring at r ≈ 13.6 mm goes unstirred if a real needle stirs a band narrower than about 1.2 mm | High | Fixed in Alternatives A and B (robust re-optimization) |
-| 4 | A 1 m drop onto a hard floor can crack gear teeth (worst orientation) | Medium | 40° helix since revision 4: hardwood 1.66, stone 0.66; revision 5's heavier gears 1.46 / 0.58 (B corrected: 1.14 / 0.46). **Still open on stone** |
+| 4 | A 1 m drop onto a hard floor can crack gear teeth (worst orientation) | Medium | 40° helix since revision 4: hardwood 1.66, stone 0.66; revision 5's heavier gears 1.46 / 0.58; revision 6 1.61 / 0.64, no real gain once printed (B corrected: 1.14 / 0.46). **Still open on stone** |
 | 9 | B's first build had silently lost all its gear teeth: SolidCraft's twisted sweep degenerates on small fillet arcs | High (build) | Fixed: fillets are now fit-point splines, and the builder checks every gear's volume |
 | 5 | The knob is 5 mm off centre, so it needs a high finger force (about 6 N) | Medium | B moves it to r = 20 mm (about 1.6 N) |
-| 6 | The slicer flags long bridges (27 mm in the original; 30.3 mm in revision 4; 33.0 mm, the longest web bridge, in revision 5) on slender columns and small post feet | Medium | Offset post necks give bigger feet. The coupon tests a 31.6 mm bridge, now shorter than revision 5's longest: **print the bridges slowly with full fan** |
+| 6 | The slicer flags long bridges (27 mm in the original; 30.3 mm in revision 4; 33.0 mm, the longest web bridge, in revision 5) on slender columns and small post feet | Medium | **Fixed in revision 6**: the longest bridge is 16.2 mm between column centres and the slender posts are gone. The coupon's 31.6 mm bridge is now the harder test |
 | 7 | The carrier has 2 unconstrained in-plane DOF, bounded only by gear tooth contact (≤ 0.61 mm) | Low | Accepted. Needles stay collision-free, and pattern error is ≤ 0.6 mm |
 | 8 | Pointed tooth tips lose about 0.2 mm when printed. Gear 2 → Gear 4 transverse contact ratio is 0.98 | Low | The herringbone overlap brings the total to 1.53 in the original (30° helix) and 2.0 in revision 4 (40° helix) |
 | 10 | Housing wall 0.8 mm up to z = 6 mm, about 0.57 mm across the slanted shoulder (found by human review, missed by every automated check) | High | Fixed in revision 3 in all layouts: bore straight through the shoulder, 1 mm fillet. Thinnest wall above the lip now 1.06 mm, 2.3 mm by z = 4.5. Wall thickness is now measured (`tools/wall_profile.py`) |
@@ -30,7 +31,8 @@ re-run. Figures are in this folder. D1 and D2 describe revision 5, the current d
 | 15 | The 14T gear's six needle holes were open grooves over their lowest 3–4.5 mm in every design up to revision 3 (the spigot zone trims the gear body to 5.0 mm, the holes reached 5.15 mm). Found by the new needle-hole closure check | High | **Fixed in revision 4**: the layout search checks hole walls against the trimmed body; 14T needles at 4.15–4.3 mm, post needles may sit 0.3 mm outward in their posts, 0.4 mm clearance to the spigot bore; coverage re-optimized (100 % at 3 turns). The coupon's needle hole had the same fault and now uses the 14T gear |
 | 14 | The drop model used the original's part masses for every design and checked only the ring meshes | High (analysis) | Fixed: masses come from each design's own bodies, and the child gear's mesh is a second load path. B's 1 m SFs corrected to 1.14 / 0.46 (were 1.44 / 0.58) |
 | 16 | Needle holes too close to the edge: in revision 4, 8 of 14 holes had under 0.8 mm (two perimeters) of wall to the outside of the part. The six 14T holes had 0.20 mm at the bed (the 45° first-layer relief cuts into it) and 0.90 mm above the spigot zone; one 20T hole 0.25 / 0.45 mm; one carrier post 0.30 mm at the bed. The layout search only asked for 0.4–0.45 mm, and the 14T gear could not do better (1.75 mm band between countersink and spigot trim for a 0.8 mm hole). Found by human review of the CAD; measured by `tools/hole_walls.py` | Medium (print) | **Fixed in revision 5**: the layout rule is now a 0.6 mm wall (0.8 mm capped coverage at 97.1 %; 0.6 mm was the chosen compromise), which needs a 15T+ needle gear: 17T needle gear, 15T idler, fifth post. Every hole keeps ≥ 0.60 mm from z = 1 mm up (0.40 mm inside the first-layer relief); `verify_design.py` now runs the check. Cost: rim coverage tops out at 99.0 % (finding 17) |
-| 17 | Revision 5's needles reach only r = 23.1 mm, so with the relative stir dot the outermost 0.15 mm of the bed is never stirred (coverage 93.6 / 98.5 / 99.0 % after 1/2/3 turns, half a point below the benchmark from turn 2) | Low–Medium | Accepted as the price of finding 16. With the physical 1.8 mm stir width it is 100 % by turn 3. Needs the print to judge |
+| 17 | Revision 5's needles reach only r = 23.1 mm, so with the relative stir dot the outermost 0.15 mm of the bed is never stirred (coverage 93.6 / 98.5 / 99.0 % after 1/2/3 turns, half a point below the benchmark from turn 2) | Low–Medium | **Fixed in revision 6**: the outermost carrier needle leans outwards by 1.8° from a hole mouth at r = 23.1 mm, so it runs at 23.3 mm or further once it's 6.5 mm below the mouth. Coverage 99.3 / 99.98 / 99.99 % |
+| 18 | Coverage alone rewards concentric grooves: a needle circling in its own track raises nothing but the pass count. Revision 5 had crossed only 62 % of the bed from two directions after two turns, 76 % after three | Medium | **Improved in revision 6**: "cross-stirred" (two passes at least 30° apart) is now measured and is a floor in the layout search. 78 % after two turns, 88 % after three |
 
 ---
 
@@ -232,9 +234,108 @@ strength metric. The cost is 1.5 mm of extra height, plus about 23 min and 3 g m
 to print (the taller teeth). B also passes the full SolidCraft captivity test: every part is captive, with 0.41–0.86 mm
 of free play (`results/captivity_B.json`).
 
-## Revision 5: the current design
+## Revision 6: the current design
 
-Revision 5 answers finding 16. The layout rule now asks for 0.6 mm of plastic around every needle
+The brief was a design that covers more of the bed, needs fewer turns and is more efficient. Revision 6 keeps
+revision 5's teeth, clearances, housing and dust floor; the gear sizes, needle layout and carrier are new.
+
+**What was holding revision 5 back**
+
+* *One turn left 6 % of the bed untouched, and more turns didn't finish it.* Its rim needles stop at r = 23.1 mm.
+* *Much of the later stirring repeated the same grooves.* Coverage doesn't show this, so a second measure was added:
+  a spot is **cross-stirred** when two passes at least 30° apart have gone through it.
+* *Its carrier web stood on slender posts* with one 33 mm bridge, longer than the coupon can vouch for.
+
+**The layout search** (`tools/search6.py`, `tools/search6.sh`; outputs and logs in `results/rev6/search/`). A numba
+simulator (`tools/fastsim.py`) scores a layout in milliseconds: coverage, cross-stirring, evenness, coverage with a thinner 0.8 mm stir
+band, and needle travel. It agrees with the published simulator to 0.3 points on revision 5. Simulated annealing then
+searched 12 to 20 needles on trains of 3 or 4 ring gears, with and without a child gear:
+
+| Needles | 12 | 14 | 16 | **18** | 20 |
+|---|---|---|---|---|---|
+| Best coverage found after 1 turn | 91.3 % | 95.4 % | 97.9 % | **99.3 %** | 99.3 % |
+
+The child gear is worth 6 to 11 points of one-turn coverage at the same needle count, a fourth ring gear nothing. At 18 needles the winning pattern
+was always the same: carrier needles about one stir width apart that sweep the outer bed in one turn, plus two gears that
+cut across those circles and cover the middle. The final layout (`results/rev6_layout.json`) is 12T, 12T and 17T ring gears, a
+15T child on the 17T, 6 + 4 needles on the gears and 8 on the carrier. The search is a heuristic: it shows good layouts exist, not
+that this one is the optimum.
+
+![Revision 6 layout](rev6/layout_annotated.png)
+
+**The carrier.** A carrier needle's angle doesn't change what it covers in whole turns, only its radius does. So the angles were chosen for the
+print (`tools/arrange_fins.py`): the eight needles gather into three **fins**, 3 mm walls from the bed to the web. The web became a closed ring
+of short bars, at most 16.2 mm between column centres and 13.5 mm unsupported (revision 5: 33.0 and 30.3 mm), and the knob stands on a fin instead of an axle.
+
+**The leaning needle.** A vertical hole at r = 23.3 mm would break the 0.6 mm wall rule. The outermost hole keeps its mouth at
+r = 23.1 mm and leans outwards by 1.76°, so the needle passes 23.3 mm at 6.5 mm below the mouth and its tip ends at 23.6 mm with 16 mm of protrusion, 1.7 mm
+from a straight 51 mm basket wall.
+Above that depth coverage is slightly lower: after one turn 98.0 % at the mouth, 99.0 % at 4 mm, 99.2 % from 8 mm down.
+
+**Turns and travel** (`tools/efficiency.py`, `results/rev6/efficiency.json`; 0.1 mm grid, so figures differ from the published simulator by up to 0.3 points):
+
+| | Revision 4 | Revision 5 | **Revision 6** |
+|---|---|---|---|
+| Needles | 14 | 14 | 18 |
+| Stirred after 1 / 2 / 3 turns | 94.4 / 99.8 / 100 % | 93.3 / 98.3 / 98.8 % | **99.2 / 99.98 / 99.98 %** |
+| Cross-stirred after 1 / 2 / 3 turns | 38 / 68 / 82 % | 34 / 62 / 76 % | **48 / 78 / 88 %** |
+| Stirred by a thin 0.8 mm band, 1 / 2 / 3 turns | 65 / 84 / 93 % | 63 / 81 / 89 % | **74 / 87 / 93 %** |
+| Needle travel per turn | 1.90 m | 1.80 m | 2.23 m |
+| To stir 98.5 % | 1.63 turns, 3.09 m | 2.22 turns, 4.00 m | **0.98 turns, 2.19 m** |
+| To cross-stir 75 % | 2.50 turns, 4.75 m | 2.92 turns, 5.26 m | **1.89 turns, 4.22 m** |
+| Evenness CV after 3 turns | 0.120 | **0.092** | 0.117 |
+
+![Turns and travel](../../renders/rev6_turns_travel.png)
+
+**Recommended use: two turns.** They cover more and cross-stir slightly more than three turns of revision 5, with 17 % less needle travel (4.47 against 5.40 m).
+One turn is enough to cover the bed, with 59 % less travel, but cross-stirs only half of it.
+
+**What it costs.** Four more needles, 6 minutes and 1.1 g more to print. 24 % more drag torque per turn (35.5 against 28.6 N·mm at 0.1 N per needle, 1.8 N at the
+knob), though less work overall. Evenness falls back to about revision 4's: the centre gets 1.30× the mean density.
+
+**Drops are no better.** The solid-model safety factors rise because revision 6's moving parts have less volume (16.6 against
+18.3 g solid). Printed with 15 % infill it's the other way round: slicing the housing alone (13.96 g) leaves 15.1 g of moving parts in
+revision 6 and 13.9 g in revision 5, because 3 mm fins print almost solid. On those masses the hardwood factors are about 1.77 and
+1.92, on stone 0.70 and 0.76.
+
+**Verification (all on the exported revision 6 geometry, `results/rev6/verification.json`):**
+
+| Check | Result |
+|---|---|
+| Interferences (SolidCraft exact check) | 0 across 6 bodies (tight and loose variants: 0) |
+| Captivity (16 escape tests) | all captive, free play 0.41–0.86 mm |
+| Layer check, 0.2 mm layers, budget printer, with and without EF compensation | pass (0.091 mm air) |
+| Layer check, 0.16 mm layers | pass (0.092 mm) |
+| Printer error it takes before parts touch | 0.17 mm per side (fuses at 0.18), as revision 5 |
+| Needle holes closed at every height | yes, every gear |
+| Needle-hole walls, from z = 1 mm up (rule 0.6 mm) | pass, thinnest 0.60 mm (0.40 mm at the bed, in the relief) |
+| Thinnest housing wall above the 0.8 mm lip | 1.06 mm |
+| Overhangs past 47° / past 60° | 0.30 / 0.50 mm² (tessellation slivers / the 0.8 mm roof of the leaning needle hole, 1.8° off flat) |
+| Longest bridge, centre to centre / unsupported | 16.2 / 13.5 mm (revision 5: 33.0 / 30.3; the coupon tests 31.6 centre to centre) |
+| Underside open at bed level | 15.2 % |
+| Slicer (PrusaSlicer, Ender 3 V3 SE profile) | 2h 6m 30s, 29.02 g; still warns about print stability, as revision 5 did |
+| Contact ratio as printed, 12T–ring / 17T–ring / 17T–15T incl. overlap | 1.29 / 1.32 / 2.01 |
+| Tolerance variants | tight passes its printer (0.064 mm), fails a budget printer by design; loose 0.081 mm with EF compensation, fails without it, as in revision 5 |
+| Coverage, relative dot, 1/2/3 turns | 99.3 / 99.98 / 99.99 % (revision 5: 93.6 / 98.5 / 99.0) |
+| Coverage, physical 1.8 mm dot, 1 / 2 turns | 99.8 / 100 % |
+| Evenness CV | 0.115 (revision 5: 0.090) |
+| Kinematics | closest needles on different parts 5.31 mm (revision 5: 7.39); 2.23 m per turn; repeat 255 turns |
+| Needle clearance to the spigot / to a straight 51 mm basket wall at the tip | 1.2 / 1.7 mm |
+| Drop 1 m, hardwood / stone, solid masses | 1.61 / 0.64 (see above: no real gain once printed) |
+| Knob tug to break / fatigue SF / jam SF / post neck SF | 18.9 kgf / 17.0 / 23.0 / 7.9 (a fin is stiffer than the post this models) |
+| Torque at 0.1 N drag per needle / finger force at the knob | 35.5 N·mm / 1.8 N |
+
+Not re-run: the tooth FEA (same tooth), the test coupon (unchanged) and the PDF report, which still describes revision 5.
+D1's and D2's figures are revision 5's; revision 6's kinematic figures are in `docs/engineering/rev6/`.
+
+![Revision 6 from below](../../renders/rev6_iso_bottom.png)
+
+![First stirred, and passes per spot](rev6/kin_dead_zones.png)
+
+## Revision 5
+
+Revision 5 was the main design until revision 6; its print file is kept in `cad/alternatives/rev5/`.
+It answers finding 16. The layout rule now asks for 0.6 mm of plastic around every needle
 hole (`HOLE_WALL` / `HOLE_WALL_MIN` in `tools/wdtsim.py`), against 0.4–0.45 mm before. Everything else
 (parameters `results/rev5_params.json`, dust floor, 40° helix, tolerances) is revision 4's.
 
