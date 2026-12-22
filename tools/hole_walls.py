@@ -20,7 +20,7 @@ RULE = round(HOLE_WALL_MIN - 0.4, 2)   # wall the layout search asks for (hole r
 HOLE_R_MAX = 0.6                     # interiors smaller than this are needle holes
 ZS = [0.3, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0]
 scene = trimesh.load(src)
-holes = {}
+holes = {}; last = {}
 for name, g in scene.geometry.items():
     for z in ZS:
         sec = g.section(plane_origin=[0, 0, z], plane_normal=[0, 0, 1])
@@ -33,9 +33,10 @@ for name, g in scene.geometry.items():
                 if (hp.area / np.pi) ** 0.5 > HOLE_R_MAX:
                     continue
                 c = hp.centroid
-                # the same hole on another layer: revision 6's rim hole leans, so it wanders by up to 0.4 mm
-                key = next((k for k in holes if k[0] == name and np.hypot(k[1] - c.x, k[2] - c.y) < 0.8),
+                # the same hole on the layer below: a leaning rim hole wanders inwards going up (by 1.0 mm in revision 7)
+                key = next((k for k in holes if k[0] == name and np.hypot(last[k][0] - c.x, last[k][1] - c.y) < 0.8),
                            (name, round(c.x, 1), round(c.y, 1)))
+                last[key] = (c.x, c.y)
                 holes.setdefault(key, {})[z] = p.exterior.distance(hp)
 
 rows = []

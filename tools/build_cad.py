@@ -19,7 +19,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(__file__))
 from gearprofile import tooth_entities, entities_dxf
-from wdtsim import Planet, resolve, NR, M, POST_BODY_MAX_R, POST_R, RIM_MOUTH_R, RIM_REF_Z
+from wdtsim import Planet, resolve, NR, M, POST_BODY_MAX_R, POST_R, post_ends, RIM_MOUTH_R, RIM_REF_Z
 
 # ---------------- design parameters (mm) ----------------
 P = dict(
@@ -199,8 +199,7 @@ def web_edges(gears, pos):
 
 def carrier_pins(gears):
     """(body centre, needle radius, angle) of every carrier needle."""
-    return [(min(g.pins[0][0], POST_BODY_MAX_R) * complex(math.cos(g.pins[0][1]), math.sin(g.pins[0][1])),
-             g.pins[0][0], g.pins[0][1]) for g in gears if g.parent == -2]
+    return [(post_ends(*g.pins[0])[1], g.pins[0][0], g.pins[0][1]) for g in gears if g.parent == -2]
 
 
 def fin_polygons(gears, res):
@@ -213,7 +212,8 @@ def fin_polygons(gears, res):
     def find(a):
         while par[a] != a: a = par[a]
         return a
-    shapes = [Point(xy(q)).buffer(POST_R, 32) for q in pts]
+    ends = [post_ends(*g.pins[0]) for g in gears if g.parent == -2]     # a leaning hole's body is stretched inwards
+    shapes = [Point(xy(q)).buffer(POST_R, 32) if abs(q - p) < 1e-9 else LineString([xy(p), xy(q)]).buffer(POST_R, 32) for p, q in ends]
     for d, i, j in sorted((abs(pts[i] - pts[j]), i, j) for i in range(len(pts)) for j in range(i)):
         if d > P["fin_join"] or find(i) == find(j): continue
         wall = LineString([xy(pts[i]), xy(pts[j])]).buffer(POST_R, 32)

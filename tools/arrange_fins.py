@@ -5,22 +5,24 @@ freedom is spent on the print: no lone 3 mm posts, short web bridges, every need
 search chose.
 
 cost = 20 x lone posts + longest bridge + 0.08 x total bridge length + 2 x fins beyond three
+With PLAY set (revision 7, see search6.py) the angles do matter a little, because a carrier that sits off centre widens
+some circles and narrows others: then 60 x the drop in search6's score is added, so 1 % of coverage is worth 3.6 mm of bridge.
 
-usage: GEAR_P=... python arrange_fins.py layout.json out.json [seconds] [seed]
+usage: GEAR_P=... [PLAY=...] python arrange_fins.py layout.json out.json [seconds] [seed]
 """
 import json, math, random, sys, time
 import numpy as np
 from build_cad import fin_polygons, web_bars6, carrier_pins
 from report import load
-from search6 import ok, copy
+from search6 import ok, copy, score, PLAY
 from wdtsim import Planet, resolve
 
 
 def cost(g):
     r = resolve(g); fins = fin_polygons(g, r); bars = web_bars6(g, r)
-    lone = sum(f.area < 9 for f in fins)                     # a single 3 mm post has 7.1 mm2
+    lone = sum(f.area < 11 for f in fins)                    # a single 3 mm post has 7.1 mm2, a leaning one 10.2
     s = [b[2] for b in bars]
-    return 20 * lone + max(s) + 0.08 * sum(s) + 2 * max(0, len(fins) - 3), lone, max(s), len(fins)
+    return 20 * lone + max(s) + 0.08 * sum(s) + 2 * max(0, len(fins) - 3) + (60 * (12 - score(g)[0]) if PLAY else 0), lone, max(s), len(fins)
 
 
 def arrange(g, seconds, rng):

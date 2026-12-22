@@ -1,0 +1,9 @@
+n=18 rings=3 child=1 seed=72 evals=7330 obj=11.3237 C1=0.957 C2=0.989 X1=0.421 X2=0.704 loose_C1=0.961 loose_C1_worst=0.954 loose_C2=0.997 loose_C2_worst=0.996 L=2237 12T:0+16T:0+17T:7+16Tc:4+carrier:7
+n=16 rings=3 child=1 seed=71 evals=8113 obj=11.0033 C1=0.912 C2=0.987 X1=0.420 X2=0.754 loose_C1=0.920 loose_C1_worst=0.915 loose_C2=0.993 loose_C2_worst=0.990 L=2066 17T:8+12T:0+13T:0+16Tc:4+carrier:4
+n=20 rings=3 child=1 seed=74 evals=7043 obj=11.4610 C1=0.978 C2=0.996 X1=0.470 X2=0.706 loose_C1=0.982 loose_C1_worst=0.977 loose_C2=0.998 loose_C2_worst=0.997 L=2500 12T:0+18T:7+16T:0+16Tc:5+carrier:8
+n=18 rings=3 child=1 seed=73 evals=7444 obj=11.4139 C1=0.984 C2=0.997 X1=0.420 X2=0.701 loose_C1=0.975 loose_C1_worst=0.964 loose_C2=0.996 loose_C2_worst=0.992 L=2288 12T:0+17T:5+12T:0+16Tc:5+carrier:8
+n=20 rings=3 child=1 seed=76 evals=7150 obj=11.4812 C1=0.991 C2=0.999 X1=0.496 X2=0.733 loose_C1=0.985 loose_C1_worst=0.982 loose_C2=0.998 loose_C2_worst=0.996 L=2541 12T:0+17T:4+17T:3+16Tc:5+carrier:8
+n=18 rings=4 child=1 seed=75 evals=7492 obj=11.3289 C1=0.967 C2=0.998 X1=0.422 X2=0.708 loose_C1=0.961 loose_C1_worst=0.956 loose_C2=0.996 loose_C2_worst=0.995 L=2223 12T:0+14T:0+17T:7+12T:0+16Tc:4+carrier:7
+n=18 rings=3 child=1 seed=77 evals=7679 obj=11.2587 C1=0.980 C2=0.997 X1=0.451 X2=0.709 loose_C1=0.960 loose_C1_worst=0.952 loose_C2=0.982 loose_C2_worst=0.970 L=2141 13T:0+14T:0+18T:6+16Tc:4+carrier:8
+n=20 rings=4 child=1 seed=78 evals=7095 obj=11.4021 C1=0.996 C2=0.999 X1=0.507 X2=0.736 loose_C1=0.982 loose_C1_worst=0.967 loose_C2=0.990 loose_C2_worst=0.973 L=2446 13T:0+12T:0+17T:7+12T:0+16Tc:5+carrier:8
+done

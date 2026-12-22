@@ -11,7 +11,9 @@ published sims, whose stir dot is ~3.1 % of the bed diameter).
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -125,8 +127,10 @@ class Bed:
 # --- mechanical feasibility --------------------------------------------------
 AXLE_R = 1.25         # axle shaft radius (2.5 mm shaft)
 CSK_R = 3.35          # countersink radius at the bed: cone head r=2.5 + 0.6 normal (0.85 horizontal) clearance
-HOLE_WALL = 1.0       # needle hole radius (0.4) + 0.6 mm wall (1.5 lines), to the full gear body
-HOLE_WALL_MIN = 1.0   # needle hole radius + 0.6 mm (1.5 lines): to the countersink at the bed (it narrows
+_P = json.loads(os.environ.get("GEAR_P") or "{}")
+WALL = float(_P.get("hole_wall", 0.6))      # plastic around every needle hole: 0.6 up to revision 6, 1.0 from revision 7
+HOLE_WALL = WALL + 0.4       # needle hole radius (0.4) + 0.6 mm wall (1.5 lines), to the full gear body
+HOLE_WALL_MIN = WALL + 0.4   # needle hole radius + 0.6 mm (1.5 lines): to the countersink at the bed (it narrows
                       # upward at 45 deg) and to a ring gear's body where the spigot zone trims it
 BODY_INSET = 1.4      # planet body below the teeth = Rp - 1.4 (clears basket lip)
 PIN_SPACING = 2.4     # min distance between two needles on one planet
@@ -147,13 +151,32 @@ PIN_RMAX = 23.7       # needles must stay this far inside the basket wall
 # RIM_REF_Z below the hole mouth; anything stored beyond RIM_MOUTH_R is a leaning needle.
 RIM_MOUTH_R = BODY_MAX_R - HOLE_WALL_MIN      # 23.1
 RIM_REF_Z = 6.5
-RIM_R = 23.3                                  # reach of the leaning needle RIM_REF_Z below its hole mouth
+RIM_R = float(_P.get("rim_r", 23.3))            # reach of the leaning needle RIM_REF_Z below its hole mouth
 RIM_LEAN_DEG = math.degrees(math.atan((RIM_R - RIM_MOUTH_R) / RIM_REF_Z))   # 1.76 deg
 
 
 def needle_radius_at(d, z):
     """Radius of a carrier needle z mm below its hole mouth (only the rim needle leans)."""
     return d if d <= RIM_MOUTH_R + 1e-6 else RIM_MOUTH_R + (d - RIM_MOUTH_R) * z / RIM_REF_Z
+
+
+def post_radii(d, depth=13.5):
+    """Radii (inner, outer) of the 3 mm wide body around a carrier needle. A leaning hole drifts inwards going up, so
+    its body is stretched along the radius until the wall holds over the whole depth of the hole."""
+    out = min(d, RIM_MOUTH_R if d > RIM_MOUTH_R + 1e-6 else d, POST_BODY_MAX_R)
+    return min(out, needle_radius_at(d, -depth) + POST_R - HOLE_WALL) if d > RIM_MOUTH_R + 1e-6 else out, out
+
+
+def post_ends(d, b):
+    """The two end points (inner, outer) of the 3 mm wide body around a carrier needle at radius d, angle b."""
+    return [r * complex(math.cos(b), math.sin(b)) for r in post_radii(d)]
+
+
+def seg_dist(c, a, b):
+    """Distance from the point c to the segment a-b (complex numbers)."""
+    v = b - a; L = abs(v) ** 2
+    t = 0.0 if L < 1e-12 else min(1.0, max(0.0, ((c - a) * v.conjugate()).real / L))
+    return abs(c - a - t * v)
 
 
 def d_limits(p: Planet):
@@ -197,16 +220,17 @@ def feasible(planets, verbose=False, carrier=True):
                 if d + HOLE_WALL > p.rp - BODY_INSET + 1e-9 or d + HOLE_WALL_MIN > BODY_MAX_R - abs(c) + 1e-9:
                     if verbose: print("needle hole breaks out of the trimmed gear body", p.np_, d)
                     return False
-    posts = [min(p.pins[0][0], POST_BODY_MAX_R) * np.exp(1j * p.pins[0][1]) for p in planets if p.parent == -2 and p.pins]   # post bodies
-    for q in posts:
+    ends = [post_ends(*p.pins[0]) for p in planets if p.parent == -2 and p.pins]   # post bodies
+    posts = [e[1] for e in ends]
+    for q0, q in ends:
         for g, (cg, _) in zip(planets, res):
-            if g.parent != -2 and abs(q - cg) < g.rp + M + POST_R + 0.6:
+            if g.parent != -2 and seg_dist(cg, q0, q) < g.rp + M + POST_R + 0.6:
                 if verbose: print("post hits gear")
                 return False
     for i in range(len(posts)):
         for j in range(i):
             # both are carrier, so they may touch (build_cad joins neighbours into a fin): only the holes need spacing
-            if abs(posts[i] - posts[j]) < PIN_SPACING:
+            if min(abs(posts[i] - posts[j]), abs(ends[i][0] - ends[j][0])) < PIN_SPACING:
                 if verbose: print("carrier needles too close")
                 return False
     for i, (a, (ca, _)) in enumerate(zip(planets, res)):

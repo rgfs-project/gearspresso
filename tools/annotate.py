@@ -48,7 +48,7 @@ def callouts(src, dst, title, notes, size=(1240, 640), offset=(140, 20)):
 
 
 def layout(dst):
-    d = json.load(open(os.path.join(ROOT, "results", os.environ.get("LAYOUT", "rev6_layout.json"))))
+    d = json.load(open(os.path.join(ROOT, "results", os.environ.get("LAYOUT", "rev7_layout.json"))))
     gears = [Planet(g["np"], g["alpha"], [tuple(p) for p in g["pins"]], g["parent"]) for g in d["gears"]]
     res = resolve(gears); ph = gear_phases(gears, res)
     fig, ax = plt.subplots(figsize=(9, 9))
@@ -86,7 +86,7 @@ def layout(dst):
     ax.text(0, -44, "carrier web (outline, above the gears) · orange = carrier fins, bed to web · white dots = needles",
             ha="center", fontsize=9, color="#5b4c3e")
     ax.set_xlim(-46, 46); ax.set_ylim(-46, 46); ax.set_aspect("equal"); ax.set_axis_off()
-    ax.set_title("Gearspresso revision 6 layout, seen from above (exact tooth profiles)", fontsize=12)
+    ax.set_title("Gearspresso revision 7 layout, seen from above (exact tooth profiles)", fontsize=12)
     fig.tight_layout(); fig.savefig(dst, dpi=110); plt.close(fig)
 
 

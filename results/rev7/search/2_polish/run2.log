@@ -1,0 +1,4 @@
+n=18 rings=3 child=1 seed=82 evals=4903 obj=11.3382 C1=0.967 C2=0.995 X1=0.461 X2=0.750 loose_C1=0.968 loose_C1_worst=0.959 loose_C2=0.994 loose_C2_worst=0.976 L=2312 12T:0+17T:6+15T:0+16Tc:5+carrier:7
+n=18 rings=3 child=1 seed=81 evals=4845 obj=11.3589 C1=0.963 C2=0.993 X1=0.461 X2=0.751 loose_C1=0.969 loose_C1_worst=0.960 loose_C2=0.994 loose_C2_worst=0.990 L=2311 12T:0+17T:6+12T:0+16Tc:5+carrier:7
+n=20 rings=3 child=1 seed=83 evals=4522 obj=11.4865 C1=0.991 C2=0.998 X1=0.510 X2=0.755 loose_C1=0.986 loose_C1_worst=0.980 loose_C2=0.998 loose_C2_worst=0.997 L=2541 12T:0+17T:3+17T:4+16Tc:5+carrier:8
+n=20 rings=4 child=1 seed=84 evals=4714 obj=11.4465 C1=0.996 C2=0.999 X1=0.510 X2=0.750 loose_C1=0.985 loose_C1_worst=0.974 loose_C2=0.994 loose_C2_worst=0.980 L=2466 13T:0+14T:0+17T:7+12T:0+16Tc:5+carrier:8

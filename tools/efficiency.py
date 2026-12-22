@@ -1,7 +1,7 @@
 """How many carrier turns, and how much needle travel, does a layout need to finish the bed?
 
 For each layout: share of the bed stirred (one pass) and cross-stirred (two passes at least 30 deg
-apart) against carrier turns, the needle travel that took, and coverage at several depths (revision 6's
+apart) against carrier turns, the needle travel that took, and coverage at several depths (from revision 6 on the
 rim needle leans outwards, so its radius depends on depth).
 
 usage: python efficiency.py out.json figure.png label=layout.json [label=layout.json ...]
@@ -10,14 +10,14 @@ import json, sys
 import numpy as np
 from fastsim import needles, sim, cv_of
 from report import load
-from wdtsim import needle_radius_at, Planet
+from wdtsim import RIM_REF_Z, Planet
 
 TURNS = np.round(np.arange(0.1, 6.001, 0.1), 2)
 
 
-def at_depth(gears, z):
-    return [Planet(g.np_, g.alpha, [(needle_radius_at(d, z), b) for d, b in g.pins] if g.parent == -2 else list(g.pins), g.parent)
-            for g in gears]
+def at_depth(gears, z, mouth):
+    r = lambda d: d if d <= mouth + 1e-6 else mouth + (d - mouth) * z / RIM_REF_Z       # each layout has its own rim hole mouth
+    return [Planet(g.np_, g.alpha, [(r(d), b) for d, b in g.pins] if g.parent == -2 else list(g.pins), g.parent) for g in gears]
 
 
 def first(curve, target):
@@ -46,8 +46,8 @@ def study(path, px=0.1):
             out[f"travel_m_to_{100 * q:g}pct_{name}"] = None if t is None else round(t * per / 1000, 2)
     out["stirred_by_stir_width_1_2_3_turns"] = {
         f"{2 * sr:.1f}": [round(float(x), 4) for x in sim(g, (1, 2, 3), px=px, step=0.2, sr=sr)[0][:, 0]] for sr in (0.4, 0.5, 0.6, 0.9)}
-    if json.load(open(path)).get("rim_lean_deg"):       # only revision 6's rim needle leans
-        out["stirred_1_turn_by_depth_mm"] = {str(z): round(float(sim(at_depth(g, z), (1.0,), px=px, step=0.25)[0][0, 0]), 4) for z in (0, 4, 8, 12, 16)}
+    if json.load(open(path)).get("rim_lean_deg"):       # the rim needle leans from revision 6 on
+        out["stirred_1_turn_by_depth_mm"] = {str(z): round(float(sim(at_depth(g, z, json.load(open(path)).get("rim_mouth_r", 23.1)), (1.0,), px=px, step=0.25)[0][0, 0]), 4) for z in (0, 4, 8, 12, 16)}
     cv, rim, centre = cv_of(acc)
     out["evenness_3_turns"] = {"cv": round(float(cv), 3), "rim_over_mean": round(float(rim), 2), "centre_over_mean": round(float(centre), 2)}
     return out, o
