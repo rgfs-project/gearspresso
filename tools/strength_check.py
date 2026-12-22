@@ -92,7 +92,7 @@ def run(matname):
             # path 1: the 3 ring-gear chevrons hold the whole moving assembly
             # path 2: the child gear's own inertia goes through its single herringbone mesh with gear 2
             sf_ring = ring_chevrons / F_moving
-            sf_child = chev[12] / (child_g / 1000 * a) if child_g else float("inf")
+            sf_child = chev[min(RING_GEARS)] / (child_g / 1000 * a) if child_g else float("inf")
             drops[f"{floor}_{h}m"] = {"peak_g": round(a / 9.81), "inertial_load_moving_parts_N": round(F_moving),
                                       "SF_ring_chevrons": round(sf_ring, 2),
                                       "SF_child_gear_mesh": round(sf_child, 2) if child_g else None,
@@ -104,7 +104,7 @@ def run(matname):
                    "needle_buckling_N": round(math.pi ** 2 * STEEL_E * math.pi * NEEDLE_D ** 4 / 64 / (2 * NEEDLE_FREE) ** 2, 2)}
     # ---- 3. normal use: coffee drag, 1000 spins
     drag_per_needle = 0.3                                          # N, generous for 18 g of grounds
-    carrier_torque = 14 * drag_per_needle * 15.0                   # N*mm (mean lever ~15 mm)
+    carrier_torque = int(os.environ.get("NEEDLES", "14")) * drag_per_needle * 15.0                   # N*mm (mean lever ~15 mm)
     tooth_force = carrier_torque / 26.0 / 3                         # at the ring, 3 ring gears share
     tooth_stress_ = tooth_stress(tooth_force)
     cycles_per_tooth_1000 = 1000 * 52 / 12                          # 12T gear tooth meets the ring 4.3x/turn
@@ -152,7 +152,7 @@ def run(matname):
     out["needles_in_coffee"] = {"sweep": rows, "yield_MPa_assumed": NEEDLE_YIELD,
                                 "drag_before_permanent_bend_N": round(NEEDLE_YIELD * z_section(NEEDLE_D) / lever, 2)}
     # ---- 8. operating torque and finger force: power balance T*omega = sum(F_i * v_i)
-    kin = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "kinematics.json")))
+    kin = json.load(open(os.environ.get("KINEMATICS") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "kinematics.json")))
     lever_sum = kin["total_needle_path_mm_per_turn"] / (2 * math.pi)        # sum of v_i/omega, mm
     rows = []
     for F in (0.05, 0.1, 0.2):

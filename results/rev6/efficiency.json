@@ -1,0 +1,198 @@
+{
+ "revision 4": {
+  "needles": 14,
+  "travel_mm_per_turn": 1898,
+  "torque_Nmm_at_0.1N": 30.2,
+  "stirred": {
+   "0.5": 0.604,
+   "1": 0.944,
+   "1.5": 0.9787,
+   "2": 0.9983,
+   "3": 1.0,
+   "4": 1.0
+  },
+  "cross_stirred": {
+   "0.5": 0.122,
+   "1": 0.384,
+   "1.5": 0.529,
+   "2": 0.679,
+   "3": 0.822,
+   "4": 0.853
+  },
+  "best_stirred": 1.0,
+  "turns_to_95pct_stirred": 1.08,
+  "travel_m_to_95pct_stirred": 2.05,
+  "turns_to_98.5pct_stirred": 1.63,
+  "travel_m_to_98.5pct_stirred": 3.09,
+  "turns_to_99pct_stirred": 1.73,
+  "travel_m_to_99pct_stirred": 3.28,
+  "turns_to_99.9pct_stirred": 2.16,
+  "travel_m_to_99.9pct_stirred": 4.1,
+  "turns_to_50pct_cross_stirred": 1.39,
+  "travel_m_to_50pct_cross_stirred": 2.64,
+  "turns_to_60pct_cross_stirred": 1.72,
+  "travel_m_to_60pct_cross_stirred": 3.27,
+  "turns_to_75pct_cross_stirred": 2.5,
+  "travel_m_to_75pct_cross_stirred": 4.75,
+  "stirred_by_stir_width_1_2_3_turns": {
+   "0.8": [
+    0.6486,
+    0.8422,
+    0.9276
+   ],
+   "1.0": [
+    0.7606,
+    0.9214,
+    0.9706
+   ],
+   "1.2": [
+    0.8518,
+    0.9686,
+    0.9899
+   ],
+   "1.8": [
+    0.9786,
+    0.9999,
+    1.0
+   ]
+  },
+  "evenness_3_turns": {
+   "cv": 0.12,
+   "rim_over_mean": 0.98,
+   "centre_over_mean": 1.41
+  }
+ },
+ "revision 5": {
+  "needles": 14,
+  "travel_mm_per_turn": 1800,
+  "torque_Nmm_at_0.1N": 28.6,
+  "stirred": {
+   "0.5": 0.5714,
+   "1": 0.9332,
+   "1.5": 0.9632,
+   "2": 0.983,
+   "3": 0.9879,
+   "4": 0.9879
+  },
+  "cross_stirred": {
+   "0.5": 0.112,
+   "1": 0.342,
+   "1.5": 0.485,
+   "2": 0.62,
+   "3": 0.763,
+   "4": 0.793
+  },
+  "best_stirred": 0.9879,
+  "turns_to_95pct_stirred": 1.25,
+  "travel_m_to_95pct_stirred": 2.25,
+  "turns_to_98.5pct_stirred": 2.22,
+  "travel_m_to_98.5pct_stirred": 4.0,
+  "turns_to_99pct_stirred": null,
+  "travel_m_to_99pct_stirred": null,
+  "turns_to_99.9pct_stirred": null,
+  "travel_m_to_99.9pct_stirred": null,
+  "turns_to_50pct_cross_stirred": 1.55,
+  "travel_m_to_50pct_cross_stirred": 2.79,
+  "turns_to_60pct_cross_stirred": 1.91,
+  "travel_m_to_60pct_cross_stirred": 3.44,
+  "turns_to_75pct_cross_stirred": 2.92,
+  "travel_m_to_75pct_cross_stirred": 5.26,
+  "stirred_by_stir_width_1_2_3_turns": {
+   "0.8": [
+    0.6338,
+    0.8067,
+    0.8935
+   ],
+   "1.0": [
+    0.744,
+    0.8896,
+    0.946
+   ],
+   "1.2": [
+    0.8344,
+    0.9427,
+    0.9704
+   ],
+   "1.8": [
+    0.9779,
+    0.9987,
+    0.9999
+   ]
+  },
+  "evenness_3_turns": {
+   "cv": 0.092,
+   "rim_over_mean": 0.89,
+   "centre_over_mean": 1.13
+  }
+ },
+ "revision 6": {
+  "needles": 18,
+  "travel_mm_per_turn": 2233,
+  "torque_Nmm_at_0.1N": 35.5,
+  "stirred": {
+   "0.5": 0.6606,
+   "1": 0.9918,
+   "1.5": 0.9975,
+   "2": 0.9998,
+   "3": 0.9998,
+   "4": 0.9999
+  },
+  "cross_stirred": {
+   "0.5": 0.161,
+   "1": 0.476,
+   "1.5": 0.633,
+   "2": 0.779,
+   "3": 0.881,
+   "4": 0.896
+  },
+  "best_stirred": 0.9999,
+  "turns_to_95pct_stirred": 0.9,
+  "travel_m_to_95pct_stirred": 2.01,
+  "turns_to_98.5pct_stirred": 0.98,
+  "travel_m_to_98.5pct_stirred": 2.19,
+  "turns_to_99pct_stirred": 1.0,
+  "travel_m_to_99pct_stirred": 2.23,
+  "turns_to_99.9pct_stirred": 1.76,
+  "travel_m_to_99.9pct_stirred": 3.93,
+  "turns_to_50pct_cross_stirred": 1.07,
+  "travel_m_to_50pct_cross_stirred": 2.39,
+  "turns_to_60pct_cross_stirred": 1.39,
+  "travel_m_to_60pct_cross_stirred": 3.1,
+  "turns_to_75pct_cross_stirred": 1.89,
+  "travel_m_to_75pct_cross_stirred": 4.22,
+  "stirred_by_stir_width_1_2_3_turns": {
+   "0.8": [
+    0.7409,
+    0.8742,
+    0.9319
+   ],
+   "1.0": [
+    0.8491,
+    0.9415,
+    0.9721
+   ],
+   "1.2": [
+    0.9316,
+    0.9799,
+    0.99
+   ],
+   "1.8": [
+    0.9978,
+    1.0,
+    1.0
+   ]
+  },
+  "stirred_1_turn_by_depth_mm": {
+   "0": 0.9798,
+   "4": 0.9898,
+   "8": 0.9918,
+   "12": 0.9918,
+   "16": 0.9918
+  },
+  "evenness_3_turns": {
+   "cv": 0.117,
+   "rim_over_mean": 0.9,
+   "centre_over_mean": 1.31
+  }
+ }
+}

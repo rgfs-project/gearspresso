@@ -14,7 +14,7 @@ from shapely.geometry import Point
 sys.path.insert(0, os.path.dirname(__file__))
 from gearprofile import ext_poly
 from wdtsim import Planet, resolve, NR
-from build_cad import P, gear_phases, web_edges, web_outline
+from build_cad import P, gear_phases, web_edges, web_outline, web_outline6, fin_polygons
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try:
@@ -48,7 +48,7 @@ def callouts(src, dst, title, notes, size=(1240, 640), offset=(140, 20)):
 
 
 def layout(dst):
-    d = json.load(open(os.path.join(ROOT, "results", "rev5_layout.json")))
+    d = json.load(open(os.path.join(ROOT, "results", os.environ.get("LAYOUT", "rev6_layout.json"))))
     gears = [Planet(g["np"], g["alpha"], [tuple(p) for p in g["pins"]], g["parent"]) for g in d["gears"]]
     res = resolve(gears); ph = gear_phases(gears, res)
     fig, ax = plt.subplots(figsize=(9, 9))
@@ -59,12 +59,14 @@ def layout(dst):
     for r, ls, lab in ((P["basket_id"] / 2, "--", "basket wall (51 mm)"), (P["spigot_in"], ":", "spigot inner wall")):
         ax.add_patch(plt.Circle((0, 0), r, fill=False, ls=ls, lw=1, color="#8a5a2b"))
     pos = []
+    if P["fins"]:
+        for f in fin_polygons(gears, res): ax.fill(*f.exterior.xy, color="#b0773a")
     names = {0: "Gear 1", 1: "Gear 2", 2: "Gear 3", 3: "Gear 4"}
     for i, (g, (c, s), p) in enumerate(zip(gears, res, ph)):
         if g.parent == -2:
             q = g.pins[0][0] * np.exp(1j * g.pins[0][1]); pos.append(q)
-            ax.add_patch(plt.Circle((q.real, q.imag), P["post_r"], color="#b0773a"))
-            ax.plot(q.real, q.imag, "o", ms=3, color="white")
+            if not P["fins"]: ax.add_patch(plt.Circle((q.real, q.imag), P["post_r"], color="#b0773a"))
+            ax.plot(q.real, q.imag, "o", ms=4 if P["fins"] else 3, color="white", mec="k", mew=0.6, zorder=5)
             continue
         pos.append(c)
         prof = affinity.translate(ext_poly(g.np_, backlash=P["backlash"], addendum=P["addendum"], dedendum=P["dedendum"], phase=p), c.real, c.imag)
@@ -75,15 +77,16 @@ def layout(dst):
             z = c + dd * np.exp(1j * b); ax.plot(z.real, z.imag, "o", ms=4, color="white", mec="k", mew=0.6)
         role = "ring gear" if g.parent == -1 else f"driven by gear {g.parent + 1}"
         ax.annotate(f"{names[i]} · {g.np_}T · {role}\nspin {1 + s:+.2f}× · {len(g.pins)} needles",
-                    (c.real, c.imag), xytext=((c.real + 19, c.imag - 4) if g.parent >= 0 else (max(-36, min(36, c.real * 1.6 + (8 if c.real >= 0 else -8))), max(-38, min(38, c.imag * 1.55 + (8 if c.imag >= 0 else -8))))),
+                    (c.real, c.imag), xytext=((c.real + 4, c.imag - 14) if g.parent >= 0 else (max(-36, min(36, c.real * 1.6 + (8 if c.real >= 0 else -8))), max(-38, min(38, c.imag * 1.55 + (8 if c.imag >= 0 else -8))))),
                     ha="center", fontsize=9, arrowprops=dict(arrowstyle="-", color="#b05a1e"),
                     bbox=dict(boxstyle="round", fc="white", ec="#b05a1e"))
-    web = web_outline([(p.real, p.imag) for p in pos], web_edges(gears, pos))
-    x, y = web.exterior.xy; ax.plot(x, y, color="#b0773a", lw=1.2, alpha=0.8)
-    ax.text(0, -44, "carrier web (outline, above the gears) · orange posts carry 1 needle each · white dots = needles",
+    web = web_outline6(gears, res) if P["fins"] else web_outline([(p.real, p.imag) for p in pos], web_edges(gears, pos))
+    for loop in [web.exterior, *(web.interiors if P["fins"] else [])]:
+        x, y = loop.xy; ax.plot(x, y, color="#b0773a", lw=1.2, alpha=0.8)
+    ax.text(0, -44, "carrier web (outline, above the gears) · orange = carrier fins, bed to web · white dots = needles",
             ha="center", fontsize=9, color="#5b4c3e")
     ax.set_xlim(-46, 46); ax.set_ylim(-46, 46); ax.set_aspect("equal"); ax.set_axis_off()
-    ax.set_title("Gearspresso revision 5 layout, seen from above (exact tooth profiles)", fontsize=12)
+    ax.set_title("Gearspresso revision 6 layout, seen from above (exact tooth profiles)", fontsize=12)
     fig.tight_layout(); fig.savefig(dst, dpi=110); plt.close(fig)
 
 

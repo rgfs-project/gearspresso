@@ -1,0 +1,5 @@
+n=14 rings=3 child=1 seed=23 evals=60081 obj=4.7680 C1=0.954 C2=0.993 X1=0.377 X2=0.731 R3=0.884 cv=0.122 L=1863 12T:0+15T:0+15T:5+15Tc:4+carrier:5
+n=18 rings=3 child=1 seed=22 evals=50682 obj=4.9205 C1=0.985 C2=1.000 X1=0.519 X2=0.806 R3=0.942 cv=0.151 L=2316 16T:7+14T:0+13T:0+16Tc:5+carrier:6
+n=16 rings=3 child=1 seed=21 evals=55415 obj=4.8606 C1=0.975 C2=0.997 X1=0.424 X2=0.726 R3=0.903 cv=0.098 L=2031 15T:6+15T:0+12T:0+15Tc:4+carrier:6
+n=20 rings=3 child=1 seed=24 evals=44150 obj=4.9517 C1=0.993 C2=0.998 X1=0.566 X2=0.795 R3=0.941 cv=0.100 L=2549 13T:0+15T:2+15T:6+15Tc:5+carrier:7
+xargs: python3: terminated by signal 15

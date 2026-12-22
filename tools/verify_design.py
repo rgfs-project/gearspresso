@@ -3,13 +3,15 @@
 usage: GEAR_P='<params>' python verify_design.py <design dir> <layout.json> <out.json> [tag]
 Writes results/{strength,mfg_check,cad_audit}.json, fuse_threshold_<tag>.json and
 underside_open_<tag>.json when tag is given, and a summary in <out.json>.
-Run captivity_check.py first (cad_audit reads its results).
+Run captivity_check.py first (cad_audit reads its results). RESULTS_DIR keeps a revision's files apart
+(revision 6: results/rev6; the files directly in results/ are revision 5's and feed the PDF report).
 """
 import json, os, subprocess, sys
 import trimesh
-here = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(here, "..", "results")
+here = os.path.dirname(os.path.abspath(__file__)); RES = os.path.abspath(os.environ.get("RESULTS_DIR", os.path.join(here, "..", "results")))
 d, layout, outp = sys.argv[1:4]; tag = sys.argv[4] if len(sys.argv) > 4 else None
-gp = os.environ.get("GEAR_P", "{}"); env = dict(os.environ, GEAR_P=gp)
+gp = os.environ.get("GEAR_P", "{}"); env = dict(os.environ, GEAR_P=gp, CAPTIVITY=os.path.join(RES, "captivity.json"),
+                                                KINEMATICS=os.path.join(RES, "kinematics.json"))
 bodies = os.path.join(d, "bodies")
 
 
@@ -72,11 +74,15 @@ run("cad_audit.py", bodies, layout, os.path.join(RES, "cad_audit.json"))
 aud = json.load(open(os.path.join(RES, "cad_audit.json")))
 out["cad_audit"] = {"steeper_than_60deg_mm2": round(sum(p["overhang_area_mm2"]["steeper_than_60deg"] for p in aud["parts"].values()), 2),
                     "47_to_60deg_mm2": round(sum(p["overhang_area_mm2"]["47_to_60deg"] for p in aud["parts"].values()), 2),
-                    "longest_bridge_mm": aud["bridges"]["longest_mm"], "all_on_bed": all(p["on_bed"] for p in aud["parts"].values())}
+                    "longest_bridge_mm": aud["bridges"]["longest_mm"], "fins": aud.get("fins"), "all_on_bed": all(p["on_bed"] for p in aud["parts"].values())}
+_L = json.load(open(layout))["gears"]
+_ch = next((g for g in _L if g["parent"] >= 0), None)
+env["NEEDLES"] = str(sum(len(g["pins"]) for g in _L))
+if _ch: env["TRAIN"] = ",".join(str(g["np"]) for g in _L if g["parent"] == -1) + f":{_L[_ch['parent']]['np']},{_ch['np']}"
 _rim = max((g["np"] for g in json.load(open(layout))["gears"] if g["parent"] == -1 and g["pins"]), default=14)
 run("mfg_check.py", os.path.join(d, "spirographic_wdt_51mm.stl"), os.path.join(RES, "mfg_check.json"), env=dict(env, RIM_N=str(_rim)))
 mf = json.load(open(os.path.join(RES, "mfg_check.json")))
-out["slicer"] = mf["slicer_ender3v3se_pla_0p2"]; out["contact_ratio"] = mf["contact_ratio"]
+out["slicer"] = mf["slicer_ender3v3se_pla_0p2"]; out["contact_ratio"] = mf.get("train", mf["contact_ratio"])
 st = json.loads(run("strength_check.py", os.path.join(RES, "strength.json"), env=dict(env, BODIES=bodies, TOOTH_MODEL="with_fillet")))
 p = st["PLA"]
 out["strength_PLA"] = {"drop_1m_hardwood": p["drop"]["cases"]["hardwood_1.0m"], "drop_1m_stone": p["drop"]["cases"]["stone/tile_1.0m"],

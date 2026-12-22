@@ -1,4 +1,5 @@
 #!/bin/bash
+# (Ran on wdtsim.py before revision 6 widened its carrier-needle rules: check out commit 9c98dd1 to repeat it.)
 # Revision 5 layout search: 0.6 mm walls around every needle hole (wdtsim HOLE_WALL / HOLE_WALL_MIN = 1.0).
 # Starts: the best 0.8 mm-wall layouts (refine_walls08.sh) and a 15T rim gear.
 cd "$(dirname "$0")"

@@ -19,7 +19,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, os.path.dirname(__file__))
 from gearprofile import tooth_entities, entities_dxf
-from wdtsim import Planet, resolve, NR, M, POST_BODY_MAX_R
+from wdtsim import Planet, resolve, NR, M, POST_BODY_MAX_R, POST_R, RIM_MOUTH_R, RIM_REF_Z
 
 # ---------------- design parameters (mm) ----------------
 P = dict(
@@ -64,6 +64,8 @@ P = dict(
     collar_h=0.0,         # thrust collar on each gear top: the web rests on it, not the gear face
     collar_r=2.6,
     post_offset_neck=False,   # full-width post stub shifted inward inside the spigot zone
+    fins=False,           # revision 6: join neighbouring carrier needles into stiff fins (no slender posts)
+    fin_join=9.0,         # carrier needles closer than this are joined when the bridge between them clears every gear
     knob_at_r=None,       # put the finger knob over the column nearest this radius (None: nearest centre)
     thick_shoulder=True,  # thick housing wall above the spigot lip (False = revision-1 thin cone)
     shoulder_fillet=1.0,  # fillet where the 45 deg shoulder meets the spigot lip
@@ -193,6 +195,91 @@ def web_edges(gears, pos):
         if find(a) != find(b):
             parent[find(a)] = find(b); edges.add(tuple(sorted((a, b))))
     return sorted(edges)
+
+
+def carrier_pins(gears):
+    """(body centre, needle radius, angle) of every carrier needle."""
+    return [(min(g.pins[0][0], POST_BODY_MAX_R) * complex(math.cos(g.pins[0][1]), math.sin(g.pins[0][1])),
+             g.pins[0][0], g.pins[0][1]) for g in gears if g.parent == -2]
+
+
+def fin_polygons(gears, res):
+    """Carrier needles joined into fins: 3 mm wide walls between neighbours (shortest first, no loops)
+    wherever the wall keeps the same distance to every gear as a post must."""
+    pts = [q for q, _, _ in carrier_pins(gears)]
+    xy = lambda q: (q.real, q.imag)
+    keep = [Point(xy(c)).buffer(g.rp + M + 0.6, 128) for g, (c, _) in zip(gears, res) if g.parent != -2]
+    par = list(range(len(pts)))
+    def find(a):
+        while par[a] != a: a = par[a]
+        return a
+    shapes = [Point(xy(q)).buffer(POST_R, 32) for q in pts]
+    for d, i, j in sorted((abs(pts[i] - pts[j]), i, j) for i in range(len(pts)) for j in range(i)):
+        if d > P["fin_join"] or find(i) == find(j): continue
+        wall = LineString([xy(pts[i]), xy(pts[j])]).buffer(POST_R, 32)
+        if all(wall.distance(k) >= -1e-9 and wall.intersection(k).area < 1e-6 for k in keep):
+            par[find(i)] = find(j); shapes.append(wall)
+    u = unary_union(shapes)
+    r = 0.6                                                  # round the notches where walls meet, clear of the gears
+    u = u.union(u.buffer(r, 16).buffer(-r, 16).difference(unary_union(keep))).buffer(0)
+    return sorted(getattr(u, "geoms", [u]), key=lambda p: -p.area)
+
+
+def web_bars6(gears, res):
+    """Web for the fin carrier: straight bars between columns (axles and fins). Shortest bars that make it one
+    piece, then every axle gets a second bar at least 60 deg from its first, so none hangs on a cantilever.
+    Returns [(a, b, unsupported span)] as complex end points."""
+    fins = fin_polygons(gears, res); pins = [q for q, _, _ in carrier_pins(gears)]
+    axles = [c for g, (c, _) in zip(gears, res) if g.parent != -2]
+    xy = lambda q: (q.real, q.imag)
+    nodes = [("a", [c]) for c in axles]
+    nodes += [("f", [q for q in pins if f.distance(Point(xy(q))) < 0.01]) for f in fins]
+    solid = unary_union(fins + [Point(xy(c)).buffer(P["axle_r"]) for c in axles])
+    span = lambda a, b: LineString([xy(a), xy(b)]).difference(solid).length
+    cand = []
+    for i in range(len(nodes)):
+        for j in range(i):
+            for a in nodes[i][1]:
+                for b in nodes[j][1]:
+                    cand.append((span(a, b), i, j, a, b))
+    cand.sort(key=lambda t: t[0])
+    par = list(range(len(nodes)))
+    def find(a):
+        while par[a] != a: a = par[a]
+        return a
+    bars = []
+    for s, i, j, a, b in cand:
+        if find(i) != find(j):
+            par[find(i)] = find(j); bars.append((a, b, s))
+    for i, c in enumerate(axles):
+        while True:
+            dirs = [((b - a) if a == c else (a - b)) for a, b, _ in bars if c in (a, b)]
+            far = lambda v: min(abs(np.angle(v / w)) for w in dirs) >= math.radians(60)
+            if len(dirs) >= 2 and max(abs(np.angle(v / w)) for v in dirs for w in dirs) >= math.radians(60): break
+            nxt = next(((a, b, s) for s, p, q, a, b in cand if c in (a, b) and far((b - a) if a == c else (a - b))), None)
+            if nxt is None: break
+            bars.append(nxt)
+    return bars
+
+
+def knob_centre(gears, res):
+    """The knob stands on a fin (not on a 2.5 mm axle), at the carrier needle nearest knob_at_r."""
+    pins = [q for q, _, _ in carrier_pins(gears)]
+    if P["fins"]:
+        return min(pins, key=lambda q: abs(abs(q) - (P["knob_at_r"] or 20.0)))
+    cols = pins + [c for g, (c, _) in zip(gears, res) if g.parent != -2]
+    return min(cols, key=lambda q: abs(q) if P["knob_at_r"] is None else abs(abs(q) - P["knob_at_r"]))
+
+
+def web_outline6(gears, res):
+    w = P["bar_w"]; xy = lambda q: (q.real, q.imag)
+    bars = web_bars6(gears, res)
+    shapes = [LineString([xy(a), xy(b)]).buffer(w / 2, 16) for a, b, _ in bars]
+    shapes += [Point(xy(c)).buffer(w / 2 + 0.6, 24) for g, (c, _) in zip(gears, res) if g.parent != -2]
+    shapes += [f.buffer(0.8, 16) for f in fin_polygons(gears, res)]
+    shapes.append(Point(xy(knob_centre(gears, res))).buffer(w / 2 + 0.6, 24))     # pad under the knob
+    u = unary_union(shapes)
+    return u.buffer(1.5, 16).buffer(-1.5, 16).buffer(0).simplify(0.01)      # fillet the inside corners
 
 
 def dust_floor_outline(gears, res):
@@ -341,7 +428,23 @@ async def build(design, out_dir):
             ha, hr = P["axle_head"], P["axle_r"]
             axle_names = []
             centres = []
+            if P["fins"]:
+                # carrier needles stand in fins: walls from the bed to the web, trimmed by one envelope about the
+                # tool axis (first-layer relief, spigot zone, 45 deg step out above it)
+                rs = P["spigot_in"] - P["spigot_gap"]; cp = P["relief_post"]; sh = max(P["spigot_h"], P["neck_h"])
+                ro = POST_BODY_MAX_R + POST_R + 0.01
+                fenv = [(0, -1), (rs - cp, -1), (rs - cp, 0), (rs, cp), (rs, sh), (ro, sh + ro - rs), (ro, zw0 + 2), (0, zw0 + 2)]
+                for k, f in enumerate(fin_polygons(gears, res)):
+                    sk = await B.sketch({"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
+                    await B.ex("sketch.insert_dxf", text=poly_dxf(f.simplify(0.01)), tolerance=0.002)
+                    await B.finish()
+                    await B.ex("solid.extrude", sketch=sk, distance=zw0 + 0.6, body_name=f"fin{k}")
+                    await B.revolve_profile(0, 0, fenv, body_name=f"finenv{k}")
+                    await B.ex("solid.combine", target=f"fin{k}", tools=[f"finenv{k}"], operation="intersect")
+                    axle_names.append(f"fin{k}")
             for i, (g, (c, _)) in enumerate(zip(gears, res)):
+                if g.parent == -2 and P["fins"]:
+                    q = carrier_pins([g])[0][0]; centres.append((q.real, q.imag)); continue
                 if g.parent == -2:
                     dn, b = g.pins[0]
                     d = min(dn, POST_BODY_MAX_R); q = d * np.exp(1j * b)   # post body; its needle may sit up to 0.3 mm further out
@@ -363,7 +466,8 @@ async def build(design, out_dir):
                 prof = [(0, 0), (ha - ca, 0), (ha - ca / 2, ca / 2), (hr, ha - hr), (hr, zw0 + 0.6), (0, zw0 + 0.6)]
                 await B.revolve_profile(c.real, c.imag, prof, body_name=f"axle{i}")
                 axle_names.append(f"axle{i}"); centres.append((c.real, c.imag))
-            web = web_outline(centres, web_edges(gears, [complex(x, y) for x, y in centres]))
+            web = web_outline6(gears, res) if P["fins"] else \
+                web_outline(centres, web_edges(gears, [complex(x, y) for x, y in centres]))
             sk = await B.sketch({"origin": [0, 0, zw0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
             await B.ex("sketch.insert_dxf", text=poly_dxf(web), tolerance=0.002)
             await B.finish()
@@ -371,6 +475,8 @@ async def build(design, out_dir):
             # finger knob: 45 deg cone out of the web over the axle nearest the centre, concave top
             kc = min((c for c in centres), key=lambda q: math.hypot(*q)) if P["knob_at_r"] is None else \
                 min((c for c in centres), key=lambda q: abs(math.hypot(*q) - P["knob_at_r"]))
+            if P["fins"]:
+                q = knob_centre(gears, res); kc = (q.real, q.imag)
             zw1 = zw0 + P["web_t"]; pad = P["bar_w"] / 2 + 0.2; rk = P["knob_r"]   # starts inside the web pad (no coincident edges)
             zk = zw1 + (rk - pad) + P["knob_h"]
             dimple = [(rk - 0.8, zk), ] + [(rk * 0.75 * (1 - t), zk - P["knob_dimple"] * math.sin(math.pi / 2 * t))
@@ -381,6 +487,7 @@ async def build(design, out_dir):
             await B.ex("solid.combine", target="Carrier", tools=["Knob"], operation="join")
             if P["dust_floor"]:
                 fl = dust_floor_outline(gears, res)
+                if P["fins"]: fl = fl.simplify(0.01)
                 for k, part in enumerate(getattr(fl, "geoms", [fl])):
                     sk = await B.sketch({"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]})
                     await B.ex("sketch.insert_dxf", text=poly_dxf(part), tolerance=0.002)
@@ -389,9 +496,11 @@ async def build(design, out_dir):
                     await B.ex("solid.combine", target="Carrier", tools=[f"Floor{k}"], operation="join")
                 B.log.append({"dust_floor_area_mm2": round(fl.area, 1)})
             # needle holes (all gears, one sketch)
-            holes = []
+            holes, lean = [], []
             for g, (c, _) in zip(gears, res):
                 for d, beta in g.pins:
+                    if g.parent == -2 and d > RIM_MOUTH_R + 1e-6:
+                        lean.append((beta, math.atan((d - RIM_MOUTH_R) / RIM_REF_Z))); continue
                     z = c + d * np.exp(1j * beta)
                     holes.append((z.real, z.imag))
             if holes:
@@ -403,6 +512,11 @@ async def build(design, out_dir):
                 # 14 tips sit at the same height (cut every wire to needle_depth + protrusion)
                 await B.ex("solid.extrude", sketch=sk, distance=P["needle_depth"] + 1, operation="cut",
                            targets=gear_names + ["Carrier"])
+            for beta, th in lean:                  # rim needle: mouth at 23.1 mm, leaning outwards going down
+                u = [-math.sin(th) * math.cos(beta), -math.sin(th) * math.sin(beta), math.cos(th)]
+                base = [RIM_MOUTH_R * math.cos(beta) - u[0], RIM_MOUTH_R * math.sin(beta) - u[1], -u[2]]
+                await B.ex("solid.cylinder", radius=P["needle_hole_d"] / 2, height=P["needle_depth"] + 1, base=base, axis=u,
+                           operation="cut", targets=["Carrier"])
             # ---------- checks + export ----------
             bodies = await B.call("inspect_design", {"bodies": True})
             interf = await B.call("execute", {"command": "inspect.interference", "params": {}})

@@ -142,13 +142,25 @@ BODY_MAX_R = SPIGOT_IN - 0.4  # (= spigot_gap in build_cad) farthest any moving 
                               # above it bodies flare back out at 45 deg (see build_cad.py)
 NEEDLE_MAX_R = SPIGOT_IN - 0.6  # the needle itself (0.4 mm) must clear the spigot wall by 0.4
 PIN_RMAX = 23.7       # needles must stay this far inside the basket wall
+# Revision 6: the outermost carrier needle leans outwards, so its hole keeps a 0.6 mm wall inside the
+# spigot (mouth at r = 23.1) while the needle still reaches the rim. Layouts store its radius
+# RIM_REF_Z below the hole mouth; anything stored beyond RIM_MOUTH_R is a leaning needle.
+RIM_MOUTH_R = BODY_MAX_R - HOLE_WALL_MIN      # 23.1
+RIM_REF_Z = 6.5
+RIM_R = 23.3                                  # reach of the leaning needle RIM_REF_Z below its hole mouth
+RIM_LEAN_DEG = math.degrees(math.atan((RIM_R - RIM_MOUTH_R) / RIM_REF_Z))   # 1.76 deg
+
+
+def needle_radius_at(d, z):
+    """Radius of a carrier needle z mm below its hole mouth (only the rim needle leans)."""
+    return d if d <= RIM_MOUTH_R + 1e-6 else RIM_MOUTH_R + (d - RIM_MOUTH_R) * z / RIM_REF_Z
 
 
 def d_limits(p: Planet):
     if p.parent == -2:
-        # the post body stays at <= POST_BODY_MAX_R (clears the ring tooth tips at 25.1 by >= 0.6); its needle
-        # may sit up to 0.3 mm further out inside it, keeping a 0.4 mm wall to the spigot-zone neck
-        return 4.0, min(POST_BODY_MAX_R + 0.3, BODY_MAX_R - HOLE_WALL_MIN)
+        # the post body stays at <= POST_BODY_MAX_R (clears the ring tooth tips at 25.1 by >= 0.6); the hole
+        # mouth may sit up to 0.1 mm further out inside it, and the rim needle leans out from there
+        return 0.0, RIM_R
     hi = p.rp - BODY_INSET - HOLE_WALL
     if p.parent == -1:
         # inside the spigot zone a ring gear's body is trimmed to BODY_MAX_R - c; the needle hole needs
@@ -193,8 +205,9 @@ def feasible(planets, verbose=False, carrier=True):
                 return False
     for i in range(len(posts)):
         for j in range(i):
-            if abs(posts[i] - posts[j]) < 2 * POST_R + 1.0:
-                if verbose: print("posts collide")
+            # both are carrier, so they may touch (build_cad joins neighbours into a fin): only the holes need spacing
+            if abs(posts[i] - posts[j]) < PIN_SPACING:
+                if verbose: print("carrier needles too close")
                 return False
     for i, (a, (ca, _)) in enumerate(zip(planets, res)):
         if a.parent == -2:

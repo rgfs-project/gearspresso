@@ -33,7 +33,9 @@ for name, g in scene.geometry.items():
                 if (hp.area / np.pi) ** 0.5 > HOLE_R_MAX:
                     continue
                 c = hp.centroid
-                key = (name, round(c.x, 1), round(c.y, 1))
+                # the same hole on another layer: revision 6's rim hole leans, so it wanders by up to 0.4 mm
+                key = next((k for k in holes if k[0] == name and np.hypot(k[1] - c.x, k[2] - c.y) < 0.8),
+                           (name, round(c.x, 1), round(c.y, 1)))
                 holes.setdefault(key, {})[z] = p.exterior.distance(hp)
 
 rows = []

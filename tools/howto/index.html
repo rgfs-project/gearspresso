@@ -64,11 +64,12 @@ const load = (n) => new Promise((ok) => loader.load(`stl/${n}.stl`, ok));
 const gearMeshes = [];
 const needles = [];          // {mesh, home: z}
 const NEEDLE_TOP = 13.5, NEEDLE_BOT = -16.0;   // blind holes 13.5 deep, 16 mm protrusion
-function makeNeedle(x, y, parent) {
+function makeNeedle(x, y, parent, lean = 0) {   // lean: outward tilt of the rim needle, rad
   const len = NEEDLE_TOP - NEEDLE_BOT;
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, len, 8), M.needle);
-  m.rotation.x = Math.PI / 2;
-  m.position.set(x, y, (NEEDLE_TOP + NEEDLE_BOT) / 2);
+  const z = (NEEDLE_TOP + NEEDLE_BOT) / 2, R = Math.hypot(x, y) || 1, k = Math.tan(lean) / R;
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-x * k, -y * k, 1).normalize());
+  m.position.set(x - x * k * z, y - y * k * z, z);
   parent.add(m);
   needles.push({ mesh: m, z: m.position.z });
 }
@@ -153,12 +154,13 @@ function paintTrails(t0, t1) {
 // ---------------- timeline ----------------
 const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const seg = (f, a, b) => ease((f - a) / (b - a));
+const COUNT = D.posts.length + D.gears.reduce((n, g) => n + g.pins.length, 0);
 const STEPS = [
   [0,   "1 · Print it",           "One piece, no supports",            "It comes off the bed already spinning"],
-  [55,  "2 · Add needles",        "Push 14 needles up into the holes", "0.4 mm needles, cut with the jig · the dust floor closes the underside"],
+  [55,  "2 · Add needles",        `Push ${COUNT} needles up into the holes`, "0.4 mm needles, cut with the jig · the dust floor closes the underside"],
   [105, "3 · Drop it on",         "Drop it on the dosed portafilter", "The spigot keys into the basket, like a dosing funnel"],
-  [150, "4 · Turn the knob",      "Hold the rim, turn ~3 times",       "Needles trace overlapping spirographs"],
-  [300, "5 · Lift off and tamp",  "Evenly raked, level bed",           "94% stirred after 1 turn, 99.6% after 2"],
+  [150, "4 · Turn the knob",      "Hold the rim, turn twice",           "One turn stirs the whole bed, the second cross-stirs it"],
+  [300, "5 · Lift off and tamp",  "Evenly raked, level bed",           "99% stirred after 1 turn, 100% after 2"],
 ];
 export const FRAMES = 360;
 let tCarrier = 0;
@@ -198,16 +200,16 @@ window.setFrame = (f) => {
   // step 1: show it spins free
   let t = 0;
   if (f < 55) t = 1.2 * Math.sin(Math.PI * seg(f, 18, 52));
-  // step 4: three turns
-  if (f >= 150 && f < 300) t = 3 * 2 * Math.PI * seg(f, 152, 296);
-  if (f >= 300) t = 6 * Math.PI;
+  // step 4: two turns
+  if (f >= 150 && f < 300) t = 2 * 2 * Math.PI * seg(f, 152, 296);
+  if (f >= 300) t = 4 * Math.PI;
   setMechanism(t);
   if (f >= 150 && f <= 300) { paintTrails(tCarrier, t); }
   tCarrier = t;
   // needles drop in during step 2
   needles.forEach((n, i) => {
-    const s = seg(f, 58 + i * 2.6, 70 + i * 2.6);
-    n.mesh.visible = f >= 58 + i * 2.6;
+    const s = seg(f, 58 + i * 2, 70 + i * 2);
+    n.mesh.visible = f >= 58 + i * 2;
     n.mesh.position.z = n.z - 40 * (1 - s);      // pushed up from below until they bottom out
   });
   // housing see-through while stirring so the needles stay visible
@@ -236,7 +238,7 @@ Promise.all(names.map(load)).then((geoms) => {
     device.add(m); gearMeshes.push(m);
     for (const [px, py] of g.pins) makeNeedle(px, py, m);
   });
-  for (const [px, py] of D.posts) makeNeedle(px, py, carrierGrp);
+  D.posts.forEach(([px, py], i) => makeNeedle(px, py, carrierGrp, (D.leans || [])[i] || 0));
   window.FRAMES = FRAMES;
   window.ready = true;
   setFrame(0);

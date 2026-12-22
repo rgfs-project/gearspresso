@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Still renders of the exported bodies (housing dark, carrier teal, gears grey, needles steel).
+     still.js drives it; geometry comes from stl/ and design.js, as for the animation. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f3f1ed}canvas{display:block}</style></head><body>
+<canvas id="gl" width="960" height="600"></canvas>
+<script src="design.js"></script>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+const D = window.DESIGN, S = 2;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(S); r.setSize(960, 600, true); r.setClearColor(0xf3f1ed); r.localClippingEnabled = true;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1.6, 1, 2000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9184, 1.7));
+const key = new THREE.DirectionalLight(0xffffff, 2.2), rim = new THREE.DirectionalLight(0xffe8d0, 1.0); scene.add(key, rim);
+const mat = (c, m = 0.05, ro = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: ro, metalness: m, side: THREE.DoubleSide });
+const M = { Housing: mat(0x45454c), Carrier: mat(0x2f8f8a), Gear: mat(0x9b9ba4), Child: mat(0xc07a35), needle: mat(0xd9dbe0, 0.8, 0.25) };
+const load = (n) => new Promise((ok) => new STLLoader().load(`stl/${n}.stl`, ok));
+const needle = (x, y, lean) => {
+  const g = new THREE.CylinderGeometry(0.2, 0.2, 16, 12), m = new THREE.Mesh(g, M.needle), u = new THREE.Vector3(0, 0, -1);
+  const R = Math.hypot(x, y) || 1; if (lean) u.set(x / R * Math.sin(lean), y / R * Math.sin(lean), -Math.cos(lean));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), u); m.position.set(x, y, 0).addScaledVector(u, 8); return m;
+};
+const needles = new THREE.Group(); scene.add(needles); let housing;
+Promise.all(["Housing", "Carrier", ...D.gears.map((g) => g.name)].map(load)).then((gs) => {
+  gs.forEach((g, i) => {
+    const m = new THREE.Mesh(toCreasedNormals(g, 0.5), i === 0 ? M.Housing : i === 1 ? M.Carrier : D.gears[i - 2].child ? M.Child : M.Gear);
+    if (!i) housing = m; scene.add(m);
+  });
+  for (const g of D.gears) for (const [x, y] of g.pins) needles.add(needle(g.c[0] + x, g.c[1] + y, 0));
+  D.posts.forEach(([x, y], i) => needles.add(needle(x, y, (D.leans || [])[i] || 0)));
+  window.ready = true;
+});
+window.shot = ({ yaw, pitch, dist, tz = 10, needles: n = true, ghost = 1 }) => {
+  needles.visible = n; M.Housing.transparent = ghost < 1; M.Housing.opacity = ghost; M.Housing.depthWrite = ghost === 1;
+  const c = Math.cos(pitch); cam.position.set(dist * c * Math.sin(yaw), -dist * c * Math.cos(yaw), tz + dist * Math.sin(pitch));
+  cam.up.set(0, 0, 1); cam.lookAt(0, 0, tz);
+  key.position.copy(cam.position).add(new THREE.Vector3(-60, -40, 90 * Math.sign(pitch))); rim.position.set(120, 90, 100 * Math.sign(pitch));
+  r.render(scene, cam);
+};
+</script></body></html>

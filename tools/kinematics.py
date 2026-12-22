@@ -22,7 +22,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from wdtsim import Planet, Bed, pin_paths, resolve, NR
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "engineering")
+RES = os.path.abspath(os.environ.get("RESULTS_DIR", os.path.join(ROOT, "results")))
+OUT = os.path.abspath(os.environ.get("FIG_DIR", os.path.join(ROOT, "docs", "engineering")))
 TURN_RATE = 1.0          # carrier turns per second for the speed figures (a brisk hand speed)
 
 
@@ -30,7 +31,7 @@ def needles(gears):
     out = []
     for gi, (g, (c0, s)) in enumerate(zip(gears, resolve(gears))):
         for k, (d, b) in enumerate(g.pins):
-            lab = f"post {gi - 3}" if g.parent == -2 else f"G{gi + 1}.{k + 1}"
+            lab = f"carrier {1 + sum(x.parent == -2 for x in gears[:gi])}" if g.parent == -2 else f"G{gi + 1}.{k + 1}"
             out.append(dict(label=lab, part=gi, c0=c0, r=1 + s, d=d, b=b, post=g.parent == -2))
     return out
 
@@ -53,7 +54,7 @@ def main():
                    "spin_vs_carrier": round(s, 4), "spin_vs_basket": round(1 + s, 4),
                    "rpm_at_1_turn_per_s": round(60 * TURN_RATE * (1 + s), 1),
                    "mesh_frequency_hz_at_1_turn_per_s": round(abs(s) * g.np_ * TURN_RATE, 1)})
-    sp.append({"part": "Carrier + posts", "spin_vs_basket": 1.0, "rpm_at_1_turn_per_s": 60.0 * TURN_RATE})
+    sp.append({"part": "Carrier + its needles", "spin_vs_basket": 1.0, "rpm_at_1_turn_per_s": 60.0 * TURN_RATE})
     out["speeds"] = sp
     # ---- repeat period
     fr = [Fraction(NR, g.np_) for g in gears if g.parent != -2]
@@ -125,7 +126,7 @@ def main():
     out["passes_after_3_turns"] = {"median": round(float(np.median(passes[bed.mask])), 1),
                                    "p5": round(float(np.percentile(passes[bed.mask], 5)), 1),
                                    "p95": round(float(np.percentile(passes[bed.mask], 95)), 1)}
-    json.dump(out, open(os.path.join(ROOT, "results", "kinematics.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(RES, "kinematics.json"), "w"), indent=1)
     figures(gears, N, bed, first, turns, cov_rel, cov_phys, period, passes)
     print(json.dumps({k: v for k, v in out.items() if k not in ("needle_speeds_at_1_turn_per_s", "coverage_vs_turns")}, indent=1))
 

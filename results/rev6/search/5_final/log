@@ -1,0 +1,4 @@
+n=18 rings=3 child=1 seed=63 evals=23614 obj=13.3288 C1=0.991 C2=1.000 X1=0.465 X2=0.770 R3=0.927 cv=0.117 L=2233 12T:0+12T:0+17T:6+15Tc:4+carrier:8
+n=18 rings=3 child=1 seed=62 evals=23545 obj=13.3317 C1=0.989 C2=1.000 X1=0.461 X2=0.770 R3=0.929 cv=0.103 L=2221 15T:0+12T:0+17T:6+15Tc:4+carrier:8
+n=18 rings=3 child=1 seed=64 evals=23242 obj=13.3304 C1=0.990 C2=1.000 X1=0.465 X2=0.770 R3=0.927 cv=0.107 L=2220 16T:0+12T:0+17T:6+15Tc:4+carrier:8
+n=18 rings=3 child=1 seed=61 evals=22937 obj=13.3354 C1=0.990 C2=1.000 X1=0.461 X2=0.771 R3=0.925 cv=0.101 L=2223 17T:0+14T:0+17T:6+15Tc:4+carrier:8

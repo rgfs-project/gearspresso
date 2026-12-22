@@ -12,7 +12,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from build_cad import P, gear_phases
-from wdtsim import Planet, resolve, NR, M
+from wdtsim import Planet, resolve, NR, M, needle_radius_at
 
 LINE = 0.42      # one extrusion line of a 0.4 mm nozzle
 NAMES = ["Housing", "Carrier", "Gear1_12T", "Gear2_12T", "Gear3_14T", "Gear4_20T"]
@@ -113,20 +113,26 @@ def main():
     nd = []
     for g, (c, _) in zip(gears, res):
         for dd, b in g.pins:
-            q = c + dd * np.exp(1j * b)
-            nd.append({"on": "post" if g.parent == -2 else f"{g.np_}T gear", "r_mm": round(abs(q), 2),
+            q = c + needle_radius_at(dd, 0) * np.exp(1j * b) if g.parent == -2 else c + dd * np.exp(1j * b)
+            tip = needle_radius_at(dd, 16.0) if g.parent == -2 else abs(q)       # 16 mm protrusion; the rim needle leans out
+            nd.append({"on": "carrier" if g.parent == -2 else f"{g.np_}T gear", "r_mm": round(abs(q), 2), "tip_r_mm": round(tip, 2),
                        "clear_to_spigot_mm": round(P["spigot_in"] - abs(q) - 0.2, 2),
-                       "clear_to_basket_wall_mm": round(P["basket_id"] / 2 - abs(q) - 0.2, 2)})
+                       "clear_to_basket_wall_mm": round(P["basket_id"] / 2 - tip - 0.2, 2)})
     out["needles"] = {"count": len(nd), "min_clear_to_spigot_mm": min(x["clear_to_spigot_mm"] for x in nd),
                       "min_clear_to_basket_wall_mm": min(x["clear_to_basket_wall_mm"] for x in nd),
                       "collision_free_by_construction": "each needle stays inside its own gear disc (carrier frame); discs never overlap; posts sit outside every tip circle",
                       "list": nd}
     # carrier web: every bar is a bridge between two columns
-    from build_cad import web_edges
+    from build_cad import web_edges, web_bars6, fin_polygons
     pos = []
     for g, (c, _) in zip(gears, res):
         pos.append(g.pins[0][0] * np.exp(1j * g.pins[0][1]) if g.parent == -2 else c)
-    spans = sorted(abs(pos[a] - pos[b]) for a, b in web_edges(gears, pos))
+    if P["fins"]:                                  # unsupported length: between the walls of the columns
+        spans = sorted(b[2] for b in web_bars6(gears, res))
+        out["fins"] = [{"footprint_mm2": round(f.area, 1), "length_mm": round(max(
+            math.dist(a, b) for a in f.exterior.coords for b in f.exterior.coords), 1)} for f in fin_polygons(gears, res)]
+    else:
+        spans = sorted(abs(pos[a] - pos[b]) for a, b in web_edges(gears, pos))
     out["bridges"] = {"web_bar_spans_mm": [round(x, 1) for x in spans], "longest_mm": round(spans[-1], 1),
                       "gap_under_bridges_mm": P["web_gap"]}
     print(json.dumps(out, indent=1))

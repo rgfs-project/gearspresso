@@ -1,0 +1,8 @@
+n=20 rings=3 child=1 seed=33 evals=15184 obj=7.4617 C1=0.993 C2=0.998 X1=0.566 X2=0.795 R3=0.941 cv=0.100 L=2549 13T:0+15T:2+15T:6+15Tc:5+carrier:7
+n=18 rings=3 child=1 seed=32 evals=16931 obj=7.4549 C1=0.993 C2=0.998 X1=0.495 X2=0.756 R3=0.924 cv=0.160 L=2315 16T:7+15T:0+14T:0+15Tc:5+carrier:6
+n=14 rings=3 child=1 seed=34 evals=21277 obj=7.1565 C1=0.954 C2=0.992 X1=0.390 X2=0.721 R3=0.871 cv=0.118 L=1863 12T:0+18T:0+15T:5+15Tc:4+carrier:5
+n=16 rings=3 child=1 seed=31 evals=19299 obj=7.4049 C1=0.977 C2=0.997 X1=0.431 X2=0.721 R3=0.901 cv=0.103 L=2037 15T:6+16T:0+15T:0+15Tc:4+carrier:6
+n=18 rings=3 child=1 seed=41 evals=24122 obj=7.4679 C1=0.990 C2=0.998 X1=0.460 X2=0.739 R3=0.918 cv=0.107 L=2236 14T:0+12T:0+17T:6+14Tc:4+carrier:8
+n=16 rings=3 child=1 seed=42 evals=26554 obj=7.3884 C1=0.975 C2=0.999 X1=0.429 X2=0.733 R3=0.915 cv=0.145 L=2004 17T:2+17T:4+12T:0+15Tc:4+carrier:6
+n=18 rings=3 child=1 seed=43 evals=24363 obj=7.4499 C1=0.987 C2=0.999 X1=0.445 X2=0.726 R3=0.930 cv=0.137 L=2228 12T:0+16T:2+17T:5+15Tc:4+carrier:7
+n=16 rings=3 child=1 seed=44 evals=24946 obj=7.3867 C1=0.979 C2=0.997 X1=0.434 X2=0.728 R3=0.915 cv=0.153 L=2140 14T:0+15T:3+15T:3+16Tc:5+carrier:5

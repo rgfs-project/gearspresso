@@ -1,0 +1,390 @@
+{
+ "speeds": [
+  {
+   "part": "Gear 1 (12T)",
+   "meshes": "ring",
+   "spin_vs_carrier": -4.3333,
+   "spin_vs_basket": -3.3333,
+   "rpm_at_1_turn_per_s": -200.0,
+   "mesh_frequency_hz_at_1_turn_per_s": 52.0
+  },
+  {
+   "part": "Gear 2 (12T)",
+   "meshes": "ring",
+   "spin_vs_carrier": -4.3333,
+   "spin_vs_basket": -3.3333,
+   "rpm_at_1_turn_per_s": -200.0,
+   "mesh_frequency_hz_at_1_turn_per_s": 52.0
+  },
+  {
+   "part": "Gear 3 (17T)",
+   "meshes": "ring",
+   "spin_vs_carrier": -3.0588,
+   "spin_vs_basket": -2.0588,
+   "rpm_at_1_turn_per_s": -123.5,
+   "mesh_frequency_hz_at_1_turn_per_s": 52.0
+  },
+  {
+   "part": "Gear 4 (15T)",
+   "meshes": "gear 3",
+   "spin_vs_carrier": 3.4667,
+   "spin_vs_basket": 4.4667,
+   "rpm_at_1_turn_per_s": 268.0,
+   "mesh_frequency_hz_at_1_turn_per_s": 52.0
+  },
+  {
+   "part": "Carrier + its needles",
+   "spin_vs_basket": 1.0,
+   "rpm_at_1_turn_per_s": 60.0
+  }
+ ],
+ "pattern_repeat_turns": 255,
+ "needle_speeds_at_1_turn_per_s": [
+  {
+   "needle": "G3.1",
+   "path_mm_per_turn": 122.1,
+   "mean_mm_s": 122.1,
+   "max_mm_s": 179.9,
+   "min_mm_s": 40.0,
+   "radius_range_mm": [
+    12.09,
+    22.91
+   ]
+  },
+  {
+   "needle": "G3.2",
+   "path_mm_per_turn": 123.4,
+   "mean_mm_s": 123.4,
+   "max_mm_s": 182.4,
+   "min_mm_s": 37.5,
+   "radius_range_mm": [
+    11.9,
+    23.1
+   ]
+  },
+  {
+   "needle": "G3.3",
+   "path_mm_per_turn": 121.4,
+   "mean_mm_s": 121.4,
+   "max_mm_s": 180.9,
+   "min_mm_s": 39.0,
+   "radius_range_mm": [
+    12.01,
+    22.99
+   ]
+  },
+  {
+   "needle": "G3.4",
+   "path_mm_per_turn": 121.8,
+   "mean_mm_s": 121.8,
+   "max_mm_s": 182.4,
+   "min_mm_s": 37.6,
+   "radius_range_mm": [
+    11.9,
+    23.1
+   ]
+  },
+  {
+   "needle": "G3.5",
+   "path_mm_per_turn": 122.8,
+   "mean_mm_s": 122.8,
+   "max_mm_s": 182.4,
+   "min_mm_s": 37.5,
+   "radius_range_mm": [
+    11.9,
+    23.1
+   ]
+  },
+  {
+   "needle": "G3.6",
+   "path_mm_per_turn": 120.6,
+   "mean_mm_s": 120.6,
+   "max_mm_s": 182.4,
+   "min_mm_s": 37.5,
+   "radius_range_mm": [
+    11.9,
+    23.1
+   ]
+  },
+  {
+   "needle": "G4.1",
+   "path_mm_per_turn": 122.9,
+   "mean_mm_s": 122.9,
+   "max_mm_s": 160.6,
+   "min_mm_s": 83.5,
+   "radius_range_mm": [
+    1.79,
+    10.49
+   ]
+  },
+  {
+   "needle": "G4.2",
+   "path_mm_per_turn": 138.6,
+   "mean_mm_s": 138.6,
+   "max_mm_s": 177.2,
+   "min_mm_s": 100.1,
+   "radius_range_mm": [
+    1.2,
+    11.08
+   ]
+  },
+  {
+   "needle": "G4.3",
+   "path_mm_per_turn": 127.9,
+   "mean_mm_s": 127.9,
+   "max_mm_s": 160.6,
+   "min_mm_s": 83.5,
+   "radius_range_mm": [
+    1.79,
+    10.49
+   ]
+  },
+  {
+   "needle": "G4.4",
+   "path_mm_per_turn": 147.1,
+   "mean_mm_s": 147.1,
+   "max_mm_s": 181.7,
+   "min_mm_s": 104.6,
+   "radius_range_mm": [
+    1.04,
+    11.24
+   ]
+  },
+  {
+   "needle": "carrier 1",
+   "path_mm_per_turn": 100.0,
+   "mean_mm_s": 100.0,
+   "max_mm_s": 100.0,
+   "min_mm_s": 100.0,
+   "radius_range_mm": [
+    15.92,
+    15.92
+   ]
+  },
+  {
+   "needle": "carrier 2",
+   "path_mm_per_turn": 146.4,
+   "mean_mm_s": 146.4,
+   "max_mm_s": 146.4,
+   "min_mm_s": 146.4,
+   "radius_range_mm": [
+    23.3,
+    23.3
+   ]
+  },
+  {
+   "needle": "carrier 3",
+   "path_mm_per_turn": 109.2,
+   "mean_mm_s": 109.2,
+   "max_mm_s": 109.2,
+   "min_mm_s": 109.2,
+   "radius_range_mm": [
+    17.37,
+    17.37
+   ]
+  },
+  {
+   "needle": "carrier 4",
+   "path_mm_per_turn": 126.9,
+   "mean_mm_s": 126.9,
+   "max_mm_s": 126.9,
+   "min_mm_s": 126.9,
+   "radius_range_mm": [
+    20.19,
+    20.19
+   ]
+  },
+  {
+   "needle": "carrier 5",
+   "path_mm_per_turn": 90.6,
+   "mean_mm_s": 90.6,
+   "max_mm_s": 90.6,
+   "min_mm_s": 90.6,
+   "radius_range_mm": [
+    14.42,
+    14.42
+   ]
+  },
+  {
+   "needle": "carrier 6",
+   "path_mm_per_turn": 117.9,
+   "mean_mm_s": 117.9,
+   "max_mm_s": 117.9,
+   "min_mm_s": 117.9,
+   "radius_range_mm": [
+    18.76,
+    18.76
+   ]
+  },
+  {
+   "needle": "carrier 7",
+   "path_mm_per_turn": 138.9,
+   "mean_mm_s": 138.9,
+   "max_mm_s": 138.9,
+   "min_mm_s": 138.9,
+   "radius_range_mm": [
+    22.11,
+    22.11
+   ]
+  },
+  {
+   "needle": "carrier 8",
+   "path_mm_per_turn": 134.0,
+   "mean_mm_s": 134.0,
+   "max_mm_s": 134.0,
+   "min_mm_s": 134.0,
+   "radius_range_mm": [
+    21.32,
+    21.32
+   ]
+  }
+ ],
+ "total_needle_path_mm_per_turn": 2232.0,
+ "needle_min_distance_mm": {
+  "value": 5.31,
+  "pair": [
+   "G4.4",
+   "G3.5"
+  ],
+  "over_turns": 255
+ },
+ "coverage_vs_turns": {
+  "turns": [
+   0.25,
+   0.5,
+   0.75,
+   1.0,
+   1.25,
+   1.5,
+   1.75,
+   2.0,
+   2.25,
+   2.5,
+   2.75,
+   3.0,
+   3.25,
+   3.5,
+   3.75,
+   4.0,
+   4.25,
+   4.5,
+   4.75,
+   5.0,
+   5.25,
+   5.5,
+   5.75,
+   6.0,
+   6.25,
+   6.5,
+   6.75,
+   7.0,
+   7.25,
+   7.5,
+   7.75,
+   8.0,
+   8.25,
+   8.5,
+   8.75,
+   9.0,
+   9.25,
+   9.5,
+   9.75,
+   10.0
+  ],
+  "relative_dot": [
+   0.399,
+   0.6662,
+   0.8714,
+   0.9926,
+   0.9957,
+   0.9977,
+   0.9991,
+   0.9998,
+   0.9998,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999,
+   0.9999
+  ],
+  "physical_1.8mm_dot": [
+   0.4544,
+   0.724,
+   0.9111,
+   0.9982,
+   0.9991,
+   0.9998,
+   0.9999,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "dead_zones": {
+  "never_stirred_after_3_turns_mm2": 0.27,
+  "never_stirred_after_6_turns_mm2": 0.22,
+  "turns_until_95pct_area_stirred": 0.9000000000000001,
+  "last_spot_stirred_at_turn": 6.0
+ },
+ "passes_after_3_turns": {
+  "median": 5.0,
+  "p5": 2.8,
+  "p95": 7.7
+ }
+}

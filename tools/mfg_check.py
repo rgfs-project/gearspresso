@@ -105,6 +105,13 @@ if __name__ == "__main__":
         "12T-20T total incl. helix overlap": round(contact_ratio_external(12, 20, tips[12], tips[20]) + P["face"] / 2 * math.sin(math.radians(P["helix"])) / math.pi, 2),
         "note": "> 1.0 means a new tooth pair engages before the last one lets go; 1.2+ is comfortable",
     }
+    if os.environ.get("TRAIN"):                       # the design's own gears: "ring teeth,...:parent,child"
+        ring, ext = ([int(x) for x in t.split(",")] for t in os.environ["TRAIN"].split(":"))
+        tr = {n: printable_tip_radius(n, bl, add, ded) for n in {*ring, *ext}}
+        ov = P["face"] / 2 * math.sin(math.radians(P["helix"])) / math.pi
+        e = contact_ratio_external(*ext, tr[ext[0]], tr[ext[1]])
+        out["train"] = {**{f"{n}T-ring as printed": round(contact_ratio_internal(n, 52, tr[n], ring_inner), 2) for n in sorted(set(ring))},
+                        f"{ext[0]}T-{ext[1]}T as printed": round(e, 2), f"{ext[0]}T-{ext[1]}T total incl. helix overlap": round(e + ov, 2)}
     out["needle_hole"] = {"modelled_mm": P["needle_hole_d"], "typical_printed_mm": "0.5-0.6 on a budget printer",
                           "needle_mm": 0.4, "fit": "snug push fit; CA glue optional"}
     stl = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "cad", "spirographic_wdt_51mm.stl")

@@ -21,7 +21,7 @@ DESIGNS = [
     ("B: Hardened", "results/alt_B_hardened.json", "cad/alternatives/B_hardened", HARD, "with_fillet"),
     ("C: Lean (3 gears)", "results/alt_C_lean.json", "cad/alternatives/C_lean", {}, "as_printed"),
     ("Rev 4 (new design)", "results/rev4_layout.json", "cad/alternatives/rev4", REV4, "with_fillet"),
-    ("Rev 5 (current)", "results/rev5_layout.json", "cad", REV5, "with_fillet"),
+    ("Rev 5 (current)", "results/rev5_layout.json", "cad/alternatives/rev5", REV5, "with_fillet"),
 ]
 BENCH = {1: 0.9029, 2: 0.9890, 3: 0.9993}
 

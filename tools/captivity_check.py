@@ -6,6 +6,7 @@ supposed to hold it (SolidCraft exact interference). A finite "free play" means 
 captive; free travel past LIMIT mm means it could fall out.
 
 usage: python captivity_check.py cad/spirographic_wdt_51mm.sc [out.json]
+JOBS=n runs the tests in n SolidCraft sessions side by side (about 1.5 GB each; default 1).
 """
 import asyncio, glob, json, os, shutil, sys
 
@@ -21,6 +22,7 @@ _bodies = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "bodies") 
 GEARS = sorted(os.path.basename(f)[:-4] for f in glob.glob(os.path.join(_bodies, "Gear*.stl"))) or \
     ["Gear1_12T", "Gear2_12T", "Gear3_14T", "Gear4_20T"]
 MOVING = GEARS + ["Carrier"]
+BODIES = MOVING + ["Housing"]
 
 
 def tests():
@@ -42,14 +44,16 @@ def tests():
 async def collides(B, moved, d, dist):
     cp = (await B.ex("edit.checkpoint"))["checkpoint"]
     await B.ex("solid.move", bodies=moved, translate=[d[0] * dist, d[1] * dist, d[2] * dist])
-    r = await B.ex("inspect.interference")
+    # only a moved part against one that stayed can be a new collision, so the other pairs are left out
+    r = await B.ex("inspect.interference", bodies=moved, against=[b for b in BODIES if b not in moved])
     await B.ex("edit.restore_checkpoint", checkpoint=cp)
+    assert not r.get("pairs_not_checked") and not r.get("skipped_pairs"), "a pair was left unchecked"
     hits = [(i["a"], i["b"], round(i.get("volume", i.get("volume_mm3", 0)), 4)) for i in r["interferences"]
             if (i["a"] in moved) != (i["b"] in moved)]      # moved part vs a part that stayed
     return hits
 
 
-async def run(path):
+async def run(path, todo, full_check):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
     cli = os.environ.get("SOLIDCRAFT_CLI") or shutil.which("solidcraft-cli") or \
@@ -63,9 +67,10 @@ async def run(path):
             await s.initialize()
             B = Builder(s)
             await B.call("open", {"path": path})
-            base = await B.ex("inspect.interference")
-            assert base["count"] == 0, "parts overlap as printed"
-            for name, moved, d in tests():
+            if full_check:
+                base = await B.ex("inspect.interference")
+                assert base["count"] == 0 and base["checked"] == len(BODIES), "parts overlap as printed"
+            for name, moved, d in todo:
                 far = await collides(B, moved, d, LIMIT)
                 if not far:
                     out.append({"test": name, "captive": False, "free_play_mm": None, "held_by": []})
@@ -83,8 +88,15 @@ async def run(path):
     return out
 
 
+async def run_all(path, jobs):
+    t = tests()
+    parts = await asyncio.gather(*(run(path, t[k::jobs], k == 0) for k in range(jobs)))
+    done = {r["test"]: r for p in parts for r in p}
+    return [done[name] for name, _, _ in t]
+
+
 if __name__ == "__main__":
-    res = asyncio.run(run(sys.argv[1]))
+    res = asyncio.run(run_all(sys.argv[1], int(os.environ.get("JOBS", 1))))
     ok = all(r["captive"] for r in res)
     print("ALL PARTS CAPTIVE" if ok else "SOME PART CAN FALL OUT")
     if len(sys.argv) > 2:
