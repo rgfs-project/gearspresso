@@ -1,7 +1,7 @@
 #!/bin/bash
 # Revision 7 layout search: 1.0 mm of plastic around every needle hole, and coverage scored with the parts loose.
 # 1_screen: whole carrier 0.6 mm off centre in 6 directions, needles 0.2 mm off (what the search's first form did: PLAY=0.6).
-# 2_polish: carrier 0.4 mm off (it touches the spigot bore there), every gear another 0.6 mm off its axle, needles 0.2 mm off, 12 cases.
+# 2_polish: carrier 0.4 mm off (where its rim fins touch the spigot bore), every gear another 0.6 mm off its axle, needles 0.2 mm off, 12 cases.
 # 3_repolish: the 2_polish winner left thin gaps deep in the bed (its rim needles lean) and stirred the centre 1.5x the mean, so the
 #           best 20-needle layouts were polished again with the 12 cases spread over four depths and a penalty on uneven stirring.
 # 4_fins:   turn the carrier needles so they stand in fins, trading bridge length against that same loose coverage.

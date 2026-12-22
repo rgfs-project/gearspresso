@@ -77,7 +77,7 @@ def layout(dst):
             z = c + dd * np.exp(1j * b); ax.plot(z.real, z.imag, "o", ms=4, color="white", mec="k", mew=0.6)
         role = "ring gear" if g.parent == -1 else f"driven by gear {g.parent + 1}"
         ax.annotate(f"{names[i]} · {g.np_}T · {role}\nspin {1 + s:+.2f}× · {len(g.pins)} needles",
-                    (c.real, c.imag), xytext=((c.real + 4, c.imag - 14) if g.parent >= 0 else (max(-36, min(36, c.real * 1.6 + (8 if c.real >= 0 else -8))), max(-38, min(38, c.imag * 1.55 + (8 if c.imag >= 0 else -8))))),
+                    (c.real, c.imag), xytext=((37 if c.real > 0 else -37, c.imag) if g.parent >= 0 else (max(-36, min(36, c.real * 1.6 + (8 if c.real >= 0 else -8))), max(-38, min(38, c.imag * 1.55 + (8 if c.imag >= 0 else -8))))),
                     ha="center", fontsize=9, arrowprops=dict(arrowstyle="-", color="#b05a1e"),
                     bbox=dict(boxstyle="round", fc="white", ec="#b05a1e"))
     web = web_outline6(gears, res) if P["fins"] else web_outline([(p.real, p.imag) for p in pos], web_edges(gears, pos))

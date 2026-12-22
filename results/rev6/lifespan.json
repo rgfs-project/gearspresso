@@ -73,33 +73,38 @@
    "2_turns_cross": 77.8
   },
   "new: every part pushed to its stop": {
-   "1_turn_mean": 95.3,
-   "1_turn_worst": 92.5,
-   "2_turns_mean": 98.4,
-   "2_turns_worst": 95.7,
-   "2_turns_cross": 74.1
+   "1_turn_mean": 93.4,
+   "1_turn_worst": 88.5,
+   "2_turns_mean": 97.6,
+   "2_turns_worst": 93.0,
+   "2_turns_cross": 72.7
   },
   "0.1 mm worn off the axles": {
-   "1_turn_mean": 95.2,
-   "1_turn_worst": 92.2,
-   "2_turns_mean": 98.4,
-   "2_turns_worst": 95.6,
-   "2_turns_cross": 73.9
+   "1_turn_mean": 92.4,
+   "1_turn_worst": 87.3,
+   "2_turns_mean": 97.1,
+   "2_turns_worst": 91.9,
+   "2_turns_cross": 71.7
   },
   "0.25 mm worn off the axles": {
-   "1_turn_mean": 95.0,
-   "1_turn_worst": 91.5,
-   "2_turns_mean": 98.2,
-   "2_turns_worst": 95.2,
-   "2_turns_cross": 73.6
+   "1_turn_mean": 91.9,
+   "1_turn_worst": 86.5,
+   "2_turns_mean": 96.8,
+   "2_turns_worst": 91.4,
+   "2_turns_cross": 71.0
   },
   "0.5 mm worn off the axles": {
-   "1_turn_mean": 94.6,
-   "1_turn_worst": 90.4,
-   "2_turns_mean": 98.0,
-   "2_turns_worst": 94.0,
-   "2_turns_cross": 72.8
+   "1_turn_mean": 91.6,
+   "1_turn_worst": 86.0,
+   "2_turns_mean": 96.5,
+   "2_turns_worst": 91.3,
+   "2_turns_cross": 70.4
   }
  },
- "axle_wear_before_teeth_can_skip_mm": 0.57
+ "axle_wear_before_teeth_can_skip_mm": 0.22,
+ "the_same_by_variant_mm": {
+  "tight": 0.72,
+  "standard": 0.22,
+  "loose": -0.23
+ }
 }

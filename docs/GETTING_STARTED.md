@@ -9,7 +9,7 @@ coupon, about 2 hours for the tool, and 15 minutes to fit the needles.
 |---|---|
 | FDM printer with a 0.4 mm nozzle | The clearances target a Creality Ender 3 V3 SE class machine. Anything that prints a calibrated 20 mm cube within ±0.1 mm will do. |
 | PLA (or PETG) | About 29 g for the tool, 10 g for the test coupon, 5 g for the needle jig. One spool goes a long way. |
-| 0.4 mm nozzle-cleaning needles | A 30-pack of 3D-printer nozzle-cleaning needles in **0.4 mm**. The 80 mm kind (1.5 mm handle) and the 70 mm kind (1.1 mm handle) both work: only the bare wire is used, and you need 18. **Don't buy the 0.2 mm version**: it's 16× floppier and bends permanently at about 1/8 of the load. See [MECHANISM.md](MECHANISM.md#needles). |
+| 0.4 mm nozzle-cleaning needles | A 30-pack of 3D-printer nozzle-cleaning needles in **0.4 mm**. The 80 mm kind (1.5 mm handle) and the 70 mm kind (1.1 mm handle) both work: only the bare wire is used, and you need 20. **Don't buy the 0.2 mm version**: it's 16× floppier and bends permanently at about 1/8 of the load. See [MECHANISM.md](MECHANISM.md#needles). |
 | Flush cutters | To snip the handles off and cut the wire to length. Side cutters for electronics work well. |
 | Small pliers | To push the needles home. |
 | A 51 mm portafilter basket | Measure its inside depth, rim to floor, to pick the needle length. |
@@ -22,10 +22,10 @@ No screws, bearings, springs or glue are needed for the mechanism. It prints as 
 | File | What it is |
 |---|---|
 | [`cad/coupon/test_coupon.3mf`](../cad/coupon/test_coupon.3mf) | **Print this first.** A 120° slice of the real ring, a 14T gear like revision 4's needle gear (with a needle hole for a pull-out test), the carrier and a 31.6 mm bridge. 41 min, 10.3 g. |
-| [`cad/spirographic_wdt_51mm.3mf`](../cad/spirographic_wdt_51mm.3mf) | **The tool (revision 6, the current design).** About 2 h 10 min, 29 g. |
-| [`cad/variants/tight`](../cad/variants/tight) / [`loose`](../cad/variants/loose) | Revision 6 with smaller or larger clearances, for very accurate or very rough printers. |
+| [`cad/spirographic_wdt_51mm.3mf`](../cad/spirographic_wdt_51mm.3mf) | **The tool (revision 7, the current design).** About 2 h 12 min, 30 g. |
+| [`cad/variants/tight`](../cad/variants/tight) / [`loose`](../cad/variants/loose) | Revision 7 with smaller or larger clearances, for very accurate or very rough printers. |
 | [`cad/needle_jig.3mf`](../cad/needle_jig.3mf) | Cut-to-length jig for the needles. |
-| [`cad/alternatives`](../cad/alternatives) | Earlier designs (original, A, B, C, revisions 4 and 5), kept for comparison. Print revision 6 instead. |
+| [`cad/alternatives`](../cad/alternatives) | Earlier designs (original, A, B, C, revisions 4 to 6), kept for comparison. Print revision 7 instead. |
 
 ## Steps
 
@@ -53,7 +53,7 @@ rock the carrier with a finger. Read the result:
 
 ### 3. Print the tool
 
-Print revision 6 (or the variant the coupon pointed you to) flat on the bed, as is, with no supports.
+Print revision 7 (or the variant the coupon pointed you to) flat on the bed, as is, with no supports.
 The thin plate on the bottom is the dust floor: it's part of the carrier and turns with it.
 Let the bed cool before you take it off.
 
@@ -69,9 +69,9 @@ with one finger. If it is still stiff after a dozen turns, a mesh has fused: see
    mm deep double baskets).
 2. Print the [needle jig](../cad/needle_jig.3mf). Snip each needle's handle off, drop the wire
    into the matching jig hole tip first, and cut it flush.
-3. Push each wire, cut end first, up into its blind hole from below until it stops: 6 in the
-   17-tooth gear, 4 in the 15-tooth gear, 8 in the carrier's fins. The hole nearest the rim leans
-   outwards by 1.8°, so follow it rather than forcing the wire straight. The holes print snug.
+3. Push each wire, cut end first, up into its blind hole from below until it stops: 7 in the
+   two 17-tooth gears, 5 in the 16-tooth gear, 8 in the carrier's fins. The two holes nearest the rim lean
+   outwards by 1.7° and 4.8°, so follow them rather than forcing the wire straight. The holes print snug.
    If one is loose, put a tiny drop of CA glue at the hole mouth, away from the teeth.
 4. Look along the tips: they should all end at the same height.
 
@@ -80,7 +80,7 @@ Step-by-step pictures and the reasoning are in [MECHANISM.md](MECHANISM.md#needl
 ### 6. Use it
 
 Grind into the basket, drop Gearspresso on so the spigot keys into the basket and the shoulder
-rests on the rim, and turn the knob twice. The first turn stirs the whole bed (99 % in the simulation), the
+rests on the rim, and turn the knob twice. The first turn stirs the whole bed (99 % in the simulation, about 96 % once the print's own looseness is counted), the
 second crosses it from other directions; a third does no harm. Lift it straight off, tap the basket, tamp.
 
 ### 7. Keep it clean

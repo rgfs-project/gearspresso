@@ -7,6 +7,7 @@ Run captivity_check.py first (cad_audit reads its results). RESULTS_DIR keeps a 
 (revision 6: results/rev6; the files directly in results/ are revision 5's and feed the PDF report).
 """
 import json, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 import trimesh
 here = os.path.dirname(os.path.abspath(__file__)); RES = os.path.abspath(os.environ.get("RESULTS_DIR", os.path.join(here, "..", "results")))
 d, layout, outp = sys.argv[1:4]; tag = sys.argv[4] if len(sys.argv) > 4 else None
@@ -29,9 +30,17 @@ def tol(layer, xy, ef):
 
 
 out = {"design_dir": os.path.relpath(d, os.path.join(here, "..")), "params": json.loads(gp)}
-out["layer_check"] = {"0.2mm_layers_budget_printer_no_ef_comp": tol(0.2, 0.15, 0.25),
-                      "0.2mm_layers_budget_printer_ef_comp": tol(0.2, 0.15, 0.10),
-                      "0.16mm_layers_budget_printer_no_ef_comp": tol(0.16, 0.15, 0.25)}
+# the slow checks don't depend on each other, so they run three at a time (each is its own process)
+hw_out = os.path.join(RES, f"needle_hole_walls_{tag}.json" if tag else "needle_hole_walls.json")
+pool = ThreadPoolExecutor(3)
+layers = {"0.2mm_layers_budget_printer_no_ef_comp": pool.submit(tol, 0.2, 0.15, 0.25),
+          "0.2mm_layers_budget_printer_ef_comp": pool.submit(tol, 0.2, 0.15, 0.10),
+          "0.16mm_layers_budget_printer_no_ef_comp": pool.submit(tol, 0.16, 0.15, 0.25)}
+walls = pool.submit(run, "hole_walls.py", os.path.join(d, "spirographic_wdt_51mm.3mf"), hw_out, layout)
+if tag:
+    fuse = pool.submit(run, "fuse_threshold.py", bodies, gp, os.path.join(RES, f"fuse_threshold_{tag}.json"))
+    under = pool.submit(run, "underside_open.py", bodies, layout, os.path.join(RES, f"underside_open_{tag}.json"))
+out["layer_check"] = {k: f.result() for k, f in layers.items()}
 log = json.load(open(os.path.join(d, "build_log.json")))
 out["interferences"] = log["interference"]["count"]
 out["bodies_checked"] = log["interference"]["checked"]
@@ -39,9 +48,9 @@ from wall_profile import min_wall
 out["min_housing_wall_mm"] = min_wall(trimesh.load(os.path.join(bodies, "Housing.stl")))
 out["watertight"] = {os.path.basename(f)[:-4]: bool(trimesh.load(os.path.join(bodies, f)).is_watertight) for f in os.listdir(bodies)}
 if tag:
-    run("fuse_threshold.py", bodies, gp, os.path.join(RES, f"fuse_threshold_{tag}.json"))
+    fuse.result()
     out["fuse_threshold"] = {k: v for k, v in json.load(open(os.path.join(RES, f"fuse_threshold_{tag}.json"))).items() if k != "sweep"}
-    run("underside_open.py", bodies, layout, os.path.join(RES, f"underside_open_{tag}.json"))
+    under.result()
     out["underside_open_pct_at_bed"] = json.load(open(os.path.join(RES, f"underside_open_{tag}.json")))["slices"][0]["open_pct"]
 # needle holes must be closed holes (not grooves) all the way up: count closed holes in each gear slice
 from tolerance_check import sections
@@ -61,8 +70,7 @@ for i, g in enumerate(_gi):
     holes[name] = {"expected": expected, "closed_holes_by_z": dict(zip(map(str, zs), cnt)), "ok": all(c == expected for c in cnt)}
 out["needle_holes_closed"] = {"all_ok": all(h["ok"] for h in holes.values()), "gears": holes}
 # wall around every needle hole, against the layout rule (tools/hole_walls.py)
-hw_out = os.path.join(RES, f"needle_hole_walls_{tag}.json" if tag else "needle_hole_walls.json")
-run("hole_walls.py", os.path.join(d, "spirographic_wdt_51mm.3mf"), hw_out, layout)
+walls.result()
 hw = json.load(open(hw_out))
 out["needle_hole_walls"] = {"rule_mm": hw["rule_wall_mm"], "min_wall_mm": hw["min_wall_mm"],
                             "min_wall_above_relief_mm": hw["min_wall_above_relief_mm"],

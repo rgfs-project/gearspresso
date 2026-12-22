@@ -1,0 +1,26 @@
+{
+ "bore_area_mm2": 1886,
+ "slices": [
+  {
+   "z_mm": 0.3,
+   "open_mm2": 308,
+   "open_pct": 16.3
+  },
+  {
+   "z_mm": 2.0,
+   "open_mm2": 1328,
+   "open_pct": 70.4
+  },
+  {
+   "z_mm": 4.0,
+   "open_mm2": 1328,
+   "open_pct": 70.4
+  }
+ ],
+ "dust_floor_estimate": {
+  "open_mm2": 153,
+  "open_pct": 8.1,
+  "plate_area_mm2": 1280,
+  "mass_g_1mm_PLA": 1.59
+ }
+}

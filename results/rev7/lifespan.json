@@ -1,0 +1,110 @@
+{
+ "tooth_normal_load_N": 1.22,
+ "turns_per_year": {
+  "home, 2 shots a day": 1460,
+  "cafe, 200 shots a day": 146000
+ },
+ "wear_mm": {
+  "home, 2 shots a day, k=0.0001": {
+   "1y": {
+    "tooth": 0.0,
+    "axle": 0.004
+   },
+   "5y": {
+    "tooth": 0.0002,
+    "axle": 0.012
+   }
+  },
+  "home, 2 shots a day, k=0.001": {
+   "1y": {
+    "tooth": 0.0003,
+    "axle": 0.02
+   },
+   "5y": {
+    "tooth": 0.0015,
+    "axle": 0.057
+   }
+  },
+  "home, 2 shots a day, k=0.01": {
+   "1y": {
+    "tooth": 0.0031,
+    "axle": 0.091
+   },
+   "5y": {
+    "tooth": 0.0153,
+    "axle": 0.266
+   }
+  },
+  "cafe, 200 shots a day, k=0.0001": {
+   "1y": {
+    "tooth": 0.0031,
+    "axle": 0.091
+   },
+   "5y": {
+    "tooth": 0.0153,
+    "axle": 0.266
+   }
+  },
+  "cafe, 200 shots a day, k=0.001": {
+   "1y": {
+    "tooth": 0.0306,
+    "axle": 0.422
+   },
+   "5y": {
+    "tooth": 0.1532,
+    "axle": 1.233
+   }
+  },
+  "cafe, 200 shots a day, k=0.01": {
+   "1y": {
+    "tooth": 0.3063,
+    "axle": 1.957
+   },
+   "5y": {
+    "tooth": 1.5317,
+    "axle": 5.722
+   }
+  }
+ },
+ "coverage": {
+  "perfectly centred": {
+   "1_turn": 99.1,
+   "2_turns": 99.9,
+   "2_turns_cross": 77.4
+  },
+  "new: every part pushed to its stop": {
+   "1_turn_mean": 96.3,
+   "1_turn_worst": 91.7,
+   "2_turns_mean": 98.7,
+   "2_turns_worst": 94.7,
+   "2_turns_cross": 73.6
+  },
+  "0.1 mm worn off the axles": {
+   "1_turn_mean": 95.6,
+   "1_turn_worst": 89.9,
+   "2_turns_mean": 98.4,
+   "2_turns_worst": 93.6,
+   "2_turns_cross": 72.9
+  },
+  "0.25 mm worn off the axles": {
+   "1_turn_mean": 95.2,
+   "1_turn_worst": 89.1,
+   "2_turns_mean": 98.2,
+   "2_turns_worst": 93.1,
+   "2_turns_cross": 72.4
+  },
+  "0.5 mm worn off the axles": {
+   "1_turn_mean": 94.9,
+   "1_turn_worst": 88.9,
+   "2_turns_mean": 97.9,
+   "2_turns_worst": 93.1,
+   "2_turns_cross": 71.7
+  }
+ },
+ "axle_wear_before_teeth_can_skip_mm": 0.22,
+ "the_same_by_variant_mm": {
+  "tight": 0.72,
+  "standard": 0.22,
+  "loose": -0.23
+ }
+}

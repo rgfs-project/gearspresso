@@ -1,7 +1,7 @@
 # Gearspresso
 
 **A print-in-place spirographic WDT tool for 51 mm portafilters.** It comes off the printer
-in one piece and already spins. Push in 18 needles, drop it on the basket, turn the knob twice.
+in one piece and already spins. Push in 20 needles, drop it on the basket, turn the knob twice.
 One turn already stirs 99 % of the bed; the second goes over it again from another direction.
 
 ![How to use it](renders/gearspresso_howto.gif)
@@ -17,73 +17,96 @@ curve (hypotrochoid). I modelled that kinematics exactly and measured the covera
 spirographic tool ("the benchmark") from its maker's own published simulation images. Then I optimized the gear train and needle layout
 under print-in-place constraints.
 
-| Carrier turns | **Gearspresso (revision 6)** | Revision 5 | Commercial benchmark (its published sim) |
+| Carrier turns | **Gearspresso (revision 7)** | Revision 6 | Commercial benchmark (its published sim) |
 |---|---|---|---|
-| 1 | **99.3 %** | 93.6 % | 90.3 % |
-| 2 | **99.98 %** | 98.5 % | 98.9 % |
-| 3 | **99.99 %** | 99.0 % | 99.9 % |
-| 4 | **99.99 %** | 98.9 % | 100 % |
+| 1 | **99.2 %** | 99.3 % | 90.3 % |
+| 2 | **99.9 %** | 99.98 % | 98.9 % |
+| 3 | **99.9 %** | 99.99 % | 99.9 % |
+| 4 | **99.97 %** | 99.99 % | 100 % |
 
 These numbers use the same *relative* stir width as the benchmark's sim (3.1 % of the bed diameter),
-which is the strict comparison. With the benchmark's physical 1.8 mm stir width, one turn stirs 99.8 %
-and two turns 100 %.
+which is the strict comparison. With the benchmark's physical 1.8 mm stir width, one turn stirs 99.9 %.
 
-![Coverage vs the commercial benchmark](renders/rev6_coverage.png)
+### What it does with real, loose parts
+
+The table above assumes a perfectly centred mechanism. A print-in-place tool isn't: it needs gaps to come off the bed
+turning, so a needle can sit up to about 1.4 mm from where it should be from day one. Revision 7 was designed for that. This table pushes the
+carrier sideways as far as the CAD lets it (0.6 mm), every gear to the end of its axle gap (another 0.6 mm) and every needle 0.2 mm off, in 64 random combinations
+(`tools/lifespan.py`):
+
+| Every part at the end of its slack | **Revision 7** | Revision 6 |
+|---|---|---|
+| 1 turn, average / worst case | **96.3 / 91.7 %** | 93.4 / 88.5 % |
+| 2 turns, average / worst case | **98.7 / 94.7 %** | 97.6 / 93.0 % |
+| 2 turns, after another 0.5 mm has worn off the axles | **97.9 %** | 96.5 % |
+
+![Coverage vs the commercial benchmark](renders/rev7_coverage.png)
+
+### Lifespan
+
+The gaps are there from new; they aren't wear. How much they grow is an estimate until someone prints one and turns it a few thousand times:
+
+* **At home (two shots a day), keep it clean and wear isn't the limit.** After five years the axles lose about 0.06 mm with clean plastic on plastic, or 0.27 mm
+  if grit gets in and the wear rate is ten times higher. The teeth lose 0.015 mm at most. With everything pushed the wrong way at once, the teeth
+  could start to skip after 0.22 mm: about 4 years with grit, decades without.
+* **Wear hardly changes the coverage** (under a point after two turns), because the dust floor meets the spigot bore at 0.75 mm however worn the axles are.
+* **The tight variant lasts longest.** Its smaller gaps leave 0.72 mm before teeth could skip instead of 0.22 mm, roughly six times the life, but only a well-tuned
+  printer can print it. The loose variant has no such margin even when new, so treat it as a last resort.
+* **It isn't a café tool.** At 200 shots a day it could reach that point in about two weeks with grit, or a few months without.
+* **Heat, oil and drops will end it sooner than wear.** PLA softens around 55 °C and a tile floor can crack a tooth. PETG takes more heat but hasn't been tried at
+  these clearances.
 
 ### More coverage, fewer turns, less work
 
 Coverage only says that a needle went past. A second pass along the same groove mixes nothing, so
-revision 6 is also scored on **cross-stirring**: the share of the bed crossed by two passes at least 30°
+the design is also scored on **cross-stirring**: the share of the bed crossed by two passes at least 30°
 apart. That stops a design from winning on concentric grooves.
 
-| | Revision 5 | **Revision 6** |
-|---|---|---|
-| Turns to stir 98.5 % / 99 % of the bed | 2.2 / 3 or more (it levels off at 99 %) | **1 / 1** |
-| Cross-stirred after 1 / 2 / 3 turns | 34 / 62 / 76 % | **48 / 78 / 88 %** |
-| Recommended use | 3 turns | **2 turns** |
-| Needle travel through the coffee for that | 5.40 m | **4.47 m** (−17 %) |
-| Needle travel to reach 98.5 % stirred | 4.00 m | **2.19 m** (−45 %) |
-| Longest bridge to print (between column centres) | 33.0 mm | **16.2 mm** |
-| Needles | 14 | 18 |
-| Print (0.2 mm layers) | 2 h 1 min, 27.9 g | 2 h 7 min, 29.0 g |
+| | Revision 5 | Revision 6 | **Revision 7** |
+|---|---|---|---|
+| Cross-stirred after 1 / 2 / 3 turns | 34 / 62 / 76 % | 48 / 78 / 88 % | **52 / 77 / 83 %** |
+| Recommended use | 3 turns | 2 turns | **2 turns** |
+| Needle travel through the coffee for that | 5.40 m | **4.47 m** | 5.00 m |
+| Plastic around each needle hole (design rule) | 0.6 mm | 0.6 mm | **1.0 mm** |
+| Longest bridge to print (between column centres) | 33.0 mm | **16.2 mm** | 17.1 mm |
+| Needles | 14 | 18 | 20 |
+| Print (0.2 mm layers) | 2 h 1 min, 27.9 g | 2 h 7 min, 29.0 g | 2 h 12 min, 29.6 g |
 
-![Turns and travel](renders/rev6_turns_travel.png)
+![Turns and travel](renders/rev7_turns_travel.png)
 
-**What it costs.** Four more needles to cut and fit, about a gram more plastic, and 24 % more drag *per turn* (about 1.8 N at the knob
-instead of 1.4 N, if each needle drags 0.1 N). It needs a third fewer turns, so the total work is lower. The
-stirring density is a little less even than revision 5's: coefficient of variation 0.115 against 0.090, rim
-0.91× the mean, centre 1.30×. One turn covers the bed but doesn't cross-stir it, which is why the
-recommendation is two. All of this is geometry from the exact kinematics, not a test in coffee.
+**What revision 7 costs against revision 6.** Two more needles to cut and fit, 12 % more drag per turn (about 2.0 N at the knob, if each
+needle drags 0.1 N), heavier gears (estimated safety factor for a 1 m drop onto hardwood 1.42 instead of 1.61, onto tile 0.57 instead of 0.64, so it
+would probably crack), and slightly less coverage close to the surface: the outermost needle now leans by 4.8°, so in the top 4 mm one turn
+stirs 95 to 97 % instead of 98 to 99 %. All of this is geometry from the exact kinematics, not a test in coffee.
 
 ### How many gears and needles
 
-**4 herringbone gears and 18 needles** (10 on gears, 8 on the carrier):
+**4 herringbone gears and 20 needles** (12 on gears, 8 on the carrier):
 
 | Gear | Teeth | Meshes | Spin per turn | Needles |
 |---|---|---|---|---|
 | 1 | 12 | ring | −3.33 | 0 (centres the carrier) |
-| 2 | 12 | ring | −3.33 | 0 (centres the carrier) |
-| 3 | 17 | ring | −2.06 | 6 (drives gear 4) |
-| 4 | 15 | gear 3 | **+4.47** | 4 |
-| fins | n/a | carrier | +1 (circles) | 8, at radii 14.4 to 23.3 mm |
+| 2 | 17 | ring | −2.06 | 4 (drives gear 4) |
+| 3 | 17 | ring | −2.06 | 3 |
+| 4 | 16 | gear 2 | **+4.25** | 5 |
+| fins | n/a | carrier | +1 (circles) | 8, at radii 15.4 to 23.3 mm |
 
-Gear 4 is driven *through* a ring gear, so it spins forwards at `1 + 52/15`. Commercial
-spirographic tools use the same trick. The two gears cover the middle and cut across the circles; the
+Gear 4 is driven *through* a ring gear, so it spins forwards at `1 + 52/16`. Commercial
+spirographic tools use the same trick. The three gears cover the middle and cut across the circles; the
 eight carrier needles ride about one stir width apart and sweep the outer bed clean in a single turn.
-The outermost one leans outwards by 1.8°, so it reaches the rim without thinning the wall
-around its hole.
+The two outermost ones lean outwards, by 1.7° and 4.8°, so they reach the rim without thinning the wall
+around their holes.
 
-A search over needle count and gear train showed where the gains are: the best 14-needle layouts stop at
-about 95 % after one turn, 16 needles reach 98 %, 18 reach 99 %, and 20 add nothing. A fourth ring
-gear doesn't help either.
+Ring gears need at least 17 teeth to hold needles with 1.0 mm of plastic around them, which is why there are two of those now.
+A search over needle count showed that with these walls and moderately loose parts (carrier 0.4 mm off instead of 0.6), 18 needles reach about 96 to 97 % in one turn and 20 reach 97 to 98 %.
 
 ## The model
 
-![Top](renders/rev6_iso_top.png) ![Underside with the dust floor](renders/rev6_iso_bottom.png)
+![Top](renders/rev7_iso_top.png) ![Underside with the dust floor](renders/rev7_iso_bottom.png)
 
 Built in [SolidCraft](https://solidcraft.io/) over its MCP server: involute profiles as
 spline/arc sketches, swept with twist and mirrored into herringbones. SolidCraft reports
-**0 interferences**. Overall size is 68 × 68 × 27 mm and about 29 g of PLA.
+**0 interferences**. Overall size is 68 × 68 × 27 mm and about 30 g of PLA.
 
 **Tuned for budget printers (Creality Ender 3 V3 SE class).** Every mesh has 0.40 mm of
 clearance and every other gap is 0.5 mm or more, with 45° first-layer relief against elephant's
@@ -94,23 +117,23 @@ elephant-foot compensation. Slicer settings are in [docs/MECHANISM.md](docs/MECH
 * [`cad/coupon/test_coupon.3mf`](cad/coupon/test_coupon.3mf): **print this first.** A slice of the real ring,
   a 14T gear like revision 4's needle gear, the carrier and a bridge longer than any in the tool: 41 min and 10.3 g to find out whether your printer
   can do print-in-place at these clearances, and which variant to print.
-* [`cad/spirographic_wdt_51mm.3mf`](cad/spirographic_wdt_51mm.3mf): **then print this** (revision 6;
+* [`cad/spirographic_wdt_51mm.3mf`](cad/spirographic_wdt_51mm.3mf): **then print this** (revision 7;
   [tight and loose variants](cad/README.md) in `cad/variants`). One plate, as-is, no supports.
   `.step` and `.sc` (editable SolidCraft design) sit next to it.
-* [`cad/alternatives`](cad/alternatives): the earlier designs (original, A, B, C, revisions 4 and 5), kept for comparison.
+* [`cad/alternatives`](cad/alternatives): the earlier designs (original, A, B, C, revisions 4 to 6), kept for comparison.
 * [`cad/needle_jig.3mf`](cad/needle_jig.3mf): cut-to-length jig for the needles.
 
 **Needles:** 0.4 mm 3D-printer nozzle-cleaning needles. Any 30-pack in 0.4 mm works (the 80 mm
 kind and the 70 mm kind with a 1.1 mm handle both have enough bare wire); don't get the 0.2 mm
 version, which is 16× floppier and bends at 1/8 of the load ([why](docs/MECHANISM.md#needles)). Snip the handle off, cut the wire to length
-in the jig, and push it up into its blind hole until it stops. All 18 tips end up at the same
+in the jig, and push it up into its blind hole until it stops. All 20 tips end up at the same
 height. Steps are in [docs/MECHANISM.md](docs/MECHANISM.md#needles).
 
 **What holds it together:** chevron (herringbone) teeth, at a 40° helix, lock every gear vertically to the ring.
 Cone-headed axles, printed inside countersunk gear bores, lock the carrier to the gears.
 **Fit:** a funnel-style 3 mm spigot keys into the 51 mm basket and a 45° shoulder rests on the
 rim ([where the lip is](renders/lip_detail.png)). **Underside:** a thin dust floor on the carrier closes
-the bottom except for 0.75 mm rings around the gears (15 % open), so most grounds stay out of the mechanism.
+the bottom except for 0.75 mm rings around the gears (16 % open), so most grounds stay out of the mechanism.
 Details, print settings and needle sourcing are in [docs/MECHANISM.md](docs/MECHANISM.md).
 
 ## Engineering study
@@ -135,26 +158,21 @@ It's in [docs/engineering/ENGINEERING_STUDY.md](docs/engineering/ENGINEERING_STU
 * **An optimistic drop model.** It used the original's part masses for every design and missed the
   child gear's own mesh as a load path. B's 1 m safety factors were 1.14 / 0.46, not 1.44 / 0.58.
 
-**Revision 6 is the current design** in `cad/`. It keeps revision 5's tooth form, clearances,
-dust floor, housing and 0.6 mm needle-hole rule, and changes the gear sizes, the needles and the carrier:
+**Revision 7 is the current design** in `cad/`. It keeps revision 6's teeth, clearances, housing, dust floor and
+fins, and is built to last longer and tolerate its own gaps:
 
-* **18 needles in a new layout**, found with a faster simulator and a search that rewards one-turn coverage
-  and cross-stirring.
-* **Fins instead of posts.** The carrier needles sit in three walls, 3 mm thick, that run from the bed to the
-  web. No slender column is left for the nozzle to knock over, and the longest bridge drops from 33.0 to
-  16.2 mm.
-* **A leaning rim needle** wins back the rim that revision 5 gave up for its thicker hole walls.
-* **Drop resistance is about the same.** On solid-model masses the 1 m safety factors go from 1.46 / 0.58 to
-  1.61 / 0.64 (hardwood / stone), but the thin fins print almost solid, so the printed moving parts are about 8 %
-  heavier than revision 5's, which cancels it.
+* **1.0 mm of plastic around every needle hole**, up from 0.6 mm. That's room for two full lines from a 0.4 mm nozzle instead of one and a
+  bit, right where the needles are pressed in and pull sideways.
+* **A layout chosen with the parts loose.** The search scored every candidate with the carrier and gears pushed to the end of their gaps, at four depths,
+  instead of perfectly centred.
+* **Two needle gears on the ring instead of one**, so the ring gears sit more evenly around the carrier (largest gap 124° instead of 144°).
 
-Every geometry, print and strength check was re-run on the exported revision 6 geometry. The full table is in the
-[engineering study](docs/engineering/ENGINEERING_STUDY.md#revision-6-the-current-design). Revision 6 also comes
-in [tight and loose tolerance variants](cad/README.md).
+Every geometry, print and strength check was re-run on the exported revision 7 geometry, except the tooth FEA (the tooth is the same). The full table is in the
+[engineering study](docs/engineering/ENGINEERING_STUDY.md#revision-7-the-current-design). Revision 7 also comes
+in [tight and loose tolerance variants](cad/README.md). **Nobody has printed it yet.**
 
-Before it, revision 4 was B plus an evenness-optimized layout, the dust floor and the 40° herringbone. Revision 5
-thickened its needle-hole walls from as little as 0.2 mm to 0.6 mm, which took a 17T needle gear and cost it
-the outermost 0.15 mm of the bed.
+Before it, revision 6 introduced one-turn coverage, cross-stirring and the fins. Revision 4 was B plus an evenness-optimized layout, the dust floor and
+the 40° herringbone, and revision 5 thickened the needle-hole walls from as little as 0.2 mm to 0.6 mm.
 
 ## Report
 
@@ -168,17 +186,19 @@ pip install numpy scipy shapely matplotlib mcp trimesh numba
 ```
 
 ```bash
-cd tools && python3 report.py ../results/rev6_layout.json ../renders/rev6
+cd tools && GEAR_P="$(cat ../results/rev7_params.json)" python3 report.py ../results/rev7_layout.json ../renders/rev7
 ```
 
 ```bash
-cd tools && GEAR_P="$(cat ../results/rev6_params.json)" python3 build_cad.py ../results/rev6_layout.json ../cad
+cd tools && GEAR_P="$(cat ../results/rev7_params.json)" python3 build_cad.py ../results/rev7_layout.json ../cad
 ```
 
 * `tools/wdtsim.py`: kinematics, coverage and evenness simulator, mechanical feasibility.
 * `tools/optimize.py`, `tools/refine.py`: the gear-train and needle-layout search.
 * `tools/fastsim.py`, `tools/search6.py`, `tools/arrange_fins.py`: revision 6's fast simulator (with cross-stirring),
   layout search and fin placement. The real search outputs are in `results/rev6/search/`.
+* `tools/search7.sh`: revision 7's search recipe (thicker walls, loose parts); its outputs are in `results/rev7/search/`.
+* `tools/lifespan.py`: wear estimate, and how much coverage a loose or worn mechanism keeps.
 * `tools/efficiency.py`: turns and needle travel to reach a given coverage, across revisions.
 * `tools/gearprofile.py`: involute herringbone profiles with print-in-place clearance.
 * `tools/build_cad.py`: drives SolidCraft (`uvx solidcraft mcp`) to build, check and export.
@@ -192,7 +212,7 @@ cd tools && GEAR_P="$(cat ../results/rev6_params.json)" python3 build_cad.py ../
 
 ## Status
 
-Revision 6. Simulated and CAD-verified, not yet printed. The clearances target budget printers.
+Revision 7. Simulated and CAD-verified, not yet printed. The clearances target budget printers.
 My estimate (judgement, in the report) is a 60–70 % chance that a first print on a tuned
 printer works after a break-in twist, which is why the coupon exists.
 
